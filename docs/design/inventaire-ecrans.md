@@ -184,7 +184,10 @@ L'écran enchaîne les séries de l'entrainement une par une. Pour chaque série
 - **Bouton son** : active ou coupe tous les bips de la séance. L'icône change selon l'état (haut-parleur actif ou barré).
 - **Bouton ✕ (abandonner)** :
   - S'il n'y a encore eu aucune progression, il quitte immédiatement, sans rien enregistrer.
-  - Sinon, il demande confirmation : titre « Arrêter l'entrainement ? », message « Les séries restantes seront enregistrées avec les valeurs par défaut (dernière performance ou objectif si première fois). », boutons « Annuler » et « Arrêter et enregistrer » (destructif). La confirmation enregistre la séance puis quitte.
+  - Sinon, il demande confirmation : titre « Arrêter l'entrainement ? », message expliquant les deux choix, et trois boutons :
+    - « Arrêter et enregistrer » (bouton feu) : enregistre la séance, les séries restantes prenant les valeurs par défaut (dernière performance ou objectif si première fois), puis quitte ;
+    - « Quitter sans sauvegarder » (destructif) : quitte sans rien enregistrer, pas même les séries déjà faites ;
+    - « Annuler » (lien) : referme la boîte et reprend la séance.
 - **Barre de progression** : proportion des séries terminées.
 - **Pourcentage de progression** (ex. « 40% »). Il atteint 100 % dans la phase Récap.
 
