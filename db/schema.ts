@@ -1,10 +1,25 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 
-export const initializeDatabase = async (db: SQLiteDatabase) => {
-  await db.execAsync(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
+// ---- Migrations numérotées ----
+//
+// SQLite réserve dans chaque base un entier, `PRAGMA user_version`, que l'on
+// utilise comme numéro de version du schéma (0 pour une base neuve).
+// MIGRATIONS[i] fait passer la base de la version i à la version i + 1 :
+// au démarrage, on applique dans l'ordre celles qui manquent.
+//
+// Règles pour la suite :
+// - ne jamais modifier une migration déjà livrée (elle a déjà tourné sur des
+//   téléphones) : on en ajoute une nouvelle à la fin de la liste ;
+// - une migration ne doit jamais perdre de données existantes.
 
+type Migration = (db: SQLiteDatabase) => Promise<void>;
+
+// Version 0 → 1 : le schéma de la v1.1.0, point de départ du système.
+// Les bases créées avant les migrations numérotées sont aussi en version 0,
+// mais ont déjà des tables : d'où les « IF NOT EXISTS » et les vérifications
+// de colonnes, qui reprennent exactement ce que faisait l'appli jusqu'ici.
+const migrateToV1: Migration = async (db) => {
+  await db.execAsync(`
     CREATE TABLE IF NOT EXISTS exercises (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -51,7 +66,7 @@ export const initializeDatabase = async (db: SQLiteDatabase) => {
     );
   `);
 
-  // Migration : ajoute "description" si elle n'existe pas encore
+  // Ancienne migration : ajoute "description" si elle n'existe pas encore
   const workoutColumns = await db.getAllAsync<{ name: string }>(
     `PRAGMA table_info(workouts)`,
   );
@@ -59,8 +74,9 @@ export const initializeDatabase = async (db: SQLiteDatabase) => {
     await db.execAsync(`ALTER TABLE workouts ADD COLUMN description TEXT;`);
   }
 
-  // Migration : session_performances doit référencer exercise_id + set_number, pas block_id
-  // (la table est garantie vide à ce stade, donc un DROP + recreate est sans risque)
+  // Ancienne migration : session_performances doit référencer exercise_id +
+  // set_number, pas block_id (la table était forcément vide à l'époque, donc
+  // un DROP + recréation est sans risque)
   const perfColumns = await db.getAllAsync<{ name: string }>(
     `PRAGMA table_info(session_performances)`,
   );
@@ -75,5 +91,61 @@ export const initializeDatabase = async (db: SQLiteDatabase) => {
         actual_value INTEGER NOT NULL
       );
     `);
+  }
+};
+
+const MIGRATIONS: Migration[] = [migrateToV1];
+
+/** Version du schéma attendue par cette version de l'appli */
+export const SCHEMA_VERSION = MIGRATIONS.length;
+
+// ---- Ouverture de la base (onInit du SQLiteProvider) ----
+// Rien d'autre n'accède à la base pendant ce temps : l'appli n'est affichée
+// qu'une fois cette fonction terminée.
+
+export const initializeDatabase = async (db: SQLiteDatabase) => {
+  // Meilleures performances ; ce réglage reste enregistré dans le fichier
+  await db.execAsync(`PRAGMA journal_mode = WAL;`);
+
+  const row = await db.getFirstAsync<{ user_version: number }>(
+    `PRAGMA user_version`,
+  );
+  const currentVersion = row?.user_version ?? 0;
+
+  try {
+    if (currentVersion < SCHEMA_VERSION) {
+      // Clés étrangères désactivées pendant les migrations : pour modifier une
+      // table en profondeur, SQLite oblige à la reconstruire (nouvelle table,
+      // copie des lignes, suppression de l'ancienne). Avec les clés étrangères
+      // actives, supprimer l'ancienne effacerait en cascade les lignes qui y
+      // font référence. Ce réglage ne peut pas changer pendant une
+      // transaction, il se fait donc avant.
+      await db.execAsync(`PRAGMA foreign_keys = OFF;`);
+      for (let version = currentVersion; version < SCHEMA_VERSION; version++) {
+        const migrate = MIGRATIONS[version];
+        const nextVersion = version + 1;
+        // Une transaction par migration : si elle échoue, tout est annulé et
+        // la base reste intacte dans sa version précédente.
+        await db.withTransactionAsync(async () => {
+          // Liens cassés déjà présents avant (normalement aucun) : on ne les
+          // reproche pas à la migration
+          const brokenBefore = await db.getAllAsync(`PRAGMA foreign_key_check`);
+          await migrate(db);
+          const brokenAfter = await db.getAllAsync(`PRAGMA foreign_key_check`);
+          if (brokenAfter.length > brokenBefore.length) {
+            throw new Error(
+              `La migration vers la version ${nextVersion} a cassé des liens entre tables`,
+            );
+          }
+          // Dans la même transaction : la version n'avance que si la
+          // migration a entièrement réussi
+          await db.execAsync(`PRAGMA user_version = ${nextVersion};`);
+        });
+      }
+    }
+  } finally {
+    // Les clés étrangères ne sont pas enregistrées dans le fichier : il faut
+    // les réactiver à chaque ouverture de la base, migrations ou pas
+    await db.execAsync(`PRAGMA foreign_keys = ON;`);
   }
 };

@@ -15,8 +15,14 @@ const TABLES = [
 export default function DebugScreen() {
   const db = useSQLiteContext();
   const [data, setData] = useState<Record<string, any[]>>({});
+  const [schemaVersion, setSchemaVersion] = useState<number | null>(null);
 
   const loadAll = async () => {
+    const versionRow = await db.getFirstAsync<{ user_version: number }>(
+      `PRAGMA user_version`,
+    );
+    setSchemaVersion(versionRow?.user_version ?? 0);
+
     const result: Record<string, any[]> = {};
     for (const table of TABLES) {
       result[table] = await db.getAllAsync(`SELECT * FROM ${table}`);
@@ -31,6 +37,11 @@ export default function DebugScreen() {
 
   return (
     <ScrollView style={styles.container}>
+      <View style={styles.section}>
+        <Text style={styles.tableName}>
+          Version du schéma : {schemaVersion ?? "…"}
+        </Text>
+      </View>
       {TABLES.map((table) => (
         <View key={table} style={styles.section}>
           <Text style={styles.tableName}>
