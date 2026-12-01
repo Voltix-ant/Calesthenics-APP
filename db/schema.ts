@@ -1,4 +1,8 @@
-import type { SQLiteDatabase } from "expo-sqlite";
+import {
+  backupDatabaseAsync,
+  openDatabaseAsync,
+  type SQLiteDatabase,
+} from "expo-sqlite";
 
 // ---- Migrations numérotées ----
 //
@@ -157,6 +161,48 @@ const MIGRATIONS: Migration[] = [
 /** Version du schéma attendue par cette version de l'appli */
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
+// ---- Sauvegarde avant migration ----
+// Avant de modifier la structure d'une base qui contient déjà des données,
+// on en fait une copie complète à côté d'elle, dans le même dossier :
+// « callisthenie-sauvegarde-v0.db » pour une base qui était en version 0.
+// En cas de problème découvert après coup, on peut repartir de cet état.
+//
+// La copie passe par l'API de sauvegarde de SQLite (copie page par page,
+// cohérente même en mode WAL). Si elle échoue, on migre quand même : chaque
+// migration est de toute façon annulée entièrement si elle échoue.
+
+export const backupFileName = (db: SQLiteDatabase, fromVersion: number) => {
+  const base = (db.databasePath.split(/[\\/]/).pop() ?? "base").replace(
+    /\.db$/,
+    "",
+  );
+  return `${base}-sauvegarde-v${fromVersion}.db`;
+};
+
+async function backupBeforeMigration(db: SQLiteDatabase, fromVersion: number) {
+  // Base toute neuve : rien à sauvegarder
+  const tables = await db.getFirstAsync<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table'`,
+  );
+  if (!tables || tables.n === 0) return;
+
+  let backup: SQLiteDatabase | null = null;
+  try {
+    backup = await openDatabaseAsync(backupFileName(db, fromVersion));
+    // Une copie de cette version existe déjà (migration précédente
+    // interrompue) : on garde la première, la plus proche de l'original
+    const existing = await backup.getFirstAsync<{ n: number }>(
+      `SELECT COUNT(*) AS n FROM sqlite_master`,
+    );
+    if (existing && existing.n > 0) return;
+    await backupDatabaseAsync({ sourceDatabase: db, destDatabase: backup });
+  } catch (error) {
+    console.warn("Sauvegarde avant migration impossible :", error);
+  } finally {
+    await backup?.closeAsync();
+  }
+}
+
 // ---- Ouverture de la base (onInit du SQLiteProvider) ----
 // Rien d'autre n'accède à la base pendant ce temps : l'appli n'est affichée
 // qu'une fois cette fonction terminée.
@@ -169,6 +215,10 @@ export const initializeDatabase = async (db: SQLiteDatabase) => {
     `PRAGMA user_version`,
   );
   const currentVersion = row?.user_version ?? 0;
+
+  if (currentVersion < SCHEMA_VERSION) {
+    await backupBeforeMigration(db, currentVersion);
+  }
 
   try {
     if (currentVersion < SCHEMA_VERSION) {
