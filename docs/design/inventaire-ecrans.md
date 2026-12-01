@@ -268,7 +268,9 @@ Il s'agit du même chrono que pour les exercices de type temps de la séance, ma
 3. **Chrono** : le temps écoulé qui monte, **au centième de seconde** (format « 1:23.45 », défilement fluide), et un **bouton « Terminé »**.
 4. **Terminé**
    - **Libellé « Temps »** + le temps final au centième (ex. « 1:23.45 »).
-   - **Bouton « Recommencer »** → retour à l'état Prêt (la valeur du décompte est conservée).
+   - Deux boutons côte à côte :
+     - **« Recommencer »** → retour à l'état Prêt (la valeur du décompte est conservée) ;
+     - **« Reprendre »** (bouton feu) → le chrono repart directement, sans décompte, à partir du temps affiché. Quand on l'arrête à nouveau, la ligne de ce chrono est mise à jour dans l'historique (pas de nouvelle ligne).
 
 **Historique (sous la zone principale)**
 - **Menu dépliable « Historique (N) »**, où N est le nombre de chronos, avec un indicateur déplié / replié. Il est replié par défaut.
