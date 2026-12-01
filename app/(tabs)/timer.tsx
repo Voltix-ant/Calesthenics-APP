@@ -427,6 +427,10 @@ export default function TimerScreen() {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [countdownMs, setCountdownMs] = useState(0);
   const [finalMs, setFinalMs] = useState<number | null>(null);
+  // Vrai si le chrono en cours a été repris après un arrêt : c'est toujours
+  // le même chrono, on met donc à jour sa ligne d'historique au lieu d'en
+  // ajouter une.
+  const [resumed, setResumed] = useState(false);
 
   const phase: "idle" | "countdown" | "timing" | "done" =
     finalMs !== null
@@ -447,8 +451,10 @@ export default function TimerScreen() {
   });
 
   // ---- Bips du décompte : un par seconde à partir de 5, puis un autre à 0 ----
+  // (Pas de décompte quand on reprend un chrono : sans ce null, un bip de fin
+  // de décompte pourrait sonner à la reprise.)
   useCountdownBeeps({
-    countdownStartedAt: startedAt,
+    countdownStartedAt: resumed ? null : startedAt,
     countdownMs,
     enabled: soundEnabled,
   });
@@ -487,6 +493,7 @@ export default function TimerScreen() {
     setNow(t);
     setCountdownMs(seconds * 1000);
     setStartedAt(t);
+    setResumed(false);
   };
 
   const handleStop = () => {
@@ -495,13 +502,30 @@ export default function TimerScreen() {
     const t = Date.now();
     const ms = Math.max(0, t - startedAt - countdownMs);
     setFinalMs(ms);
-    // Le plus récent en premier (nouveau tableau : on ne mute jamais le state)
-    setHistory((prev) => [{ finishedAt: t, ms }, ...prev]);
+    // Le plus récent en premier (nouveau tableau : on ne mute jamais le state).
+    // Chrono repris : sa ligne est déjà en tête, on la remplace.
+    setHistory((prev) => [
+      { finishedAt: t, ms },
+      ...(resumed ? prev.slice(1) : prev),
+    ]);
+  };
+
+  // Reprise directe, sans décompte. Le temps affiché se calcule à partir de
+  // l'heure de lancement : on la recule du temps déjà chronométré (et du
+  // décompte), et le chrono repart pile là où il s'était arrêté.
+  const handleResume = () => {
+    if (finalMs === null) return;
+    const t = Date.now();
+    setNow(t);
+    setStartedAt(t - countdownMs - finalMs);
+    setFinalMs(null);
+    setResumed(true);
   };
 
   const handleReset = () => {
     setStartedAt(null);
     setFinalMs(null);
+    setResumed(false);
   };
 
   const running = phase === "timing";
@@ -710,18 +734,37 @@ export default function TimerScreen() {
             )}
             {phase === "done" && (
               <Animated.View
+                style={styles.doneActions}
                 entering={motion(pop({ from: 0.6, duration: 450 }))}
               >
                 <Neu
                   variant="up-sm"
                   surface="flat"
-                  style={[styles.actionButton, styles.restartButton]}
+                  style={[
+                    styles.actionButton,
+                    styles.restartButton,
+                    styles.halfButton,
+                  ]}
                   pressedStyle={styles.pressed}
                   onPress={handleReset}
                 >
                   <RotateCcw size={18} strokeWidth={2} color={colors.fireMid} />
                   <Text style={styles.restartLabel}>Recommencer</Text>
                 </Neu>
+                <FireButton
+                  label="Reprendre"
+                  onPress={handleResume}
+                  icon={
+                    <Play
+                      size={18}
+                      strokeWidth={2}
+                      color={colors.onFire}
+                      fill={colors.onFire}
+                    />
+                  }
+                  style={[styles.actionButton, styles.halfButton]}
+                  labelStyle={styles.actionLabel}
+                />
               </Animated.View>
             )}
           </RiseOnTab>
@@ -874,6 +917,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   restartLabel: { ...body(600), fontSize: 17 },
+  // État Terminé : « Recommencer » et « Reprendre » côte à côte
+  doneActions: { flexDirection: "row", gap: 12 },
+  halfButton: { flex: 1 },
 
   // Historique
   historyWrapper: { alignSelf: "stretch" },
