@@ -160,7 +160,10 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
   - **Bouton « + Ajouter une série »** : ajoute une série, préremplie avec l'objectif de la dernière série.
   - **Ligne « Repos entre séries »** : champ numérique + unité « sec ».
   - Valeurs par défaut quand on ajoute un exercice : 1 série, objectif 10 reps ou 30 sec selon le type, 60 sec de repos entre séries.
-  - Le réglage de la charge série par série (exercices lestés ou à élastique) fera l'objet d'une demande séparée.
+  - **Exercice chargé** : sous chaque ligne de série, alignée sur le champ de l'objectif, une ligne de charge :
+    - lesté : champ numérique décimal (« 22,5 ») + « kg ajoutés » ;
+    - élastique : menu de choix d'élastique (voir « Choix d'un élastique »).
+  - « + Ajouter une série » recopie l'objectif **et la charge** de la dernière série. Charge par défaut d'un nouvel exercice : 0 kg / sans élastique.
 - **Bloc repos**
   - Titre : numéro + « Repos » (ex. « 3. Repos »).
   - **Boutons ↑, ↓ et ✕** (mêmes actions que pour un bloc exercice).
@@ -184,7 +187,7 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
 - **Description**, affichée seulement si elle existe.
 - **Bouton « Lancer l'entrainement »** → ouvre l'écran **Séance**.
 - **Aperçu des blocs**, dans l'ordre, en lecture seule :
-  - **Bloc exercice** : nom de l'exercice ; les objectifs de chaque série séparés par des tirets, suivis de l'unité (ex. « 12 - 10 - 8 reps », « 30 - 30 sec ») ; la ligne « Repos entre séries : 60 sec ».
+  - **Bloc exercice** : nom de l'exercice ; les objectifs de chaque série séparés par des tirets, suivis de l'unité (ex. « 12 - 10 - 8 reps », « 30 - 30 sec ») ; pour un exercice chargé, les charges prévues en dessous (« +10 kg » si toutes pareilles, sinon « +10 - +10 - +12,5 kg » ou « Vert - Vert - Jaune ») ; la ligne « Repos entre séries : 60 sec ».
   - **Bloc repos** : « Repos : 90 sec ».
   - Les deux types doivent pouvoir se distinguer l'un de l'autre.
 - **Section « Historique »** :
@@ -192,7 +195,7 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
   - **État vide** : « Aucune séance enregistrée pour l'instant. »
   - Sinon, **une entrée dépliable par séance passée**, de la plus récente à la plus ancienne.
     - **En-tête** (toujours visible) : date et heure de la séance (ex. « 10 septembre 2026, 14:32 ») et un indicateur déplié / replié. Un appui déplie ou replie l'entrée.
-    - **Contenu déplié** : une ligne par exercice, dans l'ordre de l'entrainement, avec le nom de l'exercice et les valeurs de chaque série séparées par des tirets, suivies de l'unité (ex. « Pompes — 12 - 11 - 9 reps »).
+    - **Contenu déplié** : une ligne par exercice, dans l'ordre de l'entrainement, avec le nom de l'exercice et les valeurs de chaque série séparées par des tirets, suivies de l'unité (ex. « Pompes — 12 - 11 - 9 reps »). Pour un exercice chargé, les charges réalisées en dessous, même écriture que l'aperçu des blocs.
     - Plusieurs entrées peuvent être dépliées en même temps.
 - **Bouton « Dupliquer »** → ouvre l'écran **Duplication**.
 - **Bouton « Supprimer »** → ouvre une confirmation :
@@ -228,7 +231,14 @@ On ne peut pas modifier un entrainement existant. On le duplique, on ajuste la c
 
 L'écran enchaîne les séries de l'entrainement une par une. Pour chaque série, on passe par la **phase Exercice**, puis par la **phase Révision / repos**. Après la dernière série vient la **phase Récap**. Tout se passe sur ce seul écran, sans changer de page.
 
-Le réglage de la charge pendant la séance (exercices lestés ou à élastique) fera l'objet d'une demande séparée.
+**Exercice chargé** (lesté ou à élastique) :
+- La charge prévue d'une série est celle réalisée la dernière fois sur cette série de ce workout, sinon la charge programmée.
+- Phase Exercice : la charge prévue s'affiche en pastille sous l'objectif (« +10 kg », « Vert −15 kg ») et dans la ligne d'objectif (« Objectif : 8 reps · +10 kg »). Le record devient deux pastilles libellées « Charge max » (« +32 kg × 3 ») et « Volume max » (« 15 reps · +5 kg »), limitées à cette série de ce workout.
+- Phase Révision : sous la valeur réalisée, un séparateur, le libellé « Lest » ou « Élastique », puis le réglage de la charge réalisée, pré-rempli avec la charge prévue : − / champ / + d'un pas de 1 kg avec « kg ajoutés », ou le menu d'élastique.
+- « À suivre » inclut la charge (« Dips — série 2/3 (8 reps · +10 kg) »).
+- Récap : chaque série affiche « 8 reps · +10 kg » ; en mode modification, la charge a sa propre ligne sous la valeur. Indicateur de progression : à charge égale, il compare les reps ; si la charge a changé, il porte sur la charge (« ↑ +2,5 kg », « ↓ −10 kg »).
+
+**Tentative** : même écran, une seule série, sans repos. Titres et messages disent « tentative » (« Tentative terminée ! », « Récap de la tentative », « Tentative enregistrée ! », « Arrêter la tentative ? »). Le récap compare la valeur au record. Après l'enregistrement, retour à la page de l'exercice.
 
 ### 5.0 Barre du haut (visible dans toutes les phases)
 
@@ -351,7 +361,17 @@ Il s'agit du même chrono que pour les exercices de type temps de la séance, ma
   - Texte « Aucun résultat ? Créer "texte saisi" ».
   - **Choix du type**, deux options exclusives : « Répétitions » (sélectionnée par défaut) et « Temps ». L'option choisie est mise en évidence.
   - **Bouton « Créer et ajouter »** → crée l'exercice dans la bibliothèque, l'ajoute à l'entrainement, ferme la modale.
-  - À terme, cette création utilisera les mêmes champs que la feuille « Nouvel exercice » (§10), y compris le type de charge.
+  - **Type de charge** : sélecteur « Aucune » | « Lesté » | « Élastique », « Aucune » par défaut (mêmes champs que la feuille « Nouvel exercice », §10).
+  - Si le nom est déjà pris (sans tenir compte des majuscules) : « Un exercice porte déjà ce nom. », rien n'est créé.
+  - Les lignes de résultat affichent aussi la pastille « Lesté » ou « Élastique ».
+
+### Choix d'un élastique
+
+Champ en creux qui affiche l'élastique choisi (« Vert −15 kg », « Sans élastique ») avec un chevron. Un appui ouvre une feuille du bas :
+- Titre « Choisir un élastique ».
+- Option « Sans élastique » (0 kg), puis les élastiques non archivés, du plus aidant au moins aidant (nom + « −15 kg »). L'option choisie est en relief avec une coche. Un appui choisit et ferme.
+- Liste vide : « Aucun élastique pour l'instant. Crée le premier ci-dessous. »
+- Bouton « + Nouvel élastique » → formulaire dans la même feuille : titre « Nouvel élastique », explication « La résistance sert à comparer tes élastiques : plus elle est forte, plus l'élastique aide. », champs « Nom » (« Ex: Vert ») et « Résistance » (kg, décimal), bouton « Créer et choisir », lien « Annuler ». Erreurs : « Indique la résistance de l'élastique, en kg. », « Un élastique porte déjà ce nom. »
 - **Lien « Annuler »** → ferme la modale sans rien ajouter.
 
 ---
@@ -423,12 +443,16 @@ En cas d'égalité, le record garde **la première date** où il a été atteint
 - **Bouton « Faire une tentative »** (icône `target`) → lance l'écran **Séance** (§5) pour **une seule série** de cet exercice, avec le record comme objectif. **[À valider]** Pour un exercice chargé, l'objectif est la charge max (même charge, reps ou temps à battre).
 - **Ligne sous le bouton** :
   - avec un record : « Objectif : battre +32 kg × 3 ». Pour un élastique : « Objectif : battre −15 kg × 4 (élastique Vert) ». Sans charge : « Objectif : battre 42 reps ».
-  - sans record : « Pas encore d'objectif : tu choisiras la charge au départ. » (exercice chargé). Pour un exercice sans charge, cette ligne est masquée.
+  - sans record : « Pas encore d'objectif : tu indiqueras ta charge à la fin de la série. » (exercice chargé : la charge se saisit en phase Révision, comme en séance). Pour un exercice sans charge, cette ligne est masquée.
 
 **Graphique « Évolution »**
 - **Titre** : « Évolution ».
 - **Légende** à droite du titre, non cliquable, dessinée dans la couleur de la courbe des reps : un trait avec un point plein suivi de « Workout », un trait avec un point creux suivi de « Tentative ».
-- **Un seul graphique pour toutes les performances** : les séances de workout et les tentatives sont sur les mêmes courbes, sans filtre ni sélecteur.
+- **Un seul graphique pour toutes les performances** : les séances de workout et les tentatives sont sur les mêmes courbes.
+- **Sélecteur de période**, sous le titre : « Semaine » | « 1 mois » | « 6 mois » | « 1 an » | « Max » (sélecteur à options compact). À l'ouverture : « 6 mois » s'il contient au moins deux séances, sinon « Max ». Masqué s'il n'y a qu'une séance en tout.
+  - Période sans séance : « Aucune séance sur cette période. »
+  - Période avec une seule séance : le point seul, puis « Une seule séance sur cette période : choisis une période plus longue pour voir la courbe. »
+- **Beaucoup de points** sur la période : quand deux points seraient à moins de 14 dp l'un de l'autre, on n'en dessine qu'un sur deux (ou un sur trois, etc.), en partant du dernier, qui est toujours affiché. Les points gardent leur taille, la courbe passe par toutes les séances, et le point touché est toujours affiché.
 - **Un point par séance ou tentative** où l'exercice a été fait, sur un axe de dates.
   - **[À valider]** Chaque point représente **la meilleure série de la séance selon la règle Charge max** : la plus lourde, puis le plus de reps. Pour un exercice sans charge, c'est la série avec le plus de reps ou de temps.
 - **Deux courbes, l'une au-dessus de l'autre**, sur le même axe de dates :
@@ -436,7 +460,8 @@ En cas d'égalité, le record garde **la première date** où il a été atteint
   - **« Charge (kg) »** pour un exercice lesté, ou **« Aide de l'élastique (kg) »** pour un exercice à élastique : la charge de cette série. Sous la courbe élastique : « Plus la courbe monte, moins l'élastique aide. 0 = sans élastique. »
   - Pour un exercice sans charge, seule la première courbe est affichée, plus haute.
 - **Les points issus d'une tentative** sont creux, ceux issus d'un workout sont pleins. La différence passe par la forme, pas par la couleur.
-- **Axe des dates** : première date, date du milieu, dernière date (ex. « 2 oct. », « 30 oct. », « 18 nov. »).
+- **Axe des dates** : première date, date du milieu, dernière date (ex. « 2 oct. », « 30 oct. », « 18 nov. »). Les points sont espacés régulièrement, un par séance.
+- **Appui sur le graphique** : sélectionne le point le plus proche (point grossi, trait vertical en pointillés) et affiche au-dessus du graphique « 18 nov. 2026 — 3 reps · +32 kg · Tentative ». Un second appui sur le même point le désélectionne.
 - **Un seul point** : le point est affiché seul, avec sa valeur au-dessus (ex. « 65 sec ») et sa date. En dessous : « Un seul point pour l'instant : la courbe apparaîtra dès la prochaine séance. »
 - **Jamais réalisé** : à la place du graphique, une icône, le titre « Pas encore réalisé » et le texte « Fais une tentative ou ajoute-le à un workout : ta progression s'affichera ici. »
 
@@ -512,11 +537,11 @@ Les sons se superposent à la musique d'une autre appli sans la couper. Chaque �
 
 ## Points ouverts
 
-1. **Élastiques en négatif** (« −15 kg ») : ça garde « plus haut = plus dur » partout. Si tu préfères afficher la résistance en positif, il faudra inverser l'axe du graphique, ce qui est moins intuitif.
-2. **Point du graphique** = la meilleure série de chaque séance, selon la règle Charge max. L'alternative serait de tracer reps max et charge max de la séance, éventuellement issues de séries différentes. Mon choix est plus honnête, puisque les deux courbes parlent de la même série, mais la courbe des reps baisse naturellement quand la charge monte.
-3. **Tentative sur un exercice chargé jamais réalisé** : il faut pouvoir saisir la charge au lancement. Ce sera à traiter avec les écrans de séance chargée.
-4. **Liste des élastiques** : il n'existe encore aucun écran pour créer, renommer ou supprimer ses élastiques (nom + résistance). Il en faut un avant qu'un exercice à élastique soit utilisable.
-5. **Exercice dont toutes les performances sont supprimées** (par exemple en supprimant un workout) : je propose qu'il redevienne « jamais réalisé », donc entièrement modifiable.
+1. ~~Élastiques en négatif~~ : **validé**, implémenté.
+2. ~~Point du graphique~~ : **validé**, la meilleure série de chaque séance selon la règle Charge max.
+3. ~~Tentative sur un exercice chargé jamais réalisé~~ : **résolu**, la charge se saisit à la fin de la série (phase Révision), comme en séance.
+4. **Liste des élastiques** : création sur place depuis le menu de choix (fait). Renommer et archiver viendront avec la page Paramètres.
+5. ~~Exercice dont toutes les performances sont supprimées~~ : **validé**, il redevient « jamais réalisé ».
 6. **Unicité du nom** et **suppression d'un exercice** : ni l'une ni l'autre n'est spécifiée. La suppression mériterait sa propre confirmation, et une règle pour les workouts qui l'utilisent.
 7. **Recherche sans résultat** dans l'onglet Exercices : faut-il proposer la création directe, comme dans la modale ?
 8. **Langue des onglets** : « Workouts » est en anglais, à côté d'« Exercices » et « Chrono » en français, et le titre de l'écran est « Mes entrainements ».

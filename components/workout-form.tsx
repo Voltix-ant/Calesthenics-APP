@@ -3,6 +3,10 @@ import {
   ExerciseRow,
 } from "@/components/exercise-picker-modal";
 import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
+import { BandSelect } from "@/components/load/band-select";
+import { WeightInput } from "@/components/load/weight-input";
+import type { LoadType } from "@/types/exercise";
+import { loadToColumns, NO_LOAD, type SetLoad } from "@/utils/load";
 import { FireButton } from "@/components/ui/fire-button";
 import { GradientText } from "@/components/ui/gradient-text";
 import { Neu } from "@/components/ui/neu";
@@ -21,6 +25,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export type SetDraft = {
   id: string;
   targetValue: number;
+  /** Charge prévue (ignorée pour un exercice sans charge) */
+  load: SetLoad;
 };
 
 export type BlockDraft =
@@ -30,6 +36,7 @@ export type BlockDraft =
       exerciseId: number;
       exerciseName: string;
       exerciseType: "reps" | "time";
+      loadType: LoadType;
       restBetweenSets: number;
       sets: SetDraft[];
     }
@@ -138,6 +145,7 @@ function ExerciseBlockCard({
   onAddSet,
   onRemoveSet,
   onUpdateSetTarget,
+  onUpdateSetLoad,
 }: {
   block: Extract<BlockDraft, { type: "exercise" }>;
   index: number;
@@ -149,6 +157,7 @@ function ExerciseBlockCard({
   onAddSet: () => void;
   onRemoveSet: (setId: string) => void;
   onUpdateSetTarget: (setId: string, value: number) => void;
+  onUpdateSetLoad: (setId: string, load: SetLoad) => void;
 }) {
   const unit = block.exerciseType === "reps" ? "reps" : "sec";
 
@@ -174,23 +183,54 @@ function ExerciseBlockCard({
 
       <View style={styles.sets}>
         {block.sets.map((set, setIndex) => (
-          <View key={set.id} style={styles.setRow}>
-            <Text style={styles.setLabel}>Série {setIndex + 1}</Text>
-            <NumberField
-              value={set.targetValue}
-              onChange={(value) => onUpdateSetTarget(set.id, value)}
-              accessibilityLabel={`Objectif série ${setIndex + 1}`}
-            />
-            <Text style={styles.setUnit}>{unit}</Text>
-            {block.sets.length > 1 && (
-              <Pressable
-                style={styles.removeSet}
-                onPress={() => onRemoveSet(set.id)}
-                accessibilityRole="button"
-                accessibilityLabel={`Supprimer la série ${setIndex + 1}`}
-              >
-                <X size={16} strokeWidth={2} color={colors.textTertiary} />
-              </Pressable>
+          <View key={set.id} style={styles.setGroup}>
+            <View style={styles.setRow}>
+              <Text style={styles.setLabel}>Série {setIndex + 1}</Text>
+              <NumberField
+                value={set.targetValue}
+                onChange={(value) => onUpdateSetTarget(set.id, value)}
+                accessibilityLabel={`Objectif série ${setIndex + 1}`}
+              />
+              <Text style={styles.setUnit}>{unit}</Text>
+              {block.sets.length > 1 && (
+                <Pressable
+                  style={styles.removeSet}
+                  onPress={() => onRemoveSet(set.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Supprimer la série ${setIndex + 1}`}
+                >
+                  <X size={16} strokeWidth={2} color={colors.textTertiary} />
+                </Pressable>
+              )}
+            </View>
+            {/* Charge de la série, sous l'objectif : sur la même ligne, elle
+                ne tiendrait pas avec le ✕ à 390 dp */}
+            {block.loadType === "weight" && (
+              <View style={styles.loadRow}>
+                <WeightInput
+                  variant="compact"
+                  value={set.load.kg}
+                  onChange={(kg) =>
+                    onUpdateSetLoad(set.id, { ...set.load, kg })
+                  }
+                  accessibilityLabel={`Charge série ${setIndex + 1}, en kg`}
+                />
+                <Text style={styles.setUnit}>kg ajoutés</Text>
+              </View>
+            )}
+            {block.loadType === "band" && (
+              <View style={[styles.loadRow, styles.bandRow]}>
+                <View style={styles.bandSelect}>
+                  <BandSelect
+                    size="compact"
+                    bandId={set.load.bandId}
+                    onChange={(bandId) =>
+                      onUpdateSetLoad(set.id, { ...set.load, bandId })
+                    }
+                    accessibilityLabel={`Élastique série ${setIndex + 1}`}
+                  />
+                </View>
+              </View>
             )}
           </View>
         ))}
@@ -311,9 +351,15 @@ export function WorkoutForm({
       exerciseId: exercise.id,
       exerciseName: exercise.name,
       exerciseType: exercise.type,
+      loadType: exercise.load_type,
       restBetweenSets: 60,
       sets: [
-        { id: generateId(), targetValue: exercise.type === "reps" ? 10 : 30 },
+        {
+          id: generateId(),
+          targetValue: exercise.type === "reps" ? 10 : 30,
+          // 0 kg / sans élastique par défaut
+          load: NO_LOAD,
+        },
       ],
     };
     setBlocks((prev) => [...prev, newBlock]);
@@ -354,10 +400,18 @@ export function WorkoutForm({
     setBlocks((prev) =>
       prev.map((b) => {
         if (b.id !== blockId || b.type !== "exercise") return b;
-        const lastValue = b.sets[b.sets.length - 1]?.targetValue ?? 0;
+        // La nouvelle série reprend l'objectif ET la charge de la dernière
+        const last = b.sets[b.sets.length - 1];
         return {
           ...b,
-          sets: [...b.sets, { id: generateId(), targetValue: lastValue }],
+          sets: [
+            ...b.sets,
+            {
+              id: generateId(),
+              targetValue: last?.targetValue ?? 0,
+              load: last?.load ?? NO_LOAD,
+            },
+          ],
         };
       }),
     );
@@ -386,6 +440,18 @@ export function WorkoutForm({
     );
   };
 
+  const updateSetLoad = (blockId: string, setId: string, load: SetLoad) => {
+    setBlocks((prev) =>
+      prev.map((b) => {
+        if (b.id !== blockId || b.type !== "exercise") return b;
+        return {
+          ...b,
+          sets: b.sets.map((s) => (s.id === setId ? { ...s, load } : s)),
+        };
+      }),
+    );
+  };
+
   // Insère la séquence actuelle de blocs/séries pour un workout donné.
   // Utilisée à la fois en création (juste après l'INSERT du workout)
   // et en édition (après avoir vidé les anciens blocs).
@@ -406,11 +472,18 @@ export function WorkoutForm({
 
       if (block.type === "exercise") {
         for (let s = 0; s < block.sets.length; s++) {
+          const [loadKg, bandId] = loadToColumns(
+            block.loadType,
+            block.sets[s].load,
+          );
           await db.runAsync(
-            "INSERT INTO workout_sets (block_id, set_number, target_value) VALUES (?, ?, ?)",
+            `INSERT INTO workout_sets (block_id, set_number, target_value, target_load_kg, target_band_id)
+             VALUES (?, ?, ?, ?, ?)`,
             blockId,
             s + 1,
             block.sets[s].targetValue,
+            loadKg,
+            bandId,
           );
         }
       }
@@ -489,6 +562,9 @@ export function WorkoutForm({
                     onRemoveSet={(setId) => removeSet(block.id, setId)}
                     onUpdateSetTarget={(setId, value) =>
                       updateSetTarget(block.id, setId, value)
+                    }
+                    onUpdateSetLoad={(setId, load) =>
+                      updateSetLoad(block.id, setId, load)
                     }
                   />
                 ) : (
@@ -609,7 +685,18 @@ const styles = StyleSheet.create({
 
   // Séries
   sets: { gap: 10 },
+  setGroup: { gap: 8 },
   setRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  // Aligné sous le champ de l'objectif (libellé 64 + écart 12)
+  loadRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingLeft: 76,
+  },
+  // Le menu s'arrête avant la colonne du ✕ de suppression
+  bandRow: { paddingRight: 56 },
+  bandSelect: { flex: 1 },
   setLabel: {
     ...body(600),
     width: 64,

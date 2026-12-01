@@ -118,7 +118,9 @@ export default function ExercisesScreen() {
                 ) : undefined
               }
             />
-            {/* Léger fondu en bas de la liste, qui signale la suite */}
+            {/* Fondus en haut et en bas de la liste : les cartes s'effacent
+                au lieu d'être coupées net contre la barre de recherche */}
+            <View pointerEvents="none" style={styles.fadeTop} />
             <View pointerEvents="none" style={styles.fade} />
           </View>
         </>
@@ -217,16 +219,26 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   searchInput: { ...body(500), fontSize: 16 },
-  listArea: { flex: 1 },
+  // Écart sous la barre de recherche : la liste qui défile ne vient pas
+  // se coller contre elle (22 dp au repos, comme la maquette)
+  listArea: { flex: 1, marginTop: 10 },
   list: { flex: 1 },
   listContent: {
-    paddingTop: 22,
+    paddingTop: 12,
     paddingHorizontal: 24,
     paddingBottom: 12,
     gap: 14,
   },
   // Équivalent du mask-image de la maquette : le fond est uni, un dégradé
   // vers la couleur du fond donne le même rendu
+  fadeTop: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    height: 16,
+    backgroundImage: `linear-gradient(to top, rgba(35,32,30,0), ${colors.background})`,
+  },
   fade: {
     position: "absolute",
     left: 0,

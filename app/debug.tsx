@@ -10,6 +10,7 @@ const TABLES = [
   "workout_sets",
   "sessions",
   "session_performances",
+  "bands",
 ];
 
 export default function DebugScreen() {

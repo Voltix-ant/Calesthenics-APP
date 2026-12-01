@@ -13,16 +13,20 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   accessibilityLabel,
+  size = "md",
 }: {
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel: string;
+  /** `sm` : version compacte (ex. 5 périodes du graphique) */
+  size?: "md" | "sm";
 }) {
+  const small = size === "sm";
   return (
     <Neu
-      variant="in"
-      style={styles.track}
+      variant={small ? "in-sm" : "in"}
+      style={[styles.track, small && styles.trackSmall]}
       // radiogroup : les lecteurs d'écran annoncent un choix unique
       accessibilityLabel={accessibilityLabel}
     >
@@ -34,14 +38,22 @@ export function SegmentedControl<T extends string>({
             role="radio"
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(option.value)}
-            style={[styles.option, selected && styles.optionSelected]}
+            style={[
+              styles.option,
+              small && styles.optionSmall,
+              selected && styles.optionSelected,
+            ]}
           >
             {selected ? (
-              <GradientText style={styles.labelSelected}>
+              <GradientText
+                style={[styles.labelSelected, small && styles.labelSmall]}
+              >
                 {option.label}
               </GradientText>
             ) : (
-              <Text style={styles.label}>{option.label}</Text>
+              <Text style={[styles.label, small && styles.labelSmall]}>
+                {option.label}
+              </Text>
             )}
           </Pressable>
         );
@@ -70,4 +82,7 @@ const styles = StyleSheet.create({
   },
   label: { ...body(600), fontSize: 15, color: colors.textTertiary },
   labelSelected: { ...body(700), fontSize: 15 },
+  trackSmall: { height: 40, padding: 4, borderRadius: 14, gap: 4 },
+  optionSmall: { borderRadius: 10 },
+  labelSmall: { fontSize: 12 },
 });

@@ -10,7 +10,7 @@ const HOLD_DELAY_MS = 400; // délai avant le début de la répétition
 const HOLD_INTERVAL_MS = 100; // vitesse de la répétition (plus petit = plus rapide)
 
 // Bouton rond −/+ qui répète son action tant qu'on le maintient appuyé.
-function HoldButton({
+export function HoldButton({
   delta,
   onAdjust,
   accessibilityLabel,
@@ -21,6 +21,12 @@ function HoldButton({
 }) {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Dernière version de `onAdjust` : la répétition l'appelle à chaque tour,
+  // avec la valeur à jour (et non celle du début de l'appui)
+  const onAdjustRef = useRef(onAdjust);
+  useEffect(() => {
+    onAdjustRef.current = onAdjust;
+  });
 
   const stop = () => {
     if (timeoutRef.current) {
@@ -39,7 +45,7 @@ function HoldButton({
     timeoutRef.current = setTimeout(() => {
       // si le doigt reste appuyé, on répète
       intervalRef.current = setInterval(
-        () => onAdjust(delta),
+        () => onAdjustRef.current(delta),
         HOLD_INTERVAL_MS,
       );
     }, HOLD_DELAY_MS);
@@ -101,6 +107,12 @@ export function Stepper({
     </View>
   );
 }
+
+export const stepperStyles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: 14 },
+  field: { width: 104, height: 68, borderRadius: 20 },
+  input: { ...display(700), fontSize: 40, textAlign: "center" },
+});
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 14 },

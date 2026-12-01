@@ -5,14 +5,18 @@ import {
   useRouter,
 } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { ArrowLeft, Pencil } from "lucide-react-native";
+import { ArrowLeft, Pencil, Target } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useBands } from "@/components/bands-provider";
+import { ProgressChart } from "@/components/exercise/progress-chart";
+import { RecordCards } from "@/components/exercise/record-cards";
 import { ExerciseSheet } from "@/components/exercise-sheet";
 import { Chip } from "@/components/ui/chip";
+import { FireButton } from "@/components/ui/fire-button";
 import { Neu } from "@/components/ui/neu";
 import { rise } from "@/constants/animations";
 import {
@@ -24,10 +28,14 @@ import {
   screenTop,
 } from "@/constants/theme";
 import { LOAD_LABELS, MEASURE_LABELS, type Exercise } from "@/types/exercise";
+import {
+  loadExerciseHistory,
+  type ExerciseHistory,
+} from "@/utils/exercise-history";
+import { formatLoadCompact } from "@/utils/load";
 
-// Page d'un exercice (inventaire §9). Pour l'instant : ses infos et sa
-// modification. Records, tentative et graphique d'évolution viendront une
-// fois la charge (poids / élastique) enregistrée dans les séances.
+// Page d'un exercice (inventaire §9) : infos, records absolus (toutes
+// séances et tentatives confondues), tentative, graphique d'évolution.
 
 export default function ExerciseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -36,11 +44,11 @@ export default function ExerciseScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
+  const { bandById } = useBands();
 
   // undefined : pas encore lu ; null : exercice introuvable
   const [exercise, setExercise] = useState<Exercise | null | undefined>();
-  // Nombre de séances (et plus tard de tentatives) où il a été réalisé
-  const [sessionCount, setSessionCount] = useState(0);
+  const [history, setHistory] = useState<ExerciseHistory | null>(null);
   const [editing, setEditing] = useState(false);
 
   const loadExercise = async () => {
@@ -48,19 +56,59 @@ export default function ExerciseScreen() {
       "SELECT id, name, type, load_type FROM exercises WHERE id = ?",
       exerciseId,
     );
-    const count = await db.getFirstAsync<{ n: number }>(
-      "SELECT COUNT(DISTINCT session_id) AS n FROM session_performances WHERE exercise_id = ?",
-      exerciseId,
-    );
     setExercise(row);
-    setSessionCount(count?.n ?? 0);
+    if (row) setHistory(await loadExerciseHistory(db, row.id, row.load_type));
   };
 
-  // Recharge à chaque retour sur l'écran.
+  // Recharge à chaque retour sur l'écran (après une tentative, par exemple).
   // Pas de useCallback : le React Compiler mémoïse déjà cette fonction.
   useFocusEffect(() => {
     loadExercise();
   });
+
+  const enter = (delay: number) =>
+    reducedMotion ? undefined : rise(delay);
+
+  // Objectif de la tentative : battre la Charge max (exercice chargé) ou le
+  // record (exercice sans charge)
+  const objectiveLine = () => {
+    if (!exercise || !history) return null;
+    const unit = exercise.type === "reps" ? "reps" : "sec";
+    if (exercise.load_type === "none") {
+      return history.volumeMax ? (
+        <Text style={styles.objective}>
+          Objectif : battre{" "}
+          <Text style={styles.objectiveStrong}>
+            {history.volumeMax.value} {unit}
+          </Text>
+        </Text>
+      ) : null;
+    }
+    const record = history.chargeMax;
+    if (!record) {
+      return (
+        <Text style={styles.objective}>
+          Pas encore d'objectif : tu indiqueras ta charge à la fin de la série.
+        </Text>
+      );
+    }
+    const timeSuffix = exercise.type === "time" ? " sec" : "";
+    const bandName =
+      record.load.bandId !== null
+        ? bandById(record.load.bandId)?.name
+        : undefined;
+    return (
+      <Text style={styles.objective}>
+        Objectif : battre{" "}
+        <Text style={styles.objectiveStrong}>
+          {formatLoadCompact(exercise.load_type, record.load, bandById)} ×{" "}
+          {record.value}
+          {timeSuffix}
+        </Text>
+        {bandName ? ` (élastique ${bandName})` : ""}
+      </Text>
+    );
+  };
 
   return (
     <View style={styles.screen}>
@@ -89,9 +137,9 @@ export default function ExerciseScreen() {
         )}
       </View>
 
-      {exercise === undefined ? (
+      {exercise === undefined || (exercise && !history) ? (
         <Text style={styles.message}>Chargement...</Text>
-      ) : exercise === null ? (
+      ) : exercise === null || !history ? (
         <Text style={styles.message}>Cet exercice n'existe plus.</Text>
       ) : (
         <ScrollView
@@ -100,10 +148,7 @@ export default function ExerciseScreen() {
             { paddingBottom: 40 + insets.bottom },
           ]}
         >
-          <Animated.View
-            style={styles.intro}
-            entering={reducedMotion ? undefined : rise()}
-          >
+          <Animated.View style={styles.intro} entering={enter(0)}>
             <Text style={styles.name} role="heading">
               {exercise.name}
             </Text>
@@ -122,14 +167,42 @@ export default function ExerciseScreen() {
               )}
             </View>
           </Animated.View>
+
+          <Animated.View entering={enter(80)}>
+            <RecordCards
+              exercise={exercise}
+              chargeMax={history.chargeMax}
+              volumeMax={history.volumeMax}
+            />
+          </Animated.View>
+
+          <Animated.View style={styles.attempt} entering={enter(160)}>
+            <FireButton
+              label="Faire une tentative"
+              icon={<Target size={20} strokeWidth={2} color={colors.onFire} />}
+              onPress={() =>
+                router.push({
+                  pathname: "/attempt/[id]",
+                  params: { id: exercise.id.toString() },
+                })
+              }
+              style={styles.attemptButton}
+              labelStyle={styles.attemptLabel}
+            />
+            {objectiveLine()}
+          </Animated.View>
+
+          <Animated.View entering={enter(240)}>
+            <ProgressChart exercise={exercise} points={history.points} />
+          </Animated.View>
         </ScrollView>
       )}
 
-      {exercise && (
+      {exercise && history && (
         <ExerciseSheet
           visible={editing}
           exercise={exercise}
-          sessionCount={sessionCount}
+          sessionCount={history.sessionCount}
           onClose={() => setEditing(false)}
           onSaved={() => {
             setEditing(false);
@@ -176,4 +249,14 @@ const styles = StyleSheet.create({
   chip: { height: 30, paddingHorizontal: 12, gap: 6 },
   chipText: { ...body(600), fontSize: 13, color: colors.textSecondary },
   loadChipText: { color: colors.firstTime },
+  attempt: { gap: 10 },
+  attemptButton: { height: 62, borderRadius: 20 },
+  attemptLabel: { fontSize: 17 },
+  objective: {
+    ...body(400),
+    fontSize: 13,
+    color: colors.textTertiary,
+    textAlign: "center",
+  },
+  objectiveStrong: { ...body(600), color: colors.text },
 });

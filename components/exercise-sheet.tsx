@@ -1,22 +1,14 @@
 import { useSQLiteContext } from "expo-sqlite";
 import { Info, TriangleAlert } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scheduleOnRN } from "react-native-worklets";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
+import { BottomSheet, type CloseSheet } from "@/components/ui/bottom-sheet";
 import { useDialog } from "@/components/ui/dialog";
 import { FireButton } from "@/components/ui/fire-button";
 import { NeuTextInput } from "@/components/ui/neu-text-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { body, colors, display, em, screenBottom } from "@/constants/theme";
+import { body, colors, display, em } from "@/constants/theme";
 import {
   LOAD_LABELS,
   MEASURE_LABELS,
@@ -35,18 +27,28 @@ import {
 //   comme faites sans charge, l'historique reste juste) ;
 // - déjà réalisé avec une charge : nom seul.
 
-const SHEET_EASING = Easing.bezier(0.2, 0.8, 0.2, 1);
-const OPEN_MS = 450;
-const CLOSE_MS = 250;
-
-const MEASURE_OPTIONS = (["reps", "time"] as const).map((value) => ({
+export const MEASURE_OPTIONS = (["reps", "time"] as const).map((value) => ({
   value,
   label: MEASURE_LABELS[value],
 }));
-const LOAD_OPTIONS = (["none", "weight", "band"] as const).map((value) => ({
-  value,
-  label: LOAD_LABELS[value],
-}));
+export const LOAD_OPTIONS = (["none", "weight", "band"] as const).map(
+  (value) => ({ value, label: LOAD_LABELS[value] }),
+);
+
+/** Nom déjà pris par un autre exercice, sans tenir compte des majuscules */
+export async function isExerciseNameTaken(
+  db: ReturnType<typeof useSQLiteContext>,
+  name: string,
+  exceptId?: number,
+) {
+  const rows = await db.getAllAsync<{ id: number; name: string }>(
+    "SELECT id, name FROM exercises",
+  );
+  const wanted = normalizeExerciseName(name);
+  return rows.some(
+    (row) => row.id !== exceptId && normalizeExerciseName(row.name) === wanted,
+  );
+}
 
 type ExerciseSheetProps = {
   visible: boolean;
@@ -60,22 +62,28 @@ type ExerciseSheetProps = {
   onSaved: (exerciseId: number) => void;
 };
 
-// Le contenu n'existe que pendant que la feuille est ouverte : son state
-// (champs saisis) repart donc de zéro à chaque ouverture.
-export function ExerciseSheet(props: ExerciseSheetProps) {
-  if (!props.visible) return null;
-  return <SheetModal {...props} />;
+export function ExerciseSheet({ visible, onClose, ...props }: ExerciseSheetProps) {
+  return (
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      accessibilityLabel={
+        props.exercise ? "Modifier l'exercice" : "Nouvel exercice"
+      }
+    >
+      {(close) => <ExerciseSheetContent {...props} close={close} />}
+    </BottomSheet>
+  );
 }
 
-function SheetModal({
+function ExerciseSheetContent({
   exercise,
   sessionCount = 0,
-  onClose,
   onSaved,
-}: ExerciseSheetProps) {
+  close,
+}: Omit<ExerciseSheetProps, "visible" | "onClose"> & { close: CloseSheet }) {
   const db = useSQLiteContext();
   const showDialog = useDialog();
-  const insets = useSafeAreaInsets();
 
   const isEdit = exercise !== undefined;
   const performed = isEdit && sessionCount > 0;
@@ -85,45 +93,14 @@ function SheetModal({
 
   const [name, setName] = useState(exercise?.name ?? "");
   const [measure, setMeasure] = useState<MeasureType>(exercise?.type ?? "reps");
-  const [load, setLoad] = useState<LoadType>(exercise?.load_type ?? "none");
+  const [load, setLoad] = useState<LoadType>(originalLoad);
   const [nameTaken, setNameTaken] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Passage unique « Aucune → charge » d'un exercice déjà réalisé. Revenir
   // sur « Aucune » avant d'enregistrer annule le changement.
-  const firstLoadChange = performed && originalLoad === "none" && load !== "none";
-
-  // ---- Animations : la feuille monte du bas, le voile apparaît en fondu ----
-  // progress : 0 = fermée, 1 = ouverte. La hauteur de la feuille, mesurée,
-  // sert à la faire partir exactement de sous l'écran.
-  const progress = useSharedValue(0);
-  const sheetHeight = useSharedValue(1000);
-  const closingRef = useRef(false);
-
-  useEffect(() => {
-    progress.set(withTiming(1, { duration: OPEN_MS, easing: SHEET_EASING }));
-  }, [progress]);
-
-  const veilStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, progress.value * (OPEN_MS / 300)),
-  }));
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - progress.value) * sheetHeight.value }],
-  }));
-
-  // Redescend la feuille, puis exécute `after` (qui la démonte)
-  const closeThen = (after: () => void) => {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    progress.set(
-      withTiming(0, { duration: CLOSE_MS, easing: Easing.in(Easing.ease) }, () =>
-        scheduleOnRN(after),
-      ),
-    );
-  };
-  const cancel = () => closeThen(onClose);
-
-  // ---- Enregistrement ----
+  const firstLoadChange =
+    performed && originalLoad === "none" && load !== "none";
 
   const write = async (trimmed: string) => {
     setSaving(true);
@@ -148,7 +125,7 @@ function SheetModal({
         );
         id = result.lastInsertRowId;
       }
-      closeThen(() => onSaved(id));
+      close(() => onSaved(id));
     } catch {
       setSaving(false);
       showDialog({
@@ -162,17 +139,7 @@ function SheetModal({
     const trimmed = name.trim();
     if (trimmed === "" || saving) return;
 
-    // Nom déjà pris par un autre exercice, sans tenir compte des majuscules
-    const others = await db.getAllAsync<{ id: number; name: string }>(
-      "SELECT id, name FROM exercises",
-    );
-    const wanted = normalizeExerciseName(trimmed);
-    if (
-      others.some(
-        (row) =>
-          row.id !== exercise?.id && normalizeExerciseName(row.name) === wanted,
-      )
-    ) {
+    if (await isExerciseNameTaken(db, trimmed, exercise?.id)) {
       setNameTaken(true);
       return;
     }
@@ -206,159 +173,127 @@ function SheetModal({
   };
 
   return (
-    <Modal
-      visible
-      transparent
-      animationType="none"
-      onRequestClose={cancel}
-      // Le voile passe aussi sous les barres système
-      statusBarTranslucent
-      navigationBarTranslucent
-    >
-      <Animated.View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, styles.veil, veilStyle]}
-      />
-
-      {/* Le clavier pousse la feuille vers le haut */}
-      <KeyboardAvoidingContainer>
-        {/* Zone au-dessus de la feuille : un appui sur le voile la ferme */}
-        <Pressable
-          style={styles.veilArea}
-          onPress={cancel}
-          accessibilityLabel="Fermer"
-          accessibilityRole="button"
-        />
-        <Animated.View
-          style={[
-            styles.sheet,
-            { paddingBottom: screenBottom(26, insets.bottom) },
-            sheetStyle,
-          ]}
-          onLayout={(e) => sheetHeight.set(e.nativeEvent.layout.height)}
-          role="dialog"
-          accessibilityLabel={isEdit ? "Modifier l'exercice" : "Nouvel exercice"}
-        >
-          <View style={styles.handle} />
-
-          <View style={styles.titleBlock}>
-            <Text style={styles.title} role="heading">
-              {isEdit ? "Modifier l'exercice" : "Nouvel exercice"}
+    <>
+      <View style={sheetStyles.titleBlock}>
+        <Text style={sheetStyles.title} role="heading">
+          {isEdit ? "Modifier l'exercice" : "Nouvel exercice"}
+        </Text>
+        {isEdit && !performed && (
+          <View style={sheetStyles.note}>
+            <Info
+              size={14}
+              strokeWidth={2}
+              color={colors.textTertiary}
+              style={sheetStyles.noteIcon}
+            />
+            <Text style={sheetStyles.noteText}>
+              Jamais réalisé : tout reste modifiable.
             </Text>
-            {isEdit && !performed && (
-              <View style={styles.note}>
-                <Info
-                  size={14}
-                  strokeWidth={2}
-                  color={colors.textTertiary}
-                  style={styles.noteIcon}
-                />
-                <Text style={styles.noteText}>
-                  Jamais réalisé : tout reste modifiable.
-                </Text>
-              </View>
-            )}
           </View>
+        )}
+      </View>
 
-          <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Nom</Text>
-            <NeuTextInput
-              containerStyle={styles.nameField}
-              style={styles.nameInput}
-              value={name}
-              onChangeText={(text) => {
-                setName(text);
-                setNameTaken(false);
-              }}
-              placeholder={isEdit ? undefined : "Ex: Tractions"}
-              maxLength={60}
-              accessibilityLabel="Nom"
-            />
-            {nameTaken && (
-              <Text style={styles.error}>Un exercice porte déjà ce nom.</Text>
-            )}
-          </View>
+      <View style={sheetStyles.field}>
+        <Text style={sheetStyles.fieldLabel}>Nom</Text>
+        <NeuTextInput
+          containerStyle={sheetStyles.textField}
+          style={sheetStyles.textInput}
+          value={name}
+          onChangeText={(text) => {
+            setName(text);
+            setNameTaken(false);
+          }}
+          placeholder={isEdit ? undefined : "Ex: Tractions"}
+          maxLength={60}
+          accessibilityLabel="Nom"
+        />
+        {nameTaken && (
+          <Text style={sheetStyles.error}>Un exercice porte déjà ce nom.</Text>
+        )}
+      </View>
 
-          {showMeasure && (
-            <View style={styles.field}>
-              <Text style={styles.fieldLabel}>Type de mesure</Text>
-              <SegmentedControl
-                options={MEASURE_OPTIONS}
-                value={measure}
-                onChange={setMeasure}
-                accessibilityLabel="Type de mesure"
+      {showMeasure && (
+        <View style={sheetStyles.field}>
+          <Text style={sheetStyles.fieldLabel}>Type de mesure</Text>
+          <SegmentedControl
+            options={MEASURE_OPTIONS}
+            value={measure}
+            onChange={setMeasure}
+            accessibilityLabel="Type de mesure"
+          />
+        </View>
+      )}
+
+      {showLoad && (
+        <View style={sheetStyles.field}>
+          <Text style={sheetStyles.fieldLabel}>Type de charge</Text>
+          <SegmentedControl
+            options={LOAD_OPTIONS}
+            value={load}
+            onChange={setLoad}
+            accessibilityLabel="Type de charge"
+          />
+          {firstLoadChange && (
+            <View style={sheetStyles.note}>
+              <TriangleAlert
+                size={14}
+                strokeWidth={2}
+                color={colors.firstTime}
+                style={sheetStyles.noteIcon}
               />
+              <Text style={[sheetStyles.noteText, sheetStyles.warning]}>
+                Possible une seule fois : une fois enregistrée, la charge ne
+                pourra plus changer.
+              </Text>
             </View>
           )}
+        </View>
+      )}
 
-          {showLoad && (
-            <View style={styles.field}>
-              <Text style={styles.fieldLabel}>Type de charge</Text>
-              <SegmentedControl
-                options={LOAD_OPTIONS}
-                value={load}
-                onChange={setLoad}
-                accessibilityLabel="Type de charge"
-              />
-              {firstLoadChange && (
-                <View style={styles.note}>
-                  <TriangleAlert
-                    size={14}
-                    strokeWidth={2}
-                    color={colors.firstTime}
-                    style={styles.noteIcon}
-                  />
-                  <Text style={[styles.noteText, styles.warning]}>
-                    Possible une seule fois : une fois enregistrée, la charge ne
-                    pourra plus changer.
-                  </Text>
-                </View>
-              )}
-            </View>
-          )}
-
-          <View style={styles.actions}>
-            <FireButton
-              label={isEdit ? "Enregistrer" : "Créer l'exercice"}
-              onPress={handleSave}
-              disabled={saving}
-              style={styles.saveButton}
-              labelStyle={styles.saveLabel}
-            />
-            <Pressable
-              style={styles.cancel}
-              onPress={cancel}
-              accessibilityRole="button"
-            >
-              <Text style={styles.cancelText}>Annuler</Text>
-            </Pressable>
-          </View>
-        </Animated.View>
-      </KeyboardAvoidingContainer>
-    </Modal>
+      <SheetActions
+        label={isEdit ? "Enregistrer" : "Créer l'exercice"}
+        onSave={handleSave}
+        disabled={saving}
+        onCancel={() => close()}
+      />
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  veil: { backgroundColor: "rgba(10,8,7,0.72)" },
-  veilArea: { flex: 1 },
-  sheet: {
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    backgroundColor: colors.background,
-    boxShadow:
-      "0 -18px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,236,220,0.05)",
-    paddingTop: 12,
-    paddingHorizontal: 24,
-    gap: 20,
-  },
-  handle: {
-    alignSelf: "center",
-    width: 40,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: "#3A3532",
-  },
+/** Bouton feu + lien « Annuler », en bas d'une feuille */
+export function SheetActions({
+  label,
+  onSave,
+  disabled,
+  onCancel,
+}: {
+  label: string;
+  onSave: () => void;
+  disabled?: boolean;
+  onCancel: () => void;
+}) {
+  return (
+    <View style={sheetStyles.actions}>
+      <FireButton
+        label={label}
+        onPress={onSave}
+        disabled={disabled}
+        style={sheetStyles.saveButton}
+        labelStyle={sheetStyles.saveLabel}
+      />
+      <Pressable
+        style={sheetStyles.cancel}
+        onPress={onCancel}
+        accessibilityRole="button"
+      >
+        <Text style={sheetStyles.cancelText}>Annuler</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Styles communs aux feuilles (exercice, élastique) */
+export const sheetStyles = StyleSheet.create({
   titleBlock: { gap: 8 },
   title: { ...display(700), fontSize: 22 },
   note: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
@@ -379,13 +314,13 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     color: colors.textSecondary,
   },
-  nameField: {
+  textField: {
     height: 56,
     paddingHorizontal: 18,
     borderRadius: 18,
     justifyContent: "center",
   },
-  nameInput: { ...body(600), fontSize: 17 },
+  textInput: { ...body(600), fontSize: 17 },
   error: { ...body(500), fontSize: 13, color: colors.destructive },
   actions: { alignItems: "center", gap: 4, paddingTop: 4 },
   saveButton: { alignSelf: "stretch", height: 60, borderRadius: 20 },

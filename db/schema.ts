@@ -103,7 +103,56 @@ const migrateToV2: Migration = async (db) => {
   `);
 };
 
-const MIGRATIONS: Migration[] = [migrateToV1, migrateToV2];
+// Version 2 → 3 : la charge, série par série.
+// - bands : la liste personnelle d'élastiques. On ne les supprime jamais
+//   (archived = 1), pour que l'historique garde leur nom et leur résistance.
+// - workout_sets : charge prévue de chaque série (objectif du workout).
+// - session_performances : charge réellement utilisée.
+// Poids en kg pour un exercice lesté (NULL = 0 kg), élastique pour un
+// exercice à élastique (NULL = sans élastique). Les deux restent NULL pour un
+// exercice sans charge, et pour toutes les séries enregistrées avant.
+const migrateToV3: Migration = async (db) => {
+  await db.execAsync(`
+    CREATE TABLE bands (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      resistance_kg REAL NOT NULL CHECK (resistance_kg >= 0),
+      archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    ALTER TABLE workout_sets ADD COLUMN target_load_kg REAL;
+    ALTER TABLE workout_sets ADD COLUMN target_band_id INTEGER REFERENCES bands(id);
+    ALTER TABLE session_performances ADD COLUMN load_kg REAL;
+    ALTER TABLE session_performances ADD COLUMN band_id INTEGER REFERENCES bands(id);
+  `);
+};
+
+// Version 3 → 4 : une séance peut ne pas avoir de workout. C'est le cas
+// d'une tentative (une série lancée depuis la page d'un exercice).
+// SQLite ne sait pas retirer un NOT NULL : on reconstruit la table (nouvelle
+// table, copie des lignes avec leurs id, suppression de l'ancienne, nouveau
+// nom). Les clés étrangères sont désactivées pendant les migrations, sinon la
+// suppression effacerait en cascade toutes les performances.
+const migrateToV4: Migration = async (db) => {
+  await db.execAsync(`
+    CREATE TABLE sessions_new (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workout_id INTEGER REFERENCES workouts(id),
+      performed_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    INSERT INTO sessions_new (id, workout_id, performed_at)
+      SELECT id, workout_id, performed_at FROM sessions;
+    DROP TABLE sessions;
+    ALTER TABLE sessions_new RENAME TO sessions;
+  `);
+};
+
+const MIGRATIONS: Migration[] = [
+  migrateToV1,
+  migrateToV2,
+  migrateToV3,
+  migrateToV4,
+];
 
 /** Version du schéma attendue par cette version de l'appli */
 export const SCHEMA_VERSION = MIGRATIONS.length;
