@@ -420,12 +420,12 @@ function SessionRunner({
     showDialog({
       title: "Arrêter l'entrainement ?",
       message:
-        "Les séries restantes seront enregistrées avec les valeurs par défaut (dernière performance ou objectif si première fois).",
+        "Si tu enregistres, les séries restantes prendront les valeurs par défaut (dernière performance ou objectif si première fois). Si tu quittes sans sauvegarder, rien de cette séance ne sera conservé.",
       buttons: [
         { text: "Annuler", style: "cancel" },
         {
           text: "Arrêter et enregistrer",
-          style: "destructive",
+          style: "default",
           onPress: async () => {
             const finalValues: Record<number, number> = {};
             for (let i = 0; i < steps.length; i++) {
@@ -448,6 +448,13 @@ function SessionRunner({
             }
             router.back();
           },
+        },
+        {
+          // Quitte tout de suite : aucune séance n'est créée, les valeurs
+          // des séries déjà faites sont simplement oubliées avec l'écran
+          text: "Quitter sans sauvegarder",
+          style: "destructive",
+          onPress: () => router.back(),
         },
       ],
     });
