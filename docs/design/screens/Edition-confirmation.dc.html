@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Modifier l'exercice — confirmation de la charge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&amp;family=Barlow:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#171514}
+:root{--up:7px 7px 16px rgba(0,0,0,.6),-6px -6px 14px rgba(255,236,220,.05);--up-sm:4px 4px 9px rgba(0,0,0,.55),-3px -3px 8px rgba(255,236,220,.045);--in:inset 5px 5px 11px rgba(0,0,0,.6),inset -4px -4px 10px rgba(255,236,220,.045);--in-sm:inset 3px 3px 6px rgba(0,0,0,.55),inset -2px -2px 5px rgba(255,236,220,.04);--fire:linear-gradient(135deg,#FFD23F 0%,#FF8A1F 50%,#EE4A2B 100%);--glow:0 12px 28px -8px rgba(255,105,35,.6)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input{font:inherit;color:inherit;border:0;outline:none;background:transparent;margin:0}
+.fire-text{background:linear-gradient(135deg,#FFD23F 0%,#FF8A1F 55%,#EE4A2B 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.d{font-family:'Chakra Petch','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:10px}
+.flabel{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ABA39B}
+.track{height:52px;padding:5px;box-sizing:border-box;border-radius:18px;box-shadow:var(--in);display:grid;gap:6px}
+.opt{border-radius:13px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600;color:#968E86}
+.on{background:linear-gradient(145deg,#2A2624,#211E1C);box-shadow:var(--up-sm);font-weight:700}
+.off{color:#5F5852;cursor:not-allowed}
+.locked{background:rgba(255,236,220,.045);color:#ABA39B;font-weight:700;cursor:not-allowed}
+.note{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;color:#968E86}
+.note svg{flex:none;margin-top:1px}
+.tag{height:22px;padding:0 8px;border-radius:999px;box-shadow:var(--in-sm);display:inline-flex;align-items:center;gap:5px;font-size:11px;letter-spacing:.06em;color:#968E86}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+.sheet{animation:none}
+.veil{animation:none}
+.veil2{animation:fade .25s ease-out both}
+.pop{animation:pop .3s cubic-bezier(.3,1.3,.5,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #23201E; color: #F4EEE8; font-family: 'Barlow', 'Segoe UI', Roboto, sans-serif; overflow: hidden; position: relative">
+  <div aria-hidden="true" style="padding: 40px 16px 0; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; justify-content: space-between"><span style="width: 48px; height: 48px; border-radius: 16px; box-shadow: var(--up-sm)"></span><span style="width: 48px; height: 48px; border-radius: 16px; box-shadow: var(--up-sm)"></span></div>
+    <span class="d" style="padding: 0 8px; font-weight: 700; font-size: 36px">Pompes</span>
+    <div style="padding: 0 8px; display: grid; grid-template-columns: 1fr; gap: 14px"><span style="height: 96px; border-radius: 22px; box-shadow: var(--up)"></span></div>
+  </div>
+  <div class="veil" style="position: absolute; inset: 0; background: rgba(10,8,7,.72)"></div>
+
+  <section class="sheet" role="dialog" aria-label="Modifier l'exercice" style="position: absolute; left: 0; right: 0; bottom: 0; border-radius: 30px 30px 0 0; background: #23201E; box-shadow: 0 -18px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,236,220,.05); padding: 12px 24px 26px; display: flex; flex-direction: column; gap: 20px">
+    <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #3A3532"></span>
+    <h2 class="d" style="margin: 0; font-weight: 700; font-size: 22px">Modifier l'exercice</h2>
+
+    <div class="field">
+      <label for="nom" class="flabel">Nom</label>
+      <input id="nom" value="Pompes" style="height: 56px; padding: 0 18px; border-radius: 18px; box-shadow: var(--in); font-size: 17px; font-weight: 600">
+    </div>
+
+
+    <div class="field">
+      <span class="flabel">Type de charge</span>
+      <div class="track" role="radiogroup" aria-label="Type de charge" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+        <button class="opt" role="radio" aria-checked="false">Aucune</button>
+        <button class="opt on" role="radio" aria-checked="true"><span class="fire-text">Lesté</span></button>
+        <button class="opt" role="radio" aria-checked="false">Élastique</button>
+      </div>
+      <p class="note" style="margin: 0; color: #FFC24A"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Possible une seule fois : une fois enregistrée, la charge ne pourra plus changer.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 4px">
+      <button style="width: 100%; height: 60px; border-radius: 20px; background: var(--fire); box-shadow: var(--up-sm), var(--glow); color: #1A0F0A"><span class="d" style="font-weight: 700; font-size: 17px">Enregistrer</span></button>
+      <a href="#annuler" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; font-weight: 600; font-size: 15px; color: #ABA39B; text-decoration: none">Annuler</a>
+    </div>
+  </section>
+
+  <div class="veil2" style="position: absolute; inset: 0; background: rgba(10,8,7,.72); display: flex; align-items: center; justify-content: center; padding: 0 22px">
+    <div class="pop" role="alertdialog" aria-labelledby="dlg-t" aria-describedby="dlg-m" style="width: 100%; border-radius: 30px; background: #23201E; box-shadow: 0 24px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,236,220,.05); padding: 28px 22px 12px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+      <h3 id="dlg-t" class="d" style="margin: 0; font-weight: 700; font-size: 22px; line-height: 1.2">Passer « Pompes » en lesté ?</h3>
+      <p id="dlg-m" style="margin: 0; font-size: 15px; line-height: 1.5; color: #ABA39B">Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Aucune » ni passer à « Élastique ». Tes 18 séances passées compteront comme faites à +0 kg.</p>
+      <div style="align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 8px">
+        <button style="width: 100%; height: 58px; border-radius: 20px; background: var(--fire); box-shadow: var(--up-sm), var(--glow); color: #1A0F0A"><span class="d" style="font-weight: 700; font-size: 17px">Passer en lesté</span></button>
+        <a href="#annuler" style="min-height: 48px; padding: 0 16px; display: flex; align-items: center; font-weight: 600; font-size: 15px; color: #ABA39B; text-decoration: none">Annuler</a>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

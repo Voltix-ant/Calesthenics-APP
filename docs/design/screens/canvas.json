@@ -2,14 +2,6 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "Chrono.dc.html": {
-      "h": 844,
-      "title": "6. Chrono seul (interactif)",
-      "w": 390,
-      "x": 1730,
-      "y": 0,
-      "is_interactive": true
-    },
     "Chrono-en-cours.dc.html": {
       "h": 844,
       "title": "6. Chrono seul — en cours",
@@ -17,11 +9,12 @@
       "x": 2200,
       "y": 0
     },
-    "Polices.dc.html": {
-      "h": 1120,
-      "title": "Propositions de polices",
-      "w": 1400,
-      "x": 2670,
+    "Chrono.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "6. Chrono seul (interactif)",
+      "w": 390,
+      "x": 1730,
       "y": 0
     },
     "Creation.dc.html": {
@@ -38,9 +31,93 @@
       "x": 940,
       "y": 1244
     },
+    "Edition-confirmation.dc.html": {
+      "h": 844,
+      "title": "D. Modifier — confirmation définitive",
+      "w": 390,
+      "x": 940,
+      "y": 7084
+    },
+    "Edition-libre.dc.html": {
+      "h": 844,
+      "title": "D. Modifier — jamais réalisé",
+      "w": 390,
+      "x": 0,
+      "y": 7084
+    },
+    "Edition-premiere-charge.dc.html": {
+      "h": 844,
+      "title": "D. Modifier — déjà réalisé, charge Aucune",
+      "w": 390,
+      "x": 470,
+      "y": 7084
+    },
+    "Edition-verrouille.dc.html": {
+      "h": 844,
+      "title": "D. Modifier — déjà réalisé avec charge (nom seul)",
+      "w": 390,
+      "x": 1410,
+      "y": 7084
+    },
+    "Exercice-elastique.dc.html": {
+      "h": 930,
+      "title": "C. Exercice — élastique",
+      "w": 390,
+      "x": 2350,
+      "y": 5784
+    },
+    "Exercice-jamais.dc.html": {
+      "h": 844,
+      "title": "C. Exercice — jamais réalisé",
+      "w": 390,
+      "x": 3290,
+      "y": 5784
+    },
+    "Exercice-leste.dc.html": {
+      "h": 880,
+      "title": "C. Exercice — lesté",
+      "w": 390,
+      "x": 1880,
+      "y": 5784
+    },
+    "Exercice-reps.dc.html": {
+      "h": 844,
+      "title": "C. Exercice — reps sans charge",
+      "w": 390,
+      "x": 1410,
+      "y": 5784
+    },
+    "Exercice-un-point.dc.html": {
+      "h": 844,
+      "title": "C. Exercice — un seul point (temps)",
+      "w": 390,
+      "x": 2820,
+      "y": 5784
+    },
+    "Exercices-liste.dc.html": {
+      "h": 844,
+      "title": "B. Onglet Exercices — liste",
+      "w": 390,
+      "x": 470,
+      "y": 5784
+    },
+    "Exercices-vide.dc.html": {
+      "h": 844,
+      "title": "B. Onglet Exercices — vide",
+      "w": 390,
+      "x": 940,
+      "y": 5784
+    },
+    "Logos.dc.html": {
+      "h": 840,
+      "title": "Propositions de logo",
+      "w": 1400,
+      "x": 0,
+      "y": 4544
+    },
     "Main.dc.html": {
       "h": 844,
-      "title": "1. Accueil",
+      "title": "1. Accueil (onglet Workouts)",
       "w": 390,
       "x": 1260,
       "y": 0
@@ -51,6 +128,20 @@
       "w": 390,
       "x": 470,
       "y": 1244
+    },
+    "Onglets.dc.html": {
+      "h": 380,
+      "title": "A. Barre à 3 onglets",
+      "w": 390,
+      "x": 0,
+      "y": 5784
+    },
+    "Polices.dc.html": {
+      "h": 1120,
+      "title": "Propositions de polices",
+      "w": 1400,
+      "x": 2670,
+      "y": 0
     },
     "Seance-chrono.dc.html": {
       "h": 844,
@@ -82,11 +173,11 @@
     },
     "Seance-repos.dc.html": {
       "h": 844,
+      "is_interactive": true,
       "title": "5.2 Révision / repos (interactif)",
       "w": 390,
       "x": 1410,
-      "y": 3144,
-      "is_interactive": true
+      "y": 3144
     },
     "Systeme.dc.html": {
       "h": 844,
@@ -108,7 +199,10 @@
     "row1",
     "row2",
     "dup",
-    "row3"
+    "row3",
+    "row4",
+    "row5",
+    "row6"
   ],
   "notes": {
     "dup": {
@@ -141,6 +235,30 @@
       "w": 240,
       "x": 0,
       "y": 2844
+    },
+    "row4": {
+      "kind": "title1",
+      "maxW": 1400,
+      "text": "Logo",
+      "w": 240,
+      "x": 0,
+      "y": 4244
+    },
+    "row5": {
+      "kind": "title1",
+      "maxW": 3680,
+      "text": "Exercices : onglet et page d'exercice",
+      "w": 240,
+      "x": 0,
+      "y": 5484
+    },
+    "row6": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Modifier un exercice",
+      "w": 240,
+      "x": 0,
+      "y": 6784
     }
   },
   "order": [
@@ -156,7 +274,20 @@
     "Seance-decompte.dc.html",
     "Seance-chrono.dc.html",
     "Seance-repos.dc.html",
-    "Seance-recap.dc.html"
+    "Seance-recap.dc.html",
+    "Logos.dc.html",
+    "Onglets.dc.html",
+    "Exercices-liste.dc.html",
+    "Exercices-vide.dc.html",
+    "Exercice-reps.dc.html",
+    "Exercice-leste.dc.html",
+    "Exercice-elastique.dc.html",
+    "Exercice-un-point.dc.html",
+    "Exercice-jamais.dc.html",
+    "Edition-libre.dc.html",
+    "Edition-premiere-charge.dc.html",
+    "Edition-confirmation.dc.html",
+    "Edition-verrouille.dc.html"
   ],
   "pages": [],
   "title": "Appli callisthénie — Feu & relief"
