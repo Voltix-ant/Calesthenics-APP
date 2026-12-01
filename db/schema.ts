@@ -94,7 +94,16 @@ const migrateToV1: Migration = async (db) => {
   }
 };
 
-const MIGRATIONS: Migration[] = [migrateToV1];
+// Version 1 → 2 : type de charge de chaque exercice (aucune, lesté ou
+// élastique). Les exercices existants passent en « aucune ».
+const migrateToV2: Migration = async (db) => {
+  await db.execAsync(`
+    ALTER TABLE exercises ADD COLUMN load_type TEXT NOT NULL DEFAULT 'none'
+      CHECK (load_type IN ('none', 'weight', 'band'));
+  `);
+};
+
+const MIGRATIONS: Migration[] = [migrateToV1, migrateToV2];
 
 /** Version du schéma attendue par cette version de l'appli */
 export const SCHEMA_VERSION = MIGRATIONS.length;
