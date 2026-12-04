@@ -47,11 +47,18 @@ export function SegmentedControl<T extends string>({
             {selected ? (
               <GradientText
                 style={[styles.labelSelected, small && styles.labelSmall]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
               >
                 {option.label}
               </GradientText>
             ) : (
-              <Text style={[styles.label, small && styles.labelSmall]}>
+              // Un libellé long (« Poids du corps ») se réduit pour tenir
+              <Text
+                style={[styles.label, small && styles.labelSmall]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
                 {option.label}
               </Text>
             )}
@@ -73,6 +80,7 @@ const styles = StyleSheet.create({
   option: {
     flex: 1,
     borderRadius: 13,
+    paddingHorizontal: 6,
     alignItems: "center",
     justifyContent: "center",
   },

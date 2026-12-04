@@ -51,9 +51,12 @@ export function ReviewPhaseView({
   onContinue,
   onGoToRecap,
   doneText,
+  previousLabel,
 }: {
   /** Texte après la dernière série (« Séance terminée ! ») */
   doneText: string;
+  /** Libellé de la valeur précédente (« La dernière fois », « Record à battre ») */
+  previousLabel: string;
   step: SessionStep;
   reviewValue: number;
   onChangeReviewValue: (value: number) => void;
@@ -147,6 +150,21 @@ export function ReviewPhaseView({
               )}
             </>
           )}
+
+          {/* Rappel de la fois précédente, pour comparer avant de valider */}
+          <Text style={styles.previous}>
+            {step.previousValue !== null ? `${previousLabel} : ` : "Objectif : "}
+            <Text style={styles.previousStrong}>
+              {step.previousValue ?? step.targetValue} {unitOf(step)}
+              {step.loadType !== "none" &&
+                ` · ${formatLoad(
+                  step.loadType,
+                  step.previousLoad ?? step.targetLoad,
+                  bandById,
+                )}`}
+            </Text>
+            {step.previousValue === null && " · première fois"}
+          </Text>
         </Neu>
       </Animated.View>
 
@@ -277,6 +295,13 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   bandSelect: { alignSelf: "stretch" },
+  previous: {
+    ...body(400),
+    fontSize: 14,
+    color: colors.textTertiary,
+    textAlign: "center",
+  },
+  previousStrong: { ...body(600), color: colors.textSecondary },
   restArea: {
     flex: 1,
     alignItems: "center",

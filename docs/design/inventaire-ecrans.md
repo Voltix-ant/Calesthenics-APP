@@ -23,7 +23,7 @@ Les choix qui restent à valider sont signalés par **[À valider]** et regroup�
 | **Bloc** | Un élément de l'entrainement : soit un **exercice**, soit un **temps de repos** autonome. |
 | **Exercice** | Rangé dans une bibliothèque réutilisable. Il a un **type de mesure** et un **type de charge**. |
 | **Type de mesure** | **Répétitions** (objectif en reps, ex. pompes) ou **Temps** (objectif en secondes, ex. planche). |
-| **Type de charge** | **Aucune**, **Lesté** ou **Élastique**. Jamais deux à la fois. La charge se règle série par série, comme les reps. |
+| **Type de charge** | **Poids du corps** (aucune charge), **Lesté** ou **Élastique**. Jamais deux à la fois. La charge se règle série par série, comme les reps. |
 | **Lesté** | La série est faite avec un poids ajouté, en kg (décimal accepté, ex. 22,5). |
 | **Élastique** | La série est faite avec un élastique d'assistance, choisi dans une liste personnelle. Chaque élastique a un **nom** (ex. « Vert ») et une **résistance** en kg. « Sans élastique » est possible et compte comme le plus difficile. |
 | **Série** | Une exécution d'un exercice. Un bloc exercice contient plusieurs séries, chacune avec son propre objectif (ex. 12 / 10 / 8). |
@@ -277,6 +277,7 @@ L'écran enchaîne les séries de l'entrainement une par une. Pour chaque série
   - **Bouton −** et **bouton +** : un appui change la valeur de 1. Un appui maintenu répète le changement en continu, ce qui sert pour les longues durées. La valeur ne descend pas sous 0.
   - **Champ numérique** avec la valeur, modifiable directement au clavier.
   - **Unité** : « reps » ou « sec ».
+- **Rappel de la fois précédente**, en bas de la carte : « La dernière fois : 9 reps » (avec la charge pour un exercice chargé : « 9 reps · +10 kg »). Première fois sur cette série : « Objectif : 10 reps · première fois ». Pour une tentative : « Record à battre : … ».
 - **Si ce n'est pas la dernière série** :
   - Libellé **« Repos »**.
   - **Compte à rebours du repos** au format minutes:secondes. Il descend jusqu'à 0:00, puis s'arrête et attend : il n'y a pas d'enchaînement automatique. Un bip sonne à la fin du repos.
@@ -361,7 +362,7 @@ Il s'agit du même chrono que pour les exercices de type temps de la séance, ma
   - Texte « Aucun résultat ? Créer "texte saisi" ».
   - **Choix du type**, deux options exclusives : « Répétitions » (sélectionnée par défaut) et « Temps ». L'option choisie est mise en évidence.
   - **Bouton « Créer et ajouter »** → crée l'exercice dans la bibliothèque, l'ajoute à l'entrainement, ferme la modale.
-  - **Type de charge** : sélecteur « Aucune » | « Lesté » | « Élastique », « Aucune » par défaut (mêmes champs que la feuille « Nouvel exercice », §10).
+  - **Type de charge** : sélecteur « Poids du corps » | « Lesté » | « Élastique », « Poids du corps » par défaut (mêmes champs que la feuille « Nouvel exercice », §10).
   - Si le nom est déjà pris (sans tenir compte des majuscules) : « Un exercice porte déjà ce nom. », rien n'est créé.
   - Les lignes de résultat affichent aussi la pastille « Lesté » ou « Élastique ».
 
@@ -390,7 +391,7 @@ Pas d'en-tête natif : l'écran affiche son propre titre.
   - Chaque ligne affiche :
     - le **nom** de l'exercice ;
     - le **type de mesure** : « Répétitions » ou « Temps » ;
-    - un **badge de charge** : « Lesté » ou « Élastique », rien si la charge est « Aucune » ;
+    - un **badge de charge** : « Lesté » ou « Élastique », rien si la charge est « Poids du corps » ;
     - un chevron.
   - Aucun record n'est affiché dans la liste : il est sur la page de l'exercice.
   - Appui → ouvre la **page de l'exercice** (§9).
@@ -420,7 +421,7 @@ Pas de titre dans l'en-tête : le nom est repris en grand dans le contenu.
 **Infos**
 - **Nom de l'exercice**, en grand.
 - **Pastille du type de mesure** : « Répétitions » ou « Temps ».
-- **Pastille du type de charge** : « Lesté » ou « Élastique ». Aucune pastille si la charge est « Aucune ».
+- **Pastille du type de charge** : « Lesté » ou « Élastique ». Aucune pastille si la charge est « Poids du corps ».
 
 **Records** (deux cartes côte à côte pour un exercice chargé, une carte pleine largeur sinon)
 - **Carte « Charge max »** (lesté / élastique) :
@@ -486,7 +487,7 @@ Les deux variantes utilisent le **même composant**.
 **Champs**
 - **« Nom »** + champ texte (exemple affiché quand il est vide en création : « Ex: Tractions »). Toujours modifiable.
 - **« Type de mesure »** : sélecteur « Répétitions » | « Temps ». « Répétitions » par défaut en création.
-- **« Type de charge »** : sélecteur « Aucune » | « Lesté » | « Élastique ». « Aucune » par défaut en création.
+- **« Type de charge »** : sélecteur « Poids du corps » | « Lesté » | « Élastique ». « Poids du corps » par défaut en création.
 
 **Règle de verrouillage**
 
@@ -495,29 +496,29 @@ Un champ verrouillé **n'est pas affiché**. La feuille ne montre que ce qui peu
 | Situation | Champs affichés | Texte affiché |
 |---|---|---|
 | Création, ou exercice **jamais réalisé** | Nom, Type de mesure, Type de charge | Sous le titre, en modification seulement : « Jamais réalisé : tout reste modifiable. » |
-| **Déjà réalisé**, charge « Aucune » | Nom, Type de charge (modifiable **une seule fois**, vers « Lesté » ou « Élastique ») | Sous la charge, dès qu'on choisit Lesté ou Élastique : « Possible une seule fois : une fois enregistrée, la charge ne pourra plus changer. » |
+| **Déjà réalisé**, charge « Poids du corps » | Nom, Type de charge (modifiable **une seule fois**, vers « Lesté » ou « Élastique ») | Sous la charge, dès qu'on choisit Lesté ou Élastique : « Possible une seule fois : une fois enregistrée, la charge ne pourra plus changer. » |
 | **Déjà réalisé**, charge « Lesté » ou « Élastique » | Nom seul | — |
 
-Dans le cas « Déjà réalisé, charge Aucune », revenir sur « Aucune » avant d'enregistrer annule le changement, et l'avertissement disparaît.
+Dans le cas « Déjà réalisé, au poids du corps », revenir sur « Poids du corps » avant d'enregistrer annule le changement, et l'avertissement disparaît.
 
 **Actions**
 - **Bouton « Enregistrer »** (« Créer l'exercice » en création).
   - Il ne fait rien si le nom est vide.
   - **[À valider]** Si le nom est déjà pris (sans tenir compte des majuscules), il affiche sous le champ « Un exercice porte déjà ce nom. » et n'enregistre pas.
-  - Dans le cas « Déjà réalisé, charge Aucune → Lesté / Élastique », il ouvre d'abord la **confirmation** ci-dessous. Sinon, il enregistre, ferme la feuille et recharge la page.
+  - Dans le cas « Déjà réalisé, poids du corps → Lesté / Élastique », il ouvre d'abord la **confirmation** ci-dessous. Sinon, il enregistre, ferme la feuille et recharge la page.
 - **Lien « Annuler »** → ferme la feuille sans rien enregistrer.
 
 **Confirmation du passage à une charge** (boîte de dialogue)
 - **Titre** : « Passer « Nom » en lesté ? » ou « Passer « Nom » sur élastique ? »
-- **Message (lesté)** : « Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Aucune » ni passer à « Élastique ». Tes N séances passées compteront comme faites à +0 kg. »
-- **Message (élastique)** : « Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Aucune » ni passer à « Lesté ». Tes N séances passées compteront comme faites sans élastique. »
+- **Message (lesté)** : « Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Poids du corps » ni passer à « Élastique ». Tes N séances passées compteront comme faites à +0 kg. »
+- **Message (élastique)** : « Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Poids du corps » ni passer à « Lesté ». Tes N séances passées compteront comme faites sans élastique. »
 - **Boutons** :
   - « Passer en lesté » ou « Passer sur élastique » (bouton feu) : enregistre, ferme la boîte et la feuille ;
   - « Annuler » (lien) : referme la boîte, la feuille reste ouverte avec les choix en cours.
 
 La confirmation n'apparaît qu'à l'enregistrement, pas au moment où l'on touche l'option. On peut ainsi hésiter sans être interrompu.
 
-**Variantes dessinées** : `Edition-libre` (jamais réalisé), `Edition-premiere-charge` (déjà réalisé, charge Aucune), `Edition-confirmation`, `Edition-verrouille` (déjà réalisé avec charge : nom seul).
+**Variantes dessinées** : `Edition-libre` (jamais réalisé), `Edition-premiere-charge` (déjà réalisé, au poids du corps), `Edition-confirmation`, `Edition-verrouille` (déjà réalisé avec charge : nom seul).
 
 ---
 

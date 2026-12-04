@@ -18,7 +18,7 @@ export const MEASURE_LABELS: Record<MeasureType, string> = {
 };
 
 export const LOAD_LABELS: Record<LoadType, string> = {
-  none: "Aucune",
+  none: "Poids du corps",
   weight: "Lesté",
   band: "Élastique",
 };

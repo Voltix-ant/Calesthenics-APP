@@ -51,6 +51,9 @@ type GradientTextProps = {
    * bouton « Série terminée »).
    */
   sheen?: boolean;
+  /** Comme sur un `Text` : limite de lignes et réduction pour tenir */
+  numberOfLines?: number;
+  adjustsFontSizeToFit?: boolean;
 };
 
 /**
@@ -64,7 +67,12 @@ export function GradientText({
   gradient = gradients.fireText,
   flow = false,
   sheen = false,
+  numberOfLines,
+  adjustsFontSizeToFit,
 }: GradientTextProps) {
+  // Mêmes réglages pour le texte qui donne la taille et pour le masque, pour
+  // qu'ils se réduisent pareil
+  const fit = { numberOfLines, adjustsFontSizeToFit };
   const reducedMotion = useReducedMotion();
   const animate = flow && !reducedMotion;
   const showSheen = sheen && !reducedMotion;
@@ -108,9 +116,14 @@ export function GradientText({
     <MaskedView
       accessible
       accessibilityLabel={children}
-      maskElement={<Text style={style}>{children}</Text>}
+      maskElement={
+        <Text style={style} {...fit}>
+          {children}
+        </Text>
+      }
     >
       <Text
+        {...fit}
         style={[style, styles.hidden]}
         importantForAccessibility="no"
         onLayout={
