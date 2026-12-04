@@ -22,7 +22,7 @@ import {
 //
 // Règle de verrouillage : on ne montre que ce qui peut encore changer.
 // - création, ou exercice jamais réalisé : nom, type de mesure, type de charge ;
-// - déjà réalisé, charge « Aucune » : nom, et la charge peut passer une seule
+// - déjà réalisé, au « Poids du corps » : nom, et la charge peut passer une seule
 //   fois à « Lesté » ou « Élastique » (les anciennes séries comptent alors
 //   comme faites sans charge, l'historique reste juste) ;
 // - déjà réalisé avec une charge : nom seul.
@@ -97,8 +97,8 @@ function ExerciseSheetContent({
   const [nameTaken, setNameTaken] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Passage unique « Aucune → charge » d'un exercice déjà réalisé. Revenir
-  // sur « Aucune » avant d'enregistrer annule le changement.
+  // Passage unique « Poids du corps → charge » d'un exercice déjà réalisé.
+  // Revenir sur « Poids du corps » avant d'enregistrer annule le changement.
   const firstLoadChange =
     performed && originalLoad === "none" && load !== "none";
 
@@ -159,7 +159,7 @@ function ExerciseSheetContent({
       title: weighted
         ? `Passer « ${trimmed} » en lesté ?`
         : `Passer « ${trimmed} » sur élastique ?`,
-      message: `Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Aucune » ni passer à « ${
+      message: `Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Poids du corps » ni passer à « ${
         weighted ? "Élastique" : "Lesté"
       } ». ${sessions} ${weighted ? "à +0 kg" : "sans élastique"}.`,
       buttons: [

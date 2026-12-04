@@ -403,6 +403,7 @@ export function SessionRunner({
               doneText={
                 isAttempt ? "Tentative terminée !" : "Séance terminée !"
               }
+              previousLabel={isAttempt ? "Record à battre" : "La dernière fois"}
             />
           )}
           {screenPhase === "recap" && (
