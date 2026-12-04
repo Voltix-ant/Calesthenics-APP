@@ -2,15 +2,21 @@ import {
   BottomTabBarHeightCallbackContext,
   type BottomTabBarProps,
 } from "expo-router/js-tabs";
-import { Dumbbell, Timer, type LucideIcon } from "lucide-react-native";
+import {
+  BicepsFlexed,
+  Dumbbell,
+  Timer,
+  type LucideIcon,
+} from "lucide-react-native";
 import { use } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { FireGradientDef } from "@/components/ui/fire-gradient-def";
-import { body, colors, shadows } from "@/constants/theme";
+import { body, colors, em, shadows } from "@/constants/theme";
 
 const ICONS: Record<string, LucideIcon> = {
   index: Dumbbell,
+  exercises: BicepsFlexed,
   timer: Timer,
 };
 
@@ -109,21 +115,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
   },
+  // Icône au-dessus du libellé : côte à côte, trois onglets ne tiennent
+  // pas à 390 dp (voir inventaire, « Barre d'onglets »)
   tab: {
     flex: 1,
-    height: 56,
+    height: 60,
     borderRadius: 19,
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
+    gap: 4,
   },
   tabActive: {
     boxShadow: shadows.in,
   },
   label: {
     ...body(600),
-    fontSize: 15,
+    fontSize: 12,
+    letterSpacing: em(0.02, 12),
     color: colors.textTertiary,
   },
   labelActive: {

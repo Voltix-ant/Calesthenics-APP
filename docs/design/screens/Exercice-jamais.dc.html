@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Exercice — jamais réalisé (Pistol squat)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&amp;family=Barlow:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#171514}
+:root{--up:7px 7px 16px rgba(0,0,0,.6),-6px -6px 14px rgba(255,236,220,.05);--up-sm:4px 4px 9px rgba(0,0,0,.55),-3px -3px 8px rgba(255,236,220,.045);--in:inset 5px 5px 11px rgba(0,0,0,.6),inset -4px -4px 10px rgba(255,236,220,.045);--in-sm:inset 3px 3px 6px rgba(0,0,0,.55),inset -2px -2px 5px rgba(255,236,220,.04);--fire:linear-gradient(135deg,#FFD23F 0%,#FF8A1F 50%,#EE4A2B 100%);--glow:0 12px 28px -8px rgba(255,105,35,.6)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.fire-text{background:linear-gradient(135deg,#FFD23F 0%,#FF8A1F 55%,#EE4A2B 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.d{font-family:'Chakra Petch','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.iconbtn{width:48px;height:48px;border-radius:16px;box-shadow:var(--up-sm);display:grid;place-items:center;color:#F4EEE8}
+.chip{height:30px;padding:0 12px;border-radius:999px;box-shadow:var(--in-sm);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#ABA39B}
+.card{border-radius:22px;background:linear-gradient(145deg,#282422,#1F1C1A);box-shadow:var(--up)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ABA39B}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rise{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #23201E; color: #F4EEE8; font-family: 'Barlow', 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute"><defs>
+    <linearGradient id="xjfire" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD23F"></stop><stop offset="0.55" stop-color="#FF8A1F"></stop><stop offset="1" stop-color="#EE4A2B"></stop></linearGradient>
+  </defs></svg>
+
+  <header style="padding: 40px 16px 8px; display: flex; align-items: center; justify-content: space-between">
+    <button class="iconbtn" aria-label="Retour"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></button>
+    <button class="iconbtn" aria-label="Modifier l'exercice" style="color: #FFB23F"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg></button>
+  </header>
+
+  <main style="padding: 12px 24px 40px; display: flex; flex-direction: column; gap: 24px">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px">
+      <h1 class="d" style="margin: 0; font-weight: 700; font-size: 36px; line-height: 1.05; letter-spacing: -0.015em">Pistol squat</h1>
+      <div style="display: flex; gap: 8px">
+        <span class="chip">Répétitions</span>
+        <span class="chip" style="color: #FFC24A">Lesté</span>
+      </div>
+    </div>
+
+    <section class="rise" aria-label="Records" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; animation-delay: .08s">
+      <article class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#968E86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"></path><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"></path><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"></path><path d="M4 22h16"></path><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"></path><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"></path></svg>Charge max</span>
+        <span class="d" style="font-weight: 700; font-size: 26px; line-height: 1.1; color: #968E86">—</span>
+        <span style="font-size: 13px; color: #968E86">Pas encore de record</span>
+      </article>
+      <article class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#968E86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"></path><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"></path><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"></path><path d="M4 22h16"></path><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"></path><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"></path></svg>Volume max</span>
+        <span class="d" style="font-weight: 700; font-size: 26px; line-height: 1.1; color: #968E86">—</span>
+        <span style="font-size: 13px; color: #968E86">Pas encore de record</span>
+      </article>
+    </section>
+
+    <div class="rise" style="display: flex; flex-direction: column; gap: 10px; animation-delay: .16s">
+      <button style="height: 62px; border-radius: 20px; background: var(--fire); box-shadow: var(--up-sm), var(--glow); color: #1A0F0A; display: flex; align-items: center; justify-content: center; gap: 10px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+        <span class="d" style="font-weight: 700; font-size: 17px">Faire une tentative</span>
+      </button>
+      <span style="text-align: center; font-size: 13px; color: #968E86">Pas encore d'objectif : tu choisiras la charge au départ.</span>
+    </div>
+
+    <section class="card rise" aria-label="Évolution" style="padding: 18px 18px 26px; display: flex; flex-direction: column; gap: 18px; animation-delay: .24s">
+      <h2 class="d" style="margin: 0; font-weight: 700; font-size: 18px">Évolution</h2>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding-top: 4px">
+        <div style="width: 84px; height: 84px; border-radius: 50%; box-shadow: var(--in); display: grid; place-items: center">
+          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="url(#xjfire)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+        </div>
+        <p class="d" style="margin: 0; font-weight: 700; font-size: 17px">Pas encore réalisé</p>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #ABA39B; max-width: 260px">Fais une tentative ou ajoute-le à un workout : ta progression s'affichera ici.</p>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

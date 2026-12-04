@@ -1,5 +1,10 @@
 import { ArrowRight, ChevronsRight } from "lucide-react-native";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+
+import { useBands } from "@/components/bands-provider";
+import { BandSelect } from "@/components/load/band-select";
+import { WeightInput } from "@/components/load/weight-input";
+import { formatLoad, type SetLoad } from "@/utils/load";
 import Animated, {
   useAnimatedStyle,
   useFrameCallback,
@@ -38,16 +43,24 @@ export function ReviewPhaseView({
   reviewValue,
   onChangeReviewValue,
   onAdjustReviewValue,
+  reviewLoad,
+  onChangeReviewLoad,
   restEndsAt,
   isLastStep,
   nextStep,
   onContinue,
   onGoToRecap,
+  doneText,
 }: {
+  /** Texte après la dernière série (« Séance terminée ! ») */
+  doneText: string;
   step: SessionStep;
   reviewValue: number;
   onChangeReviewValue: (value: number) => void;
   onAdjustReviewValue: (delta: number) => void;
+  /** Charge réalisée (exercice lesté ou à élastique) */
+  reviewLoad: SetLoad;
+  onChangeReviewLoad: (load: SetLoad) => void;
   /** Heure de fin du repos (null : pas de repos) */
   restEndsAt: number | null;
   isLastStep: boolean;
@@ -57,6 +70,7 @@ export function ReviewPhaseView({
 }) {
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
+  const { bandById } = useBands();
   const restTotalMs = step.restAfterSeconds * 1000;
   const endsAt = restEndsAt ?? 0;
 
@@ -101,12 +115,44 @@ export function ReviewPhaseView({
             onAdjust={onAdjustReviewValue}
           />
           <Text style={styles.resultUnit}>{unitOf(step)}</Text>
+
+          {/* Charge réalisée, pré-remplie avec la charge prévue */}
+          {step.loadType !== "none" && (
+            <>
+              <Neu variant="in-sm" style={styles.divider} />
+              <Text style={styles.loadLabel}>
+                {step.loadType === "weight" ? "Lest" : "Élastique"}
+              </Text>
+              {step.loadType === "weight" ? (
+                <>
+                  <WeightInput
+                    variant="stepper"
+                    value={reviewLoad.kg}
+                    onChange={(kg) => onChangeReviewLoad({ ...reviewLoad, kg })}
+                    accessibilityLabel="Charge réalisée, en kg"
+                  />
+                  <Text style={styles.resultUnit}>kg ajoutés</Text>
+                </>
+              ) : (
+                <View style={styles.bandSelect}>
+                  <BandSelect
+                    size="large"
+                    bandId={reviewLoad.bandId}
+                    onChange={(bandId) =>
+                      onChangeReviewLoad({ ...reviewLoad, bandId })
+                    }
+                    accessibilityLabel="Élastique utilisé"
+                  />
+                </View>
+              )}
+            </>
+          )}
         </Neu>
       </Animated.View>
 
       <Animated.View style={styles.restArea} entering={enter(rise(120))}>
         {isLastStep ? (
-          <GradientText style={styles.doneText}>Séance terminée !</GradientText>
+          <GradientText style={styles.doneText}>{doneText}</GradientText>
         ) : (
           <>
             <Text style={styles.restLabel}>Repos</Text>
@@ -149,7 +195,10 @@ export function ReviewPhaseView({
                 <Text style={styles.strong}>
                   {nextStep.exerciseName} — série {nextStep.setNumber}/
                   {nextStep.totalSets} ({nextStep.targetValue}{" "}
-                  {unitOf(nextStep)})
+                  {unitOf(nextStep)}
+                  {nextStep.loadType !== "none" &&
+                    ` · ${formatLoad(nextStep.loadType, nextStep.targetLoad, bandById)}`}
+                  )
                 </Text>
               </Text>
             )}
@@ -219,6 +268,15 @@ const styles = StyleSheet.create({
   },
   strong: { ...body(600), color: colors.text },
   resultUnit: { ...body(600), fontSize: 15, color: colors.textSecondary },
+  divider: { alignSelf: "stretch", height: 3, borderRadius: 3 },
+  loadLabel: {
+    ...body(600),
+    fontSize: 12,
+    letterSpacing: em(0.12, 12),
+    textTransform: "uppercase",
+    color: colors.textSecondary,
+  },
+  bandSelect: { alignSelf: "stretch" },
   restArea: {
     flex: 1,
     alignItems: "center",

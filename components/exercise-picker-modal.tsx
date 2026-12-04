@@ -1,10 +1,21 @@
+import {
+  isExerciseNameTaken,
+  LOAD_OPTIONS,
+  MEASURE_OPTIONS,
+} from "@/components/exercise-sheet";
 import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
 import { Chip } from "@/components/ui/chip";
 import { FireButton } from "@/components/ui/fire-button";
-import { GradientText } from "@/components/ui/gradient-text";
 import { Neu } from "@/components/ui/neu";
 import { NeuTextInput } from "@/components/ui/neu-text-input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { body, colors, screenTop, shadows } from "@/constants/theme";
+import {
+  LOAD_LABELS,
+  type Exercise,
+  type LoadType,
+  type MeasureType,
+} from "@/types/exercise";
 import { useSQLiteContext } from "expo-sqlite";
 import { Search } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -18,11 +29,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export type ExerciseRow = {
-  id: number;
-  name: string;
-  type: "reps" | "time";
-};
+export type ExerciseRow = Exercise;
 
 type PickerProps = {
   onClose: () => void;
@@ -63,16 +70,16 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
   const insets = useSafeAreaInsets();
   const [searchText, setSearchText] = useState("");
   const [searchResults, setSearchResults] = useState<ExerciseRow[]>([]);
-  const [newExerciseType, setNewExerciseType] = useState<"reps" | "time">(
-    "reps",
-  );
+  const [newExerciseType, setNewExerciseType] = useState<MeasureType>("reps");
+  const [newLoadType, setNewLoadType] = useState<LoadType>("none");
+  const [nameTaken, setNameTaken] = useState(false);
   // Le champ de recherche a un liseré orange quand il est actif
   const [searchFocused, setSearchFocused] = useState(false);
 
   useEffect(() => {
     const search = async () => {
       const results = await db.getAllAsync<ExerciseRow>(
-        "SELECT id, name, type FROM exercises WHERE name LIKE ? ORDER BY name LIMIT 20",
+        "SELECT id, name, type, load_type FROM exercises WHERE name LIKE ? ORDER BY name LIMIT 20",
         `%${searchText}%`,
       );
       setSearchResults(results);
@@ -83,17 +90,23 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
   const handleCreateExercise = async () => {
     const trimmed = searchText.trim();
     if (trimmed === "") return;
+    if (await isExerciseNameTaken(db, trimmed)) {
+      setNameTaken(true);
+      return;
+    }
 
     const result = await db.runAsync(
-      "INSERT INTO exercises (name, type) VALUES (?, ?)",
+      "INSERT INTO exercises (name, type, load_type) VALUES (?, ?, ?)",
       trimmed,
       newExerciseType,
+      newLoadType,
     );
 
     onSelectExercise({
       id: result.lastInsertRowId,
       name: trimmed,
       type: newExerciseType,
+      load_type: newLoadType,
     });
   };
 
@@ -122,7 +135,10 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
           style={styles.searchInput}
           placeholder="Rechercher un exercice..."
           value={searchText}
-          onChangeText={setSearchText}
+          onChangeText={(text) => {
+            setSearchText(text);
+            setNameTaken(false);
+          }}
           // Le texte saisi sert aussi de nom à l'exercice créé : on le borne
           maxLength={60}
           onFocus={() => setSearchFocused(true)}
@@ -147,16 +163,25 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
                 onPress={() => onSelectExercise(exercise)}
               >
                 <Text style={styles.resultName}>{exercise.name}</Text>
-                <Chip style={styles.typeChip}>
-                  <Text
-                    style={[
-                      styles.typeChipText,
-                      exercise.type === "time" && styles.typeChipTime,
-                    ]}
-                  >
-                    {exercise.type === "reps" ? "Répétitions" : "Temps"}
-                  </Text>
-                </Chip>
+                <View style={styles.chips}>
+                  {exercise.load_type !== "none" && (
+                    <Chip style={styles.typeChip}>
+                      <Text style={[styles.typeChipText, styles.loadChipText]}>
+                        {LOAD_LABELS[exercise.load_type]}
+                      </Text>
+                    </Chip>
+                  )}
+                  <Chip style={styles.typeChip}>
+                    <Text
+                      style={[
+                        styles.typeChipText,
+                        exercise.type === "time" && styles.typeChipTime,
+                      ]}
+                    >
+                      {exercise.type === "reps" ? "Répétitions" : "Temps"}
+                    </Text>
+                  </Chip>
+                </View>
               </Neu>
             ))}
           </ScrollView>
@@ -168,22 +193,21 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
               Aucun résultat ? Créer{" "}
               <Text style={styles.createName}>“{trimmed}”</Text>
             </Text>
-            <View
-              style={styles.typeToggleRow}
-              role="radiogroup"
-              accessibilityLabel="Type d'exercice"
-            >
-              <TypeOption
-                label="Répétitions"
-                selected={newExerciseType === "reps"}
-                onPress={() => setNewExerciseType("reps")}
-              />
-              <TypeOption
-                label="Temps"
-                selected={newExerciseType === "time"}
-                onPress={() => setNewExerciseType("time")}
-              />
-            </View>
+            <SegmentedControl
+              options={MEASURE_OPTIONS}
+              value={newExerciseType}
+              onChange={setNewExerciseType}
+              accessibilityLabel="Type de mesure"
+            />
+            <SegmentedControl
+              options={LOAD_OPTIONS}
+              value={newLoadType}
+              onChange={setNewLoadType}
+              accessibilityLabel="Type de charge"
+            />
+            {nameTaken && (
+              <Text style={styles.error}>Un exercice porte déjà ce nom.</Text>
+            )}
             <FireButton
               label="Créer et ajouter"
               onPress={handleCreateExercise}
@@ -201,34 +225,6 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
         </Pressable>
       </View>
     </KeyboardAvoidingContainer>
-  );
-}
-
-// Option du choix de type : l'option choisie est en relief, texte en dégradé.
-function TypeOption({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      role="radio"
-      accessibilityState={{ checked: selected }}
-      onPress={onPress}
-      style={[styles.typeOption, selected && styles.typeOptionSelected]}
-    >
-      {selected ? (
-        <GradientText style={styles.typeOptionTextSelected}>
-          {label}
-        </GradientText>
-      ) : (
-        <Text style={styles.typeOptionText}>{label}</Text>
-      )}
-    </Pressable>
   );
 }
 
@@ -280,26 +276,15 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   resultName: { ...body(600), fontSize: 16, flexShrink: 1 },
+  chips: { flexDirection: "row", gap: 6 },
   typeChip: { height: 28, paddingHorizontal: 10 },
   typeChipText: { ...body(600), fontSize: 13, color: colors.textSecondary },
   typeChipTime: { color: colors.tabActive },
+  loadChipText: { color: colors.firstTime },
   createSection: { borderRadius: 22, padding: 16, gap: 14 },
   createText: { ...body(400), fontSize: 15, color: colors.textSecondary },
   createName: { ...body(600), color: colors.text },
-  typeToggleRow: { flexDirection: "row", gap: 10 },
-  typeOption: {
-    flex: 1,
-    height: 48,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  typeOptionSelected: {
-    backgroundImage: "linear-gradient(145deg, #2A2624, #211E1C)",
-    boxShadow: shadows.upSm,
-  },
-  typeOptionText: { ...body(600), fontSize: 15, color: colors.textTertiary },
-  typeOptionTextSelected: { ...body(700), fontSize: 15 },
+  error: { ...body(500), fontSize: 13, color: colors.destructive },
   createButton: { height: 54, borderRadius: 17, boxShadow: shadows.glow },
   cancel: {
     alignSelf: "center",

@@ -23,12 +23,15 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useBands } from "@/components/bands-provider";
 import { useDialog } from "@/components/ui/dialog";
 import { FireButton } from "@/components/ui/fire-button";
 import { GradientText } from "@/components/ui/gradient-text";
 import { Neu } from "@/components/ui/neu";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { body, colors, display, em } from "@/constants/theme";
+import type { LoadType } from "@/types/exercise";
+import { formatLoadList, loadFromRow, type SetLoad } from "@/utils/load";
 
 type WorkoutRow = {
   id: number;
@@ -45,6 +48,7 @@ type BlockRow = {
   exercise_id: number | null;
   exercise_name: string | null;
   exercise_type: "reps" | "time" | null;
+  exercise_load_type: LoadType | null;
 };
 
 type SetRow = {
@@ -52,6 +56,8 @@ type SetRow = {
   block_id: number;
   set_number: number;
   target_value: number;
+  target_load_kg: number | null;
+  target_band_id: number | null;
 };
 
 type SessionRow = {
@@ -64,8 +70,11 @@ type PerformanceRow = {
   exercise_id: number;
   exercise_name: string;
   exercise_type: "reps" | "time";
+  exercise_load_type: LoadType;
   set_number: number;
   actual_value: number;
+  load_kg: number | null;
+  band_id: number | null;
 };
 
 // Format d'affichage d'une session : "10 septembre 2026, 14:32"
@@ -91,7 +100,8 @@ type ExerciseEntry = {
   exerciseId: number;
   exerciseName: string;
   exerciseType: "reps" | "time";
-  sets: { setNumber: number; value: number }[];
+  loadType: LoadType;
+  sets: { setNumber: number; value: number; load: SetLoad }[];
 };
 
 const unitLabel = (type: "reps" | "time" | null) =>
@@ -109,6 +119,7 @@ function SessionAccordionItem({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const { bandById } = useBands();
   const Chevron = expanded ? ChevronUp : ChevronDown;
 
   return (
@@ -138,10 +149,21 @@ function SessionAccordionItem({
           {exerciseEntries.map((entry) => (
             <View key={entry.exerciseId} style={styles.historyRow}>
               <Text style={styles.historyName}>{entry.exerciseName}</Text>
-              <Text style={styles.historyValues}>
-                {entry.sets.map((s) => s.value).join(" - ")}{" "}
-                {unitLabel(entry.exerciseType)}
-              </Text>
+              <View style={styles.historyRight}>
+                <Text style={styles.historyValues}>
+                  {entry.sets.map((s) => s.value).join(" - ")}{" "}
+                  {unitLabel(entry.exerciseType)}
+                </Text>
+                {entry.loadType !== "none" && (
+                  <Text style={styles.historyLoads}>
+                    {formatLoadList(
+                      entry.loadType,
+                      entry.sets.map((s) => s.load),
+                      bandById,
+                    )}
+                  </Text>
+                )}
+              </View>
             </View>
           ))}
         </View>
@@ -158,6 +180,7 @@ export default function WorkoutDetailScreen() {
   const db = useSQLiteContext();
   const showDialog = useDialog();
   const insets = useSafeAreaInsets();
+  const { bandById } = useBands();
 
   const [workout, setWorkout] = useState<WorkoutRow | null>(null);
   const [blocks, setBlocks] = useState<BlockRow[]>([]);
@@ -183,7 +206,8 @@ export default function WorkoutDetailScreen() {
       `SELECT
          wb.id AS block_id, wb.order_index, wb.type,
          wb.rest_between_sets, wb.rest_seconds,
-         e.id AS exercise_id, e.name AS exercise_name, e.type AS exercise_type
+         e.id AS exercise_id, e.name AS exercise_name, e.type AS exercise_type,
+         e.load_type AS exercise_load_type
        FROM workout_blocks wb
        LEFT JOIN exercises e ON wb.exercise_id = e.id
        WHERE wb.workout_id = ?
@@ -193,7 +217,8 @@ export default function WorkoutDetailScreen() {
     setBlocks(blockRows);
 
     const setRows = await db.getAllAsync<SetRow>(
-      `SELECT ws.id, ws.block_id, ws.set_number, ws.target_value
+      `SELECT ws.id, ws.block_id, ws.set_number, ws.target_value,
+              ws.target_load_kg, ws.target_band_id
        FROM workout_sets ws
        JOIN workout_blocks wb ON ws.block_id = wb.id
        WHERE wb.workout_id = ?
@@ -227,7 +252,8 @@ export default function WorkoutDetailScreen() {
 
     const perfRows = await db.getAllAsync<PerformanceRow>(
       `SELECT sp.session_id, sp.exercise_id, e.name AS exercise_name, e.type AS exercise_type,
-              sp.set_number, sp.actual_value
+              e.load_type AS exercise_load_type,
+              sp.set_number, sp.actual_value, sp.load_kg, sp.band_id
        FROM session_performances sp
        JOIN sessions s ON sp.session_id = s.id
        JOIN exercises e ON sp.exercise_id = e.id
@@ -244,12 +270,14 @@ export default function WorkoutDetailScreen() {
           exerciseId: row.exercise_id,
           exerciseName: row.exercise_name,
           exerciseType: row.exercise_type,
+          loadType: row.exercise_load_type,
           sets: [],
         };
       }
       bySession[row.session_id][row.exercise_id].sets.push({
         setNumber: row.set_number,
         value: row.actual_value,
+        load: loadFromRow(row.load_kg, row.band_id),
       });
     }
     setPerformancesBySession(bySession);
@@ -377,6 +405,18 @@ export default function WorkoutDetailScreen() {
                       .join(" - ")} ${unitLabel(block.exercise_type)}`}
                   </GradientText>
                 </View>
+                {block.exercise_load_type &&
+                  block.exercise_load_type !== "none" && (
+                    <Text style={styles.exerciseLoads}>
+                      {formatLoadList(
+                        block.exercise_load_type,
+                        (setsByBlock[block.block_id] ?? []).map((s) =>
+                          loadFromRow(s.target_load_kg, s.target_band_id),
+                        ),
+                        bandById,
+                      )}
+                    </Text>
+                  )}
                 <Text style={styles.exerciseMeta}>
                   Repos entre séries : {block.rest_between_sets} sec
                 </Text>
@@ -498,6 +538,13 @@ const styles = StyleSheet.create({
   exerciseName: { ...display(700), fontSize: 17, flexShrink: 1 },
   exerciseTargets: { ...display(700), fontSize: 15 },
   exerciseMeta: { ...body(400), fontSize: 14, color: colors.textTertiary },
+  // Charges prévues, sous les objectifs (« +10 - +10 - +12,5 kg »)
+  exerciseLoads: {
+    ...body(600),
+    fontSize: 14,
+    color: colors.textSecondary,
+    textAlign: "right",
+  },
   restCard: {
     borderRadius: 20,
     paddingHorizontal: 18,
@@ -542,10 +589,17 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     flexShrink: 1,
   },
+  historyRight: { alignItems: "flex-end", gap: 2, flexShrink: 1 },
   historyValues: {
     ...body(600),
     fontSize: 15,
     fontVariant: ["tabular-nums"],
+  },
+  historyLoads: {
+    ...body(500),
+    fontSize: 13,
+    color: colors.textTertiary,
+    textAlign: "right",
   },
   actions: { flexDirection: "row", gap: 16, paddingTop: 8 },
   actionButton: {

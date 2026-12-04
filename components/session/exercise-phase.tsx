@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useBands } from "@/components/bands-provider";
 import { Chip } from "@/components/ui/chip";
 import { FireButton } from "@/components/ui/fire-button";
 import { FitScrollView } from "@/components/ui/fit-scroll-view";
@@ -34,6 +35,7 @@ import { usePulse } from "@/hooks/use-pulse";
 import { useSecondCycle } from "@/hooks/use-second-cycle";
 import type { SessionStep } from "@/types/session";
 import { formatDuration } from "@/utils/format-duration";
+import { formatLoad, formatLoadCompact } from "@/utils/load";
 
 // Animation d'entrée, sauf si « Réduire les animations » est activé
 function motion<T>(reducedMotion: boolean, animation: T) {
@@ -44,6 +46,71 @@ const unitOf = (step: SessionStep) =>
   step.exerciseType === "reps" ? "reps" : "sec";
 
 // ---- Éléments communs ----
+
+// Records de la série. Sans charge : une pastille (le volume max). Avec une
+// charge : Charge max et Volume max côte à côte, chacun avec son libellé.
+function SetRecordBadges({
+  step,
+  size,
+}: {
+  step: SessionStep;
+  size: "lg" | "md" | "sm";
+}) {
+  const { bandById } = useBands();
+  const unit = unitOf(step);
+  const { chargeMax, volumeMax } = step.records;
+
+  if (step.loadType === "none") {
+    return (
+      <RecordBadge value={volumeMax?.value ?? null} unit={unit} size={size} />
+    );
+  }
+
+  const timeSuffix = step.exerciseType === "time" ? " sec" : "";
+  return (
+    <View style={styles.recordPair}>
+      <View style={styles.recordItem}>
+        <Text style={styles.recordCaption}>Charge max</Text>
+        <RecordBadge
+          size="sm"
+          label="Charge max sur cette série"
+          value={
+            chargeMax
+              ? formatLoadCompact(step.loadType, chargeMax.load, bandById)
+              : null
+          }
+          unit={chargeMax ? `× ${chargeMax.value}${timeSuffix}` : undefined}
+        />
+      </View>
+      <View style={styles.recordItem}>
+        <Text style={styles.recordCaption}>Volume max</Text>
+        <RecordBadge
+          size="sm"
+          label="Volume max sur cette série"
+          value={volumeMax?.value ?? null}
+          unit={
+            volumeMax
+              ? `${unit} · ${formatLoadCompact(step.loadType, volumeMax.load, bandById)}`
+              : undefined
+          }
+        />
+      </View>
+    </View>
+  );
+}
+
+// Charge prévue, en pastille (« +10 kg », « Vert −15 kg »)
+function LoadTag({ step }: { step: SessionStep }) {
+  const { bandById } = useBands();
+  if (step.loadType === "none") return null;
+  return (
+    <Chip style={styles.loadTag}>
+      <Text style={styles.loadTagText}>
+        {formatLoad(step.loadType, step.targetLoad, bandById)}
+      </Text>
+    </Chip>
+  );
+}
 
 function SetChip({ step }: { step: SessionStep }) {
   return (
@@ -83,13 +150,57 @@ function ExerciseName({ name, base }: { name: string; base: number }) {
   );
 }
 
-// « Objectif : 45 sec », valeur en gras
-function ObjectiveLine({ step, size }: { step: SessionStep; size: number }) {
+// « Objectif : 45 sec » (« 8 reps · +10 kg » avec une charge), valeur en gras.
+// `stacked` : dans le cadran du chrono, la charge passe sur sa propre ligne,
+// étroite et centrée, pour ne pas déborder sur l'anneau.
+function ObjectiveLine({
+  step,
+  size,
+  stacked = false,
+}: {
+  step: SessionStep;
+  size: number;
+  stacked?: boolean;
+}) {
+  const { bandById } = useBands();
+  const loadText =
+    step.loadType === "none"
+      ? ""
+      : formatLoad(step.loadType, step.targetLoad, bandById);
+
+  if (stacked) {
+    return (
+      <View style={styles.objectiveStack}>
+        <Text
+          style={[styles.objectiveLine, { fontSize: size }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          Objectif :{" "}
+          <Text style={styles.objectiveStrong}>
+            {step.targetValue} {unitOf(step)}
+          </Text>
+        </Text>
+        {loadText !== "" && (
+          <Text
+            style={[styles.objectiveStrong, styles.centered, { fontSize: size }]}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+          >
+            {loadText}
+          </Text>
+        )}
+      </View>
+    );
+  }
+
+  const load = loadText === "" ? "" : ` · ${loadText}`;
   return (
     <Text style={[styles.objectiveLine, { fontSize: size }]}>
       Objectif :{" "}
       <Text style={styles.objectiveStrong}>
         {step.targetValue} {unitOf(step)}
+        {load}
       </Text>
     </Text>
   );
@@ -142,8 +253,9 @@ function ReadyView({
           </GradientText>
           <Text style={styles.bigUnit}>{unitOf(step)}</Text>
         </View>
+        <LoadTag step={step} />
         <View style={styles.recordSpacer}>
-          <RecordBadge value={step.record} unit={unitOf(step)} size="lg" />
+          <SetRecordBadges step={step} size="lg" />
         </View>
         {step.previousValue === null && (
           <Text style={styles.firstTime}>(première fois sur cette série)</Text>
@@ -217,7 +329,7 @@ function CountdownView({
         <ExerciseName name={step.exerciseName} base={46} />
         <View style={styles.objectiveRow}>
           <ObjectiveLine step={step} size={15} />
-          <RecordBadge value={step.record} unit={unitOf(step)} size="sm" />
+          <SetRecordBadges step={step} size="sm" />
         </View>
       </Animated.View>
 
@@ -340,12 +452,12 @@ function TimingView({
           >
             {formatDuration(second)}
           </GradientText>
-          <ObjectiveLine step={step} size={14} />
+          <ObjectiveLine step={step} size={14} stacked />
         </View>
       </View>
 
       <View style={styles.timerBottom}>
-        <RecordBadge value={step.record} unit={unitOf(step)} size="md" />
+        <SetRecordBadges step={step} size="md" />
         <FireButton
           label="Terminé"
           onPress={onFinish}
@@ -457,6 +569,24 @@ const styles = StyleSheet.create({
   bigValue: { ...display(700), fontSize: 104, lineHeight: 104 * 0.95 },
   bigUnit: { ...display(700), fontSize: 22, color: colors.textSecondary },
   recordSpacer: { marginTop: 14 },
+  // Deux records côte à côte (exercice chargé), qui passent à la ligne si
+  // la place manque
+  recordPair: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 12,
+  },
+  recordItem: { alignItems: "center", gap: 6 },
+  recordCaption: {
+    ...body(600),
+    fontSize: 11,
+    letterSpacing: em(0.12, 11),
+    textTransform: "uppercase",
+    color: colors.textTertiary,
+  },
+  loadTag: { height: 34, paddingHorizontal: 14 },
+  loadTagText: { ...display(700), fontSize: 17, color: colors.firstTime },
   firstTime: { ...body(400), fontSize: 14, color: colors.textTertiary },
   ctaWrapper: { alignSelf: "stretch" },
   cta: { height: 92, gap: 14 },
@@ -471,9 +601,18 @@ const styles = StyleSheet.create({
   ctaLabel: { fontSize: 21 },
 
   // Décompte
-  objectiveRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  objectiveRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 12,
+  },
   objectiveLine: { ...body(400), color: colors.textSecondary },
   objectiveStrong: { ...body(700), color: colors.text },
+  // Largeur qui tient dans le disque intérieur (220 dp) sous le chrono
+  objectiveStack: { maxWidth: 160, alignItems: "center", gap: 2 },
+  centered: { textAlign: "center" },
   countdownWrapper: {
     width: 290,
     height: 290,

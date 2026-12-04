@@ -20,6 +20,7 @@ import { useEffect } from "react";
 import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { BandsProvider } from "@/components/bands-provider";
 import { DialogProvider } from "@/components/ui/dialog";
 import { colors, fonts } from "@/constants/theme";
 import { initializeDatabase } from "../db/schema";
@@ -76,9 +77,12 @@ export default function RootLayout() {
         <ThemeProvider value={navigationTheme}>
           {/* Boîtes de dialogue de l'appli (useDialog), au-dessus de tout */}
           <DialogProvider>
-            <Stack>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            </Stack>
+            {/* Liste des élastiques, partagée par tous les écrans */}
+            <BandsProvider>
+              <Stack>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              </Stack>
+            </BandsProvider>
           </DialogProvider>
           {/* Icônes claires sur les barres système. Pour NavigationBar aussi,
               "light" = contenu clair (vérifié dans le code natif ; la doc

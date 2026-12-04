@@ -1,6 +1,8 @@
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { BlockDraft, WorkoutForm } from "@/components/workout-form";
 import { body, colors } from "@/constants/theme";
+import type { LoadType } from "@/types/exercise";
+import { loadFromRow } from "@/utils/load";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState } from "react";
@@ -17,6 +19,7 @@ type BlockRow = {
   exercise_id: number | null;
   exercise_name: string | null;
   exercise_type: "reps" | "time" | null;
+  exercise_load_type: LoadType | null;
 };
 
 type SetRow = {
@@ -24,6 +27,8 @@ type SetRow = {
   block_id: number;
   set_number: number;
   target_value: number;
+  target_load_kg: number | null;
+  target_band_id: number | null;
 };
 
 export default function DuplicateWorkoutScreen() {
@@ -55,7 +60,8 @@ export default function DuplicateWorkoutScreen() {
            wb.rest_seconds,
            e.id AS exercise_id,
            e.name AS exercise_name,
-           e.type AS exercise_type
+           e.type AS exercise_type,
+           e.load_type AS exercise_load_type
          FROM workout_blocks wb
          LEFT JOIN exercises e ON wb.exercise_id = e.id
          WHERE wb.workout_id = ?
@@ -64,7 +70,8 @@ export default function DuplicateWorkoutScreen() {
       );
 
       const setRows = await db.getAllAsync<SetRow>(
-        `SELECT ws.id, ws.block_id, ws.set_number, ws.target_value
+        `SELECT ws.id, ws.block_id, ws.set_number, ws.target_value,
+                ws.target_load_kg, ws.target_band_id
          FROM workout_sets ws
          JOIN workout_blocks wb ON ws.block_id = wb.id
          WHERE wb.workout_id = ?
@@ -87,10 +94,12 @@ export default function DuplicateWorkoutScreen() {
             exerciseId: block.exercise_id!,
             exerciseName: block.exercise_name!,
             exerciseType: block.exercise_type!,
+            loadType: block.exercise_load_type ?? "none",
             restBetweenSets: block.rest_between_sets ?? 0,
             sets: (setsByBlock[block.block_id] ?? []).map((s) => ({
               id: `existing-set-${s.id}`,
               targetValue: s.target_value,
+              load: loadFromRow(s.target_load_kg, s.target_band_id),
             })),
           };
         }

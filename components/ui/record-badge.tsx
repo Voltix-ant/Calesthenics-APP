@@ -52,10 +52,14 @@ export function RecordBadge({
   value,
   unit,
   size,
+  label = "Record sur cette série",
 }: {
-  value: number | null;
-  unit: string;
+  value: number | string | null;
+  /** Texte plus petit après la valeur (« reps », « × 3 ») */
+  unit?: string;
   size: keyof typeof SIZES;
+  /** Libellé lu par le lecteur d'écran */
+  label?: string;
 }) {
   const s = SIZES[size];
   const gradientId = `trophy-${size}`;
@@ -75,7 +79,7 @@ export function RecordBadge({
     >
       <View
         accessible
-        accessibilityLabel={`Record sur cette série : ${value === null ? "aucun" : `${value} ${unit}`}`}
+        accessibilityLabel={`${label} : ${value === null ? "aucun" : `${value}${unit ? ` ${unit}` : ""}`}`}
         style={[styles.row, { gap: s.gap }]}
       >
         <Neu
@@ -93,7 +97,7 @@ export function RecordBadge({
           <Text style={[styles.valueText, { fontSize: s.value }]}>
             {value ?? "—"}
           </Text>
-          {value !== null && (
+          {value !== null && unit && (
             <Text style={[styles.unitText, { fontSize: s.unit }]}>{unit}</Text>
           )}
         </View>

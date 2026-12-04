@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { Neu } from "@/components/ui/neu";
 import { body, colors, gradients } from "@/constants/theme";
+import { formatKg } from "@/utils/load";
 
 /**
  * Écart avec la dernière séance, en pastille :
@@ -11,13 +12,20 @@ import { body, colors, gradients } from "@/constants/theme";
  *   partie du feu) ;
  * - pareil : « = » en creux ;
  * - première fois : « 1ʳᵉ fois » en relief jaune.
+ *
+ * Exercice chargé : si la charge a changé depuis la dernière fois
+ * (`loadDiffKg` non nul), l'écart porte sur la charge (« ↑ +2,5 kg »), sinon
+ * sur les reps comme d'habitude.
  */
 export function ProgressIndicator({
   value,
   previousValue,
+  loadDiffKg = 0,
 }: {
   value: number;
   previousValue: number | null;
+  /** Écart de difficulté de la charge, en kg (plus = plus dur) */
+  loadDiffKg?: number;
 }) {
   if (previousValue === null) {
     return (
@@ -27,7 +35,11 @@ export function ProgressIndicator({
     );
   }
 
-  const diff = value - previousValue;
+  const onLoad = loadDiffKg !== 0;
+  const diff = onLoad ? loadDiffKg : value - previousValue;
+  const amount = onLoad
+    ? `${formatKg(Math.abs(diff))} kg`
+    : Math.abs(diff).toString();
 
   if (diff === 0) {
     return (
@@ -45,7 +57,7 @@ export function ProgressIndicator({
     return (
       <View style={[styles.chip, styles.pad, styles.up]}>
         <ArrowUp size={13} strokeWidth={2.5} color={colors.onFire} />
-        <Text style={[styles.text, styles.upText]}>+{diff}</Text>
+        <Text style={[styles.text, styles.upText]}>+{amount}</Text>
       </View>
     );
   }
@@ -53,7 +65,7 @@ export function ProgressIndicator({
   return (
     <Neu variant="in-sm" style={[styles.chip, styles.pad]}>
       <ArrowDown size={13} strokeWidth={2.5} color={colors.decrease} />
-      <Text style={[styles.text, styles.downText]}>−{Math.abs(diff)}</Text>
+      <Text style={[styles.text, styles.downText]}>−{amount}</Text>
     </Neu>
   );
 }
