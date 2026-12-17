@@ -5,7 +5,13 @@ import {
   useRouter,
 } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { ArrowLeft, Pencil, Target } from "lucide-react-native";
+import {
+  Archive,
+  ArrowLeft,
+  Pencil,
+  Target,
+  Trash2,
+} from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
@@ -16,6 +22,7 @@ import { ProgressChart } from "@/components/exercise/progress-chart";
 import { RecordCards } from "@/components/exercise/record-cards";
 import { ExerciseSheet } from "@/components/exercise-sheet";
 import { Chip } from "@/components/ui/chip";
+import { useDialog } from "@/components/ui/dialog";
 import { FireButton } from "@/components/ui/fire-button";
 import { Neu } from "@/components/ui/neu";
 import { rise } from "@/constants/animations";
@@ -45,19 +52,87 @@ export default function ExerciseScreen() {
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const { bandById } = useBands();
+  const showDialog = useDialog();
 
   // undefined : pas encore lu ; null : exercice introuvable
   const [exercise, setExercise] = useState<Exercise | null | undefined>();
   const [history, setHistory] = useState<ExerciseHistory | null>(null);
   const [editing, setEditing] = useState(false);
+  // Nombre de workouts dont un bloc utilise cet exercice
+  const [workoutCount, setWorkoutCount] = useState(0);
 
   const loadExercise = async () => {
     const row = await db.getFirstAsync<Exercise>(
       "SELECT id, name, type, load_type FROM exercises WHERE id = ?",
       exerciseId,
     );
+    if (row) {
+      const usage = await db.getFirstAsync<{ n: number }>(
+        `SELECT COUNT(DISTINCT workout_id) AS n FROM workout_blocks
+         WHERE exercise_id = ?`,
+        row.id,
+      );
+      setWorkoutCount(usage?.n ?? 0);
+      setHistory(await loadExerciseHistory(db, row.id, row.load_type));
+    }
     setExercise(row);
-    if (row) setHistory(await loadExerciseHistory(db, row.id, row.load_type));
+  };
+
+  // ---- Suppression ou archivage ----
+  // Un exercice jamais utilisé (dans aucun workout, aucune série réalisée,
+  // tentatives comprises) est supprimé. Sinon il est archivé : caché des
+  // listes, mais toujours en base, pour que ses workouts et son historique
+  // restent intacts.
+  const canDelete = workoutCount === 0 && (history?.sessionCount ?? 0) === 0;
+
+  const removeExercise = async () => {
+    if (!exercise) return;
+    try {
+      if (canDelete) {
+        await db.runAsync("DELETE FROM exercises WHERE id = ?", exercise.id);
+      } else {
+        await db.runAsync(
+          "UPDATE exercises SET archived = 1 WHERE id = ?",
+          exercise.id,
+        );
+      }
+    } catch {
+      showDialog({
+        title: "Erreur",
+        message: canDelete
+          ? "L'exercice n'a pas pu être supprimé."
+          : "L'exercice n'a pas pu être archivé.",
+      });
+      return;
+    }
+    router.back();
+  };
+
+  const handleRemove = () => {
+    if (!exercise) return;
+    if (canDelete) {
+      showDialog({
+        title: `Supprimer « ${exercise.name} » ?`,
+        message: "Il n'a jamais été utilisé : il sera supprimé définitivement.",
+        buttons: [
+          { text: "Annuler", style: "cancel" },
+          { text: "Supprimer", style: "destructive", onPress: removeExercise },
+        ],
+      });
+      return;
+    }
+    const reason =
+      workoutCount > 0
+        ? `est utilisé dans ${workoutCount} workout${workoutCount > 1 ? "s" : ""}`
+        : "a déjà été réalisé";
+    showDialog({
+      title: `Archiver « ${exercise.name} » ?`,
+      message: `Cet exercice ${reason} : il sera archivé, pas supprimé. Il disparaîtra de ta liste d'exercices et ne sera plus proposé dans un nouveau workout. Tes workouts, ton historique et tes records restent intacts.`,
+      buttons: [
+        { text: "Annuler", style: "cancel" },
+        { text: "Archiver", style: "destructive", onPress: removeExercise },
+      ],
+    });
   };
 
   // Recharge à chaque retour sur l'écran (après une tentative, par exemple).
@@ -66,8 +141,7 @@ export default function ExerciseScreen() {
     loadExercise();
   });
 
-  const enter = (delay: number) =>
-    reducedMotion ? undefined : rise(delay);
+  const enter = (delay: number) => (reducedMotion ? undefined : rise(delay));
 
   // Objectif de la tentative : battre la Charge max (exercice chargé) ou le
   // record (exercice sans charge)
@@ -195,6 +269,27 @@ export default function ExerciseScreen() {
           <Animated.View entering={enter(240)}>
             <ProgressChart exercise={exercise} points={history.points} />
           </Animated.View>
+
+          {/* Supprimé s'il n'a jamais servi, archivé sinon : le libellé
+              annonce ce qui va se passer */}
+          <Animated.View entering={enter(320)}>
+            <Neu
+              variant="up-sm"
+              surface="flat"
+              style={styles.removeButton}
+              pressedStyle={pressed}
+              onPress={handleRemove}
+            >
+              {canDelete ? (
+                <Trash2 size={18} strokeWidth={2} color={colors.destructive} />
+              ) : (
+                <Archive size={18} strokeWidth={2} color={colors.destructive} />
+              )}
+              <Text style={styles.removeLabel}>
+                {canDelete ? "Supprimer l'exercice" : "Archiver l'exercice"}
+              </Text>
+            </Neu>
+          </Animated.View>
         </ScrollView>
       )}
 
@@ -259,4 +354,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   objectiveStrong: { ...body(600), color: colors.text },
+  removeButton: {
+    height: 56,
+    borderRadius: 18,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  removeLabel: { ...body(600), fontSize: 16, color: colors.destructive },
 });

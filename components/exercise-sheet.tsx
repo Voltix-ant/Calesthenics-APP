@@ -35,14 +35,18 @@ export const LOAD_OPTIONS = (["none", "weight", "band"] as const).map(
   (value) => ({ value, label: LOAD_LABELS[value] }),
 );
 
-/** Nom déjà pris par un autre exercice, sans tenir compte des majuscules */
+/**
+ * Nom déjà pris par un autre exercice, sans tenir compte des majuscules.
+ * Les exercices archivés ne comptent pas : on peut recréer un « Dips » neuf
+ * après avoir archivé l'ancien.
+ */
 export async function isExerciseNameTaken(
   db: ReturnType<typeof useSQLiteContext>,
   name: string,
   exceptId?: number,
 ) {
   const rows = await db.getAllAsync<{ id: number; name: string }>(
-    "SELECT id, name FROM exercises",
+    "SELECT id, name FROM exercises WHERE archived = 0",
   );
   const wanted = normalizeExerciseName(name);
   return rows.some(
