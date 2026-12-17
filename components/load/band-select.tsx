@@ -125,12 +125,8 @@ function BandPicker({
         contentContainerStyle={styles.listContent}
         role="radiogroup"
       >
-        <BandOption
-          label="Sans élastique"
-          detail="0 kg"
-          selected={selectedId === null}
-          onPress={() => pick(null)}
-        />
+        {/* Du plus aidant au moins aidant : « Sans élastique » (aucune aide)
+            vient donc en dernier */}
         {options.map((band) => (
           <BandOption
             key={band.id}
@@ -140,6 +136,12 @@ function BandPicker({
             onPress={() => pick(band.id)}
           />
         ))}
+        <BandOption
+          label="Sans élastique"
+          detail="0 kg"
+          selected={selectedId === null}
+          onPress={() => pick(null)}
+        />
         {activeBands.length === 0 && (
           <Text style={styles.empty}>
             Aucun élastique pour l'instant. Crée le premier ci-dessous.
