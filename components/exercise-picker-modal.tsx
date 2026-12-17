@@ -3,17 +3,18 @@ import {
   LOAD_OPTIONS,
   MEASURE_OPTIONS,
 } from "@/components/exercise-sheet";
-import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
 import { Chip } from "@/components/ui/chip";
 import { FireButton } from "@/components/ui/fire-button";
 import { Neu } from "@/components/ui/neu";
 import { NeuTextInput } from "@/components/ui/neu-text-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { body, colors, screenTop, shadows } from "@/constants/theme";
+import { useKeyboardTop } from "@/hooks/use-keyboard-top";
 import {
   compareExerciseNames,
   exerciseSearchKey,
   LOAD_LABELS,
+  normalizeExerciseName,
   type Exercise,
   type LoadType,
   type MeasureType,
@@ -116,19 +117,36 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
   };
 
   const trimmed = searchText.trim();
+  // Proposer de créer le nom tapé, sauf s'il existe déjà (même règle que
+  // l'enregistrement : sans tenir compte des majuscules)
+  const exactMatch = library.some(
+    (exercise) =>
+      normalizeExerciseName(exercise.name) === normalizeExerciseName(trimmed),
+  );
+  const showCreate = trimmed !== "" && !exactMatch;
+
+  // La boîte s'arrête 14 dp au-dessus du clavier : elle commence en haut de
+  // l'écran (la Modal couvre tout l'écran), donc sa hauteur maximale est
+  // « haut du clavier − haut de la boîte ». Le contenu en trop défile.
+  const top = screenTop(40, insets.top);
+  const keyboardTop = useKeyboardTop();
+  const maxHeight =
+    keyboardTop === null ? undefined : Math.max(0, keyboardTop - top - 14);
 
   return (
-    <KeyboardAvoidingContainer
+    <View
       style={[
         styles.backdrop,
         {
-          paddingTop: screenTop(40, insets.top),
-          paddingBottom: insets.bottom + 14,
+          paddingTop: top,
+          // Clavier ouvert, la barre de navigation est sous le clavier : pas
+          // besoin de lui laisser de la place
+          paddingBottom: keyboardTop === null ? insets.bottom + 14 : 14,
         },
       ]}
     >
       <View
-        style={styles.dialog}
+        style={[styles.dialog, maxHeight !== undefined && { maxHeight }]}
         role="dialog"
         accessibilityLabel="Sélection d'exercice"
       >
@@ -153,73 +171,81 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
           leading={<Search size={20} strokeWidth={2} color={colors.fireMid} />}
         />
 
-        {searchResults.length > 0 && (
-          <ScrollView
-            style={styles.results}
-            contentContainerStyle={styles.resultsContent}
-            keyboardShouldPersistTaps="handled"
-          >
-            {searchResults.map((exercise) => (
-              <Neu
-                key={exercise.id}
-                variant="up-sm"
-                surface="card"
-                style={styles.resultItem}
-                onPress={() => onSelectExercise(exercise)}
-              >
-                <Text style={styles.resultName}>{exercise.name}</Text>
-                <View style={styles.chips}>
-                  {exercise.load_type !== "none" && (
-                    <Chip style={styles.typeChip}>
-                      <Text style={[styles.typeChipText, styles.loadChipText]}>
-                        {LOAD_LABELS[exercise.load_type]}
-                      </Text>
-                    </Chip>
-                  )}
+        {/* Résultats et création défilent ensemble, entre le champ et
+            « Annuler ». Avant, seule la liste pouvait rétrécir : clavier
+            ouvert, elle tombait à 0 de haut (résultats cachés) et la carte
+            de création, trop grande, débordait de la boîte. */}
+        <ScrollView
+          style={styles.body}
+          contentContainerStyle={styles.bodyContent}
+          keyboardShouldPersistTaps="handled"
+        >
+          {searchResults.map((exercise) => (
+            <Neu
+              key={exercise.id}
+              variant="up-sm"
+              surface="card"
+              style={styles.resultItem}
+              onPress={() => onSelectExercise(exercise)}
+            >
+              <Text style={styles.resultName}>{exercise.name}</Text>
+              <View style={styles.chips}>
+                {exercise.load_type !== "none" && (
                   <Chip style={styles.typeChip}>
-                    <Text
-                      style={[
-                        styles.typeChipText,
-                        exercise.type === "time" && styles.typeChipTime,
-                      ]}
-                    >
-                      {exercise.type === "reps" ? "Répétitions" : "Temps"}
+                    <Text style={[styles.typeChipText, styles.loadChipText]}>
+                      {LOAD_LABELS[exercise.load_type]}
                     </Text>
                   </Chip>
-                </View>
-              </Neu>
-            ))}
-          </ScrollView>
-        )}
+                )}
+                <Chip style={styles.typeChip}>
+                  <Text
+                    style={[
+                      styles.typeChipText,
+                      exercise.type === "time" && styles.typeChipTime,
+                    ]}
+                  >
+                    {exercise.type === "reps" ? "Répétitions" : "Temps"}
+                  </Text>
+                </Chip>
+              </View>
+            </Neu>
+          ))}
 
-        {trimmed !== "" && (
-          <Neu variant="in" style={styles.createSection}>
-            <Text style={styles.createText}>
-              Aucun résultat ? Créer{" "}
-              <Text style={styles.createName}>“{trimmed}”</Text>
-            </Text>
-            <SegmentedControl
-              options={MEASURE_OPTIONS}
-              value={newExerciseType}
-              onChange={setNewExerciseType}
-              accessibilityLabel="Type de mesure"
-            />
-            <SegmentedControl
-              options={LOAD_OPTIONS}
-              value={newLoadType}
-              onChange={setNewLoadType}
-              accessibilityLabel="Type de charge"
-            />
-            {nameTaken && (
-              <Text style={styles.error}>Un exercice porte déjà ce nom.</Text>
-            )}
-            <FireButton
-              label="Créer et ajouter"
-              onPress={handleCreateExercise}
-              style={styles.createButton}
-            />
-          </Neu>
-        )}
+          {showCreate && (
+            <Neu
+              variant="in"
+              style={[
+                styles.createSection,
+                searchResults.length > 0 && styles.createAfterResults,
+              ]}
+            >
+              <Text style={styles.createText}>
+                Aucun résultat ? Créer{" "}
+                <Text style={styles.createName}>“{trimmed}”</Text>
+              </Text>
+              <SegmentedControl
+                options={MEASURE_OPTIONS}
+                value={newExerciseType}
+                onChange={setNewExerciseType}
+                accessibilityLabel="Type de mesure"
+              />
+              <SegmentedControl
+                options={LOAD_OPTIONS}
+                value={newLoadType}
+                onChange={setNewLoadType}
+                accessibilityLabel="Type de charge"
+              />
+              {nameTaken && (
+                <Text style={styles.error}>Un exercice porte déjà ce nom.</Text>
+              )}
+              <FireButton
+                label="Créer et ajouter"
+                onPress={handleCreateExercise}
+                style={styles.createButton}
+              />
+            </Neu>
+          )}
+        </ScrollView>
 
         <Pressable
           style={styles.cancel}
@@ -229,12 +255,12 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
           <Text style={styles.cancelText}>Annuler</Text>
         </Pressable>
       </View>
-    </KeyboardAvoidingContainer>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { paddingHorizontal: 14 },
+  backdrop: { flex: 1, paddingHorizontal: 14 },
   dialog: {
     // La boîte prend la hauteur de son contenu, sans dépasser l'espace
     // disponible (la liste défile alors).
@@ -263,13 +289,16 @@ const styles = StyleSheet.create({
   // Une liste qui défile coupe ce qui dépasse de ses bords : on l'élargit
   // (marges négatives) et on compense par un padding, pour laisser la place
   // aux ombres des lignes. L'espacement visible reste celui de la maquette.
-  results: {
+  // flexShrink : c'est elle qui rétrécit (et défile) quand la place manque.
+  body: {
     flexGrow: 0,
     flexShrink: 1,
     marginHorizontal: -18,
     marginVertical: -12,
   },
-  resultsContent: { gap: 10, paddingHorizontal: 18, paddingVertical: 12 },
+  bodyContent: { gap: 10, paddingHorizontal: 18, paddingVertical: 12 },
+  // Écart de 16 entre la liste et la carte de création (gap 10 + 6)
+  createAfterResults: { marginTop: 6 },
   resultItem: {
     minHeight: 56,
     paddingLeft: 16,
