@@ -66,7 +66,11 @@ type ExerciseSheetProps = {
   onSaved: (exerciseId: number) => void;
 };
 
-export function ExerciseSheet({ visible, onClose, ...props }: ExerciseSheetProps) {
+export function ExerciseSheet({
+  visible,
+  onClose,
+  ...props
+}: ExerciseSheetProps) {
   return (
     <BottomSheet
       visible={visible}
@@ -111,14 +115,25 @@ function ExerciseSheetContent({
     try {
       let id: number;
       if (isEdit) {
-        // Les champs masqués gardent leur valeur d'origine (state initial)
-        await db.runAsync(
-          "UPDATE exercises SET name = ?, type = ?, load_type = ? WHERE id = ?",
-          trimmed,
-          measure,
-          load,
-          exercise.id,
-        );
+        await db.withTransactionAsync(async () => {
+          // Les champs masqués gardent leur valeur d'origine (state initial)
+          await db.runAsync(
+            "UPDATE exercises SET name = ?, type = ?, load_type = ? WHERE id = ?",
+            trimmed,
+            measure,
+            load,
+            exercise.id,
+          );
+          // Passage sur élastique : on ne sait pas lequel servait avant. Les
+          // séances passées sont mises de côté (charge inconnue) : elles
+          // restent dans l'historique, sans compter pour les records.
+          if (firstLoadChange && load === "band") {
+            await db.runAsync(
+              "UPDATE session_performances SET load_unknown = 1 WHERE exercise_id = ?",
+              exercise.id,
+            );
+          }
+        });
         id = exercise.id;
       } else {
         const result = await db.runAsync(
@@ -155,17 +170,23 @@ function ExerciseSheetContent({
 
     // Choix définitif : on demande confirmation au moment d'enregistrer
     const weighted = load === "weight";
-    const sessions =
-      sessionCount === 1
-        ? "Ta séance passée comptera comme faite"
-        : `Tes ${sessionCount} séances passées compteront comme faites`;
+    const one = sessionCount === 1;
+    // Lesté : le poids du corps, c'est +0 kg. Élastique : on ne sait pas
+    // lequel servait, les séances passées sont mises de côté.
+    const sessions = weighted
+      ? one
+        ? "Ta séance passée comptera comme faite à +0 kg."
+        : `Tes ${sessionCount} séances passées compteront comme faites à +0 kg.`
+      : one
+        ? "Ta séance passée restera dans l'historique, mais sans compter pour tes records ni le graphique : on ne sait pas quel élastique tu utilisais."
+        : `Tes ${sessionCount} séances passées resteront dans l'historique, mais sans compter pour tes records ni le graphique : on ne sait pas quel élastique tu utilisais.`;
     showDialog({
       title: weighted
         ? `Passer « ${trimmed} » en lesté ?`
         : `Passer « ${trimmed} » sur élastique ?`,
       message: `Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Poids du corps » ni passer à « ${
         weighted ? "Élastique" : "Lesté"
-      } ». ${sessions} ${weighted ? "à +0 kg" : "sans élastique"}.`,
+      } ». ${sessions}`,
       buttons: [
         { text: "Annuler", style: "cancel" },
         {

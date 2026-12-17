@@ -232,6 +232,37 @@ const migrateToV6: Migration = async (db) => {
   `);
 };
 
+// Version 6 → 7 : une série peut avoir une charge inconnue (load_unknown = 1).
+// C'est le cas des séances d'un exercice fait au poids du corps, puis passé
+// sur élastique : on ne sait pas quel élastique elles ont utilisé. Elles
+// restent dans l'historique, mais ne comptent plus pour les records, le
+// graphique ni l'objectif « dernière fois ».
+//
+// Rattrapage des exercices déjà passés sur élastique : leurs séries sans
+// élastique faites avant leur première séance avec un élastique viennent
+// forcément d'avant le passage (s'il n'y a encore aucune séance avec
+// élastique, toutes). Seul cas mal classé : un exercice créé directement sur
+// élastique dont les premières séances étaient vraiment sans élastique.
+const migrateToV7: Migration = async (db) => {
+  await db.execAsync(`
+    ALTER TABLE session_performances ADD COLUMN load_unknown INTEGER NOT NULL
+      DEFAULT 0 CHECK (load_unknown IN (0, 1));
+
+    UPDATE session_performances SET load_unknown = 1
+    WHERE band_id IS NULL
+      AND exercise_id IN (SELECT id FROM exercises WHERE load_type = 'band')
+      AND (SELECT performed_at FROM sessions
+           WHERE sessions.id = session_performances.session_id)
+        < COALESCE(
+            (SELECT MIN(s2.performed_at)
+             FROM session_performances sp2
+             JOIN sessions s2 ON s2.id = sp2.session_id
+             WHERE sp2.exercise_id = session_performances.exercise_id
+               AND sp2.band_id IS NOT NULL),
+            '9999-12-31');
+  `);
+};
+
 const MIGRATIONS: Migration[] = [
   migrateToV1,
   migrateToV2,
@@ -239,6 +270,7 @@ const MIGRATIONS: Migration[] = [
   migrateToV4,
   migrateToV5,
   migrateToV6,
+  migrateToV7,
 ];
 
 /** Version du schéma attendue par cette version de l'appli */

@@ -267,7 +267,7 @@ export default function ExerciseScreen() {
           </Animated.View>
 
           <Animated.View entering={enter(240)}>
-            <ProgressChart exercise={exercise} points={history.points} />
+            <ProgressChart exercise={exercise} history={history} />
           </Animated.View>
 
           {/* Supprimé s'il n'a jamais servi, archivé sinon : le libellé
