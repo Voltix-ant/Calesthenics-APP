@@ -84,7 +84,8 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
 
   useEffect(() => {
     db.getAllAsync<ExerciseRow>(
-      "SELECT id, name, type, load_type FROM exercises",
+      // Un exercice archivé n'est plus proposé dans un nouveau workout
+      "SELECT id, name, type, load_type FROM exercises WHERE archived = 0",
     ).then((rows) => setLibrary(rows.sort(compareExerciseNames)));
   }, [db]);
 

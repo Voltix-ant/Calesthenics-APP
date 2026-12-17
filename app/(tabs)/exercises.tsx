@@ -38,7 +38,8 @@ export default function ExercisesScreen() {
 
   const loadExercises = async () => {
     const rows = await db.getAllAsync<Exercise>(
-      "SELECT id, name, type, load_type FROM exercises",
+      // Les exercices archivés ne sont plus affichés
+      "SELECT id, name, type, load_type FROM exercises WHERE archived = 0",
     );
     // Tri alphabétique en français (accents et majuscules bien placés),
     // ce que l'ORDER BY de SQLite ne sait pas faire

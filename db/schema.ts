@@ -220,12 +220,25 @@ const migrateToV5: Migration = async (db) => {
   }
 };
 
+// Version 5 → 6 : un exercice peut être archivé (archived = 1). Il n'est
+// plus proposé (onglet Exercices, ajout dans un workout), mais reste en base :
+// les workouts qui l'utilisent et son historique continuent de fonctionner.
+// Seul un exercice jamais utilisé (aucun workout, aucune série) est supprimé
+// pour de bon.
+const migrateToV6: Migration = async (db) => {
+  await db.execAsync(`
+    ALTER TABLE exercises ADD COLUMN archived INTEGER NOT NULL DEFAULT 0
+      CHECK (archived IN (0, 1));
+  `);
+};
+
 const MIGRATIONS: Migration[] = [
   migrateToV1,
   migrateToV2,
   migrateToV3,
   migrateToV4,
   migrateToV5,
+  migrateToV6,
 ];
 
 /** Version du schéma attendue par cette version de l'appli */
