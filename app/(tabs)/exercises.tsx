@@ -17,9 +17,10 @@ import { RiseOnTab } from "@/components/ui/rise-on-tab";
 import { STAGGER_COUNT, STAGGER_MS } from "@/constants/animations";
 import { body, colors, display, em, screenTop } from "@/constants/theme";
 import {
+  compareExerciseNames,
+  exerciseSearchKey,
   LOAD_LABELS,
   MEASURE_LABELS,
-  normalizeExerciseName,
   type Exercise,
 } from "@/types/exercise";
 
@@ -41,7 +42,7 @@ export default function ExercisesScreen() {
     );
     // Tri alphabétique en français (accents et majuscules bien placés),
     // ce que l'ORDER BY de SQLite ne sait pas faire
-    rows.sort((a, b) => a.name.localeCompare(b.name, "fr-FR"));
+    rows.sort(compareExerciseNames);
     setExercises(rows);
     setLoaded(true);
   };
@@ -52,12 +53,13 @@ export default function ExercisesScreen() {
     loadExercises();
   });
 
-  const query = normalizeExerciseName(search);
+  // Recherche sans tenir compte des majuscules ni des accents
+  const query = exerciseSearchKey(search);
   const visibleExercises =
     query === ""
       ? exercises
       : exercises.filter((exercise) =>
-          normalizeExerciseName(exercise.name).includes(query),
+          exerciseSearchKey(exercise.name).includes(query),
         );
   const libraryEmpty = loaded && exercises.length === 0;
 

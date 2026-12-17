@@ -2,7 +2,7 @@
 
 Application Android personnelle pour guider et enregistrer des séances de callisthénie.
 
-Stack : React Native + Expo SDK 54 (TypeScript), Expo Router, SQLite locale (`expo-sqlite`).
+Stack : React Native + Expo SDK 58 (TypeScript), Expo Router, SQLite locale (`expo-sqlite`).
 
 ## Développement
 

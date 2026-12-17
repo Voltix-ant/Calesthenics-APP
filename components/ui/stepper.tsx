@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Neu } from "@/components/ui/neu";
-import { NeuTextInput } from "@/components/ui/neu-text-input";
+import { IntegerInput } from "@/components/ui/integer-input";
 import { colors, display, pressed } from "@/constants/theme";
 
 const HOLD_DELAY_MS = 400; // délai avant le début de la répétition
@@ -91,12 +91,11 @@ export function Stepper({
         onAdjust={onAdjust}
         accessibilityLabel="Retirer 1"
       />
-      <NeuTextInput
+      <IntegerInput
         containerStyle={styles.field}
         style={styles.input}
-        keyboardType="number-pad"
-        value={value.toString()}
-        onChangeText={(text) => onChange(parseInt(text) || 0)}
+        value={value}
+        onChange={onChange}
         accessibilityLabel="Valeur réalisée"
       />
       <HoldButton

@@ -26,3 +26,18 @@ export const LOAD_LABELS: Record<LoadType, string> = {
 /** Comparaison de noms sans tenir compte des majuscules ni des espaces autour */
 export const normalizeExerciseName = (name: string) =>
   name.trim().toLocaleLowerCase("fr-FR");
+
+/**
+ * Forme de recherche : sans majuscules ni accents (« Élévation » →
+ * « elevation »). `normalize("NFD")` sépare chaque lettre accentuée en lettre
+ * + accent (« é » → « e » + « ´ ») ; on retire ensuite les accents seuls
+ * (plage Unicode U+0300–U+036F).
+ */
+export const exerciseSearchKey = (text: string) =>
+  normalizeExerciseName(text)
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+
+/** Tri alphabétique à la française (accents et majuscules bien placés) */
+export const compareExerciseNames = (a: Exercise, b: Exercise) =>
+  a.name.localeCompare(b.name, "fr-FR");

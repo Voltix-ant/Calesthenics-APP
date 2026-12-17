@@ -4,11 +4,13 @@ import {
 } from "@/components/exercise-picker-modal";
 import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
 import { BandSelect } from "@/components/load/band-select";
+import { useDialog } from "@/components/ui/dialog";
 import { WeightInput } from "@/components/load/weight-input";
 import type { LoadType } from "@/types/exercise";
 import { loadToColumns, NO_LOAD, type SetLoad } from "@/utils/load";
 import { FireButton } from "@/components/ui/fire-button";
 import { GradientText } from "@/components/ui/gradient-text";
+import { IntegerInput } from "@/components/ui/integer-input";
 import { Neu } from "@/components/ui/neu";
 import { NeuTextInput } from "@/components/ui/neu-text-input";
 import { ScreenHeader } from "@/components/ui/screen-header";
@@ -46,19 +48,51 @@ export type BlockDraft =
       restSeconds: number;
     };
 
+// ---- Règle : jamais deux repos d'affilée ----
+// Deux blocs repos qui se suivent n'ont pas de sens (en séance, seul le
+// premier compterait). On empêche donc de les créer : « + Repos » est grisé
+// après un repos, et une flèche qui les collerait l'un à l'autre aussi. Seule
+// la suppression d'un exercice placé entre deux repos peut encore les réunir :
+// l'enregistrement le signale alors.
+
+/** Index du 2e repos d'une paire de repos qui se suivent, ou -1 */
+const adjacentRestIndex = (blocks: BlockDraft[]) =>
+  blocks.findIndex(
+    (block, i) => i > 0 && block.type === "rest" && blocks[i - 1].type === "rest",
+  );
+
+/** Nombre de paires de repos qui se suivent */
+const adjacentRestCount = (blocks: BlockDraft[]) =>
+  blocks.filter(
+    (block, i) => i > 0 && block.type === "rest" && blocks[i - 1].type === "rest",
+  ).length;
+
+/**
+ * Le bloc `index` peut-il bouger d'un cran (−1 : monter, 1 : descendre) ?
+ * Non s'il sortirait de la liste, ou si le déplacement collerait deux repos
+ * de plus (un déplacement qui en sépare reste permis).
+ */
+function canMoveBlock(blocks: BlockDraft[], index: number, direction: -1 | 1) {
+  const target = index + direction;
+  if (target < 0 || target >= blocks.length) return false;
+  const swapped = [...blocks];
+  [swapped[index], swapped[target]] = [swapped[target], swapped[index]];
+  return adjacentRestCount(swapped) <= adjacentRestCount(blocks);
+}
+
 // ---- Sous-composants communs aux deux types de bloc ----
 
 // Boutons ↑ ↓ ✕ de l'en-tête d'un bloc. Une flèche sans effet (1er bloc pour
-// ↑, dernier pour ↓) est grisée, comme dans la maquette.
+// ↑, dernier pour ↓, ou deux repos qui se suivraient) est grisée.
 function BlockActions({
-  isFirst,
-  isLast,
+  canMoveUp,
+  canMoveDown,
   onMoveUp,
   onMoveDown,
   onRemove,
 }: {
-  isFirst: boolean;
-  isLast: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   onMoveUp: () => void;
   onMoveDown: () => void;
   onRemove: () => void;
@@ -69,28 +103,28 @@ function BlockActions({
         variant="up-sm"
         style={styles.blockAction}
         onPress={onMoveUp}
-        disabled={isFirst}
+        disabled={!canMoveUp}
         accessibilityLabel="Monter le bloc"
-        accessibilityState={{ disabled: isFirst }}
+        accessibilityState={{ disabled: !canMoveUp }}
       >
         <ArrowUp
           size={18}
           strokeWidth={2}
-          color={isFirst ? colors.textTertiary : colors.textSecondary}
+          color={canMoveUp ? colors.textSecondary : colors.textTertiary}
         />
       </Neu>
       <Neu
         variant="up-sm"
         style={styles.blockAction}
         onPress={onMoveDown}
-        disabled={isLast}
+        disabled={!canMoveDown}
         accessibilityLabel="Descendre le bloc"
-        accessibilityState={{ disabled: isLast }}
+        accessibilityState={{ disabled: !canMoveDown }}
       >
         <ArrowDown
           size={18}
           strokeWidth={2}
-          color={isLast ? colors.textTertiary : colors.textSecondary}
+          color={canMoveDown ? colors.textSecondary : colors.textTertiary}
         />
       </Neu>
       <Neu
@@ -119,14 +153,13 @@ function NumberField({
   accessibilityLabel: string;
 }) {
   return (
-    <NeuTextInput
+    <IntegerInput
       variant={raised ? "up-sm" : "in-sm"}
       surface={raised ? "flat" : undefined}
       containerStyle={styles.numberField}
       style={styles.numberInput}
-      keyboardType="number-pad"
-      value={value.toString()}
-      onChangeText={(text) => onChange(parseInt(text) || 0)}
+      value={value}
+      onChange={onChange}
       accessibilityLabel={accessibilityLabel}
     />
   );
@@ -137,7 +170,8 @@ function NumberField({
 function ExerciseBlockCard({
   block,
   index,
-  isLast,
+  canMoveUp,
+  canMoveDown,
   onRemove,
   onMoveUp,
   onMoveDown,
@@ -149,7 +183,8 @@ function ExerciseBlockCard({
 }: {
   block: Extract<BlockDraft, { type: "exercise" }>;
   index: number;
-  isLast: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   onRemove: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -173,8 +208,8 @@ function ExerciseBlockCard({
           {block.exerciseName}
         </Text>
         <BlockActions
-          isFirst={index === 0}
-          isLast={isLast}
+          canMoveUp={canMoveUp}
+          canMoveDown={canMoveDown}
           onMoveUp={onMoveUp}
           onMoveDown={onMoveDown}
           onRemove={onRemove}
@@ -265,7 +300,8 @@ function ExerciseBlockCard({
 function RestBlockCard({
   block,
   index,
-  isLast,
+  canMoveUp,
+  canMoveDown,
   onRemove,
   onMoveUp,
   onMoveDown,
@@ -273,7 +309,8 @@ function RestBlockCard({
 }: {
   block: Extract<BlockDraft, { type: "rest" }>;
   index: number;
-  isLast: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   onRemove: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -290,8 +327,8 @@ function RestBlockCard({
         <Pause size={18} strokeWidth={2} color={colors.textSecondary} />
         <Text style={[styles.blockTitle, styles.restTitle]}>Repos</Text>
         <BlockActions
-          isFirst={index === 0}
-          isLast={isLast}
+          canMoveUp={canMoveUp}
+          canMoveDown={canMoveDown}
           onMoveUp={onMoveUp}
           onMoveDown={onMoveDown}
           onRemove={onRemove}
@@ -338,6 +375,8 @@ export function WorkoutForm({
   const [blocks, setBlocks] = useState<BlockDraft[]>(initialBlocks);
 
   const [pickerVisible, setPickerVisible] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const showDialog = useDialog();
 
   const idCounter = useRef(0);
   const generateId = () => `local-${idCounter.current++}`;
@@ -366,7 +405,12 @@ export function WorkoutForm({
     setPickerVisible(false);
   };
 
+  // Un repos se place après un exercice : pas en premier, pas après un repos
+  const lastBlock = blocks[blocks.length - 1];
+  const canAddRest = lastBlock !== undefined && lastBlock.type !== "rest";
+
   const addRestBlock = () => {
+    if (!canAddRest) return;
     const newBlock: BlockDraft = {
       id: generateId(),
       type: "rest",
@@ -490,17 +534,56 @@ export function WorkoutForm({
     }
   };
 
-  const handleSave = async () => {
-    if (name.trim() === "" || blocks.length === 0) return;
+  // Ce qui empêche d'enregistrer, dans l'ordre où on le signale (null : rien)
+  const saveProblem = (): { title: string; message: string } | null => {
+    if (name.trim() === "") {
+      return {
+        title: "Nom manquant",
+        message: "Donne un nom à l'entrainement avant de l'enregistrer.",
+      };
+    }
+    if (!blocks.some((block) => block.type === "exercise")) {
+      return {
+        title: "Aucun exercice",
+        message: "Ajoute au moins un exercice à l'entrainement.",
+      };
+    }
+    const restIndex = adjacentRestIndex(blocks);
+    if (restIndex !== -1) {
+      return {
+        title: "Deux repos se suivent",
+        message: `Les blocs ${restIndex} et ${restIndex + 1} sont deux repos d'affilée : supprime l'un des deux.`,
+      };
+    }
+    return null;
+  };
 
-    await db.withTransactionAsync(async () => {
-      const workoutResult = await db.runAsync(
-        "INSERT INTO workouts (name, description) VALUES (?, ?)",
-        name.trim(),
-        description.trim() || null,
-      );
-      await persistBlocks(workoutResult.lastInsertRowId);
-    });
+  const handleSave = async () => {
+    if (saving) return; // évite d'enregistrer deux fois sur un double appui
+    const problem = saveProblem();
+    if (problem) {
+      showDialog(problem);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await db.withTransactionAsync(async () => {
+        const workoutResult = await db.runAsync(
+          "INSERT INTO workouts (name, description) VALUES (?, ?)",
+          name.trim(),
+          description.trim() || null,
+        );
+        await persistBlocks(workoutResult.lastInsertRowId);
+      });
+    } catch {
+      setSaving(false);
+      showDialog({
+        title: "Erreur",
+        message: "L'entrainement n'a pas pu être enregistré.",
+      });
+      return;
+    }
 
     router.back();
   };
@@ -551,7 +634,8 @@ export function WorkoutForm({
                     key={block.id}
                     block={block}
                     index={index}
-                    isLast={index === blocks.length - 1}
+                    canMoveUp={canMoveBlock(blocks, index, -1)}
+                    canMoveDown={canMoveBlock(blocks, index, 1)}
                     onRemove={() => removeBlock(block.id)}
                     onMoveUp={() => moveBlock(block.id, -1)}
                     onMoveDown={() => moveBlock(block.id, 1)}
@@ -572,7 +656,8 @@ export function WorkoutForm({
                     key={block.id}
                     block={block}
                     index={index}
-                    isLast={index === blocks.length - 1}
+                    canMoveUp={canMoveBlock(blocks, index, -1)}
+                    canMoveDown={canMoveBlock(blocks, index, 1)}
                     onRemove={() => removeBlock(block.id)}
                     onMoveUp={() => moveBlock(block.id, -1)}
                     onMoveDown={() => moveBlock(block.id, 1)}
@@ -600,9 +685,22 @@ export function WorkoutForm({
               surface="flat"
               style={styles.addBlockButton}
               onPress={addRestBlock}
+              disabled={!canAddRest}
+              accessibilityState={{ disabled: !canAddRest }}
             >
-              <Plus size={18} strokeWidth={2} color={colors.fireMid} />
-              <Text style={styles.addBlockLabel}>Repos</Text>
+              <Plus
+                size={18}
+                strokeWidth={2}
+                color={canAddRest ? colors.fireMid : colors.textTertiary}
+              />
+              <Text
+                style={[
+                  styles.addBlockLabel,
+                  !canAddRest && styles.addBlockLabelDisabled,
+                ]}
+              >
+                Repos
+              </Text>
             </Neu>
           </View>
 
@@ -758,6 +856,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   addBlockLabel: { ...body(600), fontSize: 16 },
+  addBlockLabelDisabled: { color: colors.textTertiary },
   saveButton: { height: 62, borderRadius: 20 },
   saveLabel: { fontSize: 17 },
 });

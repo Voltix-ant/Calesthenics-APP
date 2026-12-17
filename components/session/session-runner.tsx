@@ -11,8 +11,8 @@ import { loadToColumns, type SetLoad } from "@/utils/load";
 import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
 import { Stack, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { useEffect, useRef, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { AppState, BackHandler, StyleSheet, View } from "react-native";
 
 const COUNTDOWN_MS = 5000; // décompte avant le chrono d'un exercice "temps"
 
@@ -242,9 +242,10 @@ export function SessionRunner({
         );
         await db.runAsync(
           `INSERT INTO session_performances
-             (session_id, exercise_id, set_number, actual_value, load_kg, band_id)
-           VALUES (?, ?, ?, ?, ?, ?)`,
+             (session_id, block_id, exercise_id, set_number, actual_value, load_kg, band_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
           sessionId,
+          steps[i].blockId,
           steps[i].exerciseId,
           steps[i].setNumber,
           value,
@@ -348,6 +349,29 @@ export function SessionRunner({
       ],
     });
   };
+
+  // ---- Bouton (ou geste) « retour » d'Android ----
+  // Par défaut, il ferme l'écran tout de suite : la séance en cours serait
+  // perdue sans prévenir. On le détourne vers le même chemin que la croix
+  // (confirmation dès qu'une série est commencée).
+  //
+  // useEffectEvent : `onBackPress` lit toujours les valeurs à jour de la
+  // séance (étape, phase…), sans que l'effet ait besoin de se réabonner à
+  // chaque changement. L'écouteur n'est donc posé qu'une fois.
+  // Les feuilles et boîtes de dialogue ouvertes (des Modal) reçoivent le
+  // retour avant lui : elles se ferment d'abord, comme avant.
+  const onBackPress = useEffectEvent(() => {
+    // Pendant l'enregistrement final, on ne propose pas de tout arrêter
+    if (!isSaving) handleAbort();
+    return true; // « géré » : React Navigation ne ferme pas l'écran
+  });
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      onBackPress,
+    );
+    return () => subscription.remove();
+  }, []);
 
   // ---- Rendu ----
 

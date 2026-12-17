@@ -34,6 +34,7 @@ type SetRow = {
 };
 
 type PerfRow = {
+  block_id: number;
   exercise_id: number;
   set_number: number;
   actual_value: number;
@@ -100,21 +101,22 @@ export default function SessionScreen() {
       }
 
       // Historique de ce workout, du plus récent au plus ancien, regroupé par
-      // exercice + numéro de série. La résistance de l'élastique est jointe :
-      // elle reste lisible même s'il a été archivé depuis.
+      // bloc + numéro de série (le même exercice peut revenir dans plusieurs
+      // blocs : chacun a son historique). La résistance de l'élastique est
+      // jointe : elle reste lisible même s'il a été archivé depuis.
       const perfRows = await db.getAllAsync<PerfRow>(
-        `SELECT sp.exercise_id, sp.set_number, sp.actual_value,
+        `SELECT sp.block_id, sp.exercise_id, sp.set_number, sp.actual_value,
                 sp.load_kg, sp.band_id, b.resistance_kg AS band_resistance
          FROM session_performances sp
          JOIN sessions s ON sp.session_id = s.id
          LEFT JOIN bands b ON sp.band_id = b.id
-         WHERE s.workout_id = ?
+         WHERE s.workout_id = ? AND sp.block_id IS NOT NULL
          ORDER BY s.performed_at DESC, s.id DESC`,
         workoutId,
       );
       const perfsByKey = new Map<string, RecordPerf[]>();
       for (const row of perfRows) {
-        const key = `${row.exercise_id}-${row.set_number}`;
+        const key = `${row.block_id}-${row.set_number}`;
         const perf: RecordPerf = {
           value: row.actual_value,
           load: loadFromRow(row.load_kg, row.band_id),
@@ -138,19 +140,26 @@ export default function SessionScreen() {
           if (!isLastSetOfBlock) {
             restAfter = block.rest_between_sets ?? 0;
           } else {
-            const nextBlock = blockRows[b + 1];
-            if (nextBlock && nextBlock.type === "rest") {
-              restAfter = nextBlock.rest_seconds ?? 0;
+            // Repos qui suivent le bloc. L'éditeur n'en permet plus qu'un,
+            // mais un workout plus ancien peut en avoir plusieurs d'affilée :
+            // on les additionne au lieu d'ignorer les suivants.
+            for (
+              let next = b + 1;
+              next < blockRows.length && blockRows[next].type === "rest";
+              next++
+            ) {
+              restAfter += blockRows[next].rest_seconds ?? 0;
             }
           }
 
-          const history = perfsByKey.get(`${block.exercise_id}-${i + 1}`) ?? [];
+          const history = perfsByKey.get(`${block.block_id}-${i + 1}`) ?? [];
           const last = history[0] ?? null; // le plus récent (tri DESC)
           // Records : du plus ancien au plus récent, pour garder la première
           // date en cas d'égalité
           const chronological = [...history].reverse();
 
           flatSteps.push({
+            blockId: block.block_id,
             exerciseId: block.exercise_id!,
             exerciseName: block.exercise_name!,
             exerciseType: block.exercise_type!,

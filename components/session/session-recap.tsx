@@ -9,7 +9,7 @@ import { BandSelect } from "@/components/load/band-select";
 import { WeightInput } from "@/components/load/weight-input";
 import { FireButton } from "@/components/ui/fire-button";
 import { Neu } from "@/components/ui/neu";
-import { NeuTextInput } from "@/components/ui/neu-text-input";
+import { IntegerInput } from "@/components/ui/integer-input";
 import { ProgressIndicator } from "@/components/ui/progress-indicator";
 import { rise, springPop } from "@/constants/animations";
 import { body, colors, display } from "@/constants/theme";
@@ -57,13 +57,12 @@ function RecapSetRow({
           style={[styles.valueGroup, isEditing && styles.valueGroupEditing]}
         >
           {isEditing ? (
-            <NeuTextInput
+            <IntegerInput
               variant="in-sm"
               containerStyle={styles.valueField}
               style={styles.valueInput}
-              keyboardType="number-pad"
-              value={value.toString()}
-              onChangeText={(text) => onChangeValue(parseInt(text) || 0)}
+              value={value}
+              onChange={onChangeValue}
               selectTextOnFocus
               accessibilityLabel={`Valeur série ${step.setNumber}`}
             />
