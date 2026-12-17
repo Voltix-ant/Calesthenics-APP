@@ -13,10 +13,14 @@ import Svg, {
 import { useBands } from "@/components/bands-provider";
 import { FireGradientDef } from "@/components/ui/fire-gradient-def";
 import { Neu } from "@/components/ui/neu";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import {
+  TitleDropdown,
+  type TitleDropdownOption,
+} from "@/components/ui/title-dropdown";
 import { body, colors, display, em, fireStops, fonts } from "@/constants/theme";
 import type { Exercise } from "@/types/exercise";
-import type { HistoryPerf } from "@/utils/exercise-history";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import type { ExerciseHistory, HistoryPerf } from "@/utils/exercise-history";
 import {
   formatDayMonth,
   formatShortDate,
@@ -30,6 +34,10 @@ import { formatKg, formatLoad } from "@/utils/load";
 // reps (ou temps), puis charge. Jamais un seul graphique à deux échelles.
 // Les tentatives ont des points creux, les workouts des points pleins : la
 // différence passe par la forme, pas par la couleur.
+//
+// Le titre est aussi un menu, qui choisit la vue : « Évolution » (toutes les
+// séances, sur une période) ou une vue Records (seulement les séances où le
+// record a été battu, sur tout l'historique).
 
 const CARD_COLOR = "#252220"; // fond de la carte, pour l'anneau des points
 const GRID_COLOR = "rgba(255,236,220,0.07)";
@@ -41,6 +49,46 @@ const BOTTOM = 6;
 const POINT_RADIUS = 4.5;
 /** Écart minimal entre deux points dessinés (dp) : en dessous, on en saute */
 const MIN_POINT_SPACING = 14;
+
+// ---- Vues ----
+
+type View_ = "evolution" | "charge" | "volume";
+
+function viewOptions(exercise: Exercise): TitleDropdownOption<View_>[] {
+  const amount = exercise.type === "reps" ? "de reps" : "de temps";
+  const evolution = {
+    value: "evolution" as const,
+    label: "Évolution",
+    description: "La meilleure série de chaque séance",
+  };
+  // Poids du corps : charge max et volume max reviennent au même (le plus de
+  // reps), une seule vue Records suffit
+  if (exercise.load_type === "none") {
+    return [
+      evolution,
+      {
+        value: "charge",
+        label: "Records",
+        description: `Seulement les séances où tu as battu ton record ${amount}`,
+      },
+    ];
+  }
+  const harder =
+    exercise.load_type === "band" ? "moins d'aide" : "une charge plus lourde";
+  return [
+    evolution,
+    {
+      value: "charge",
+      label: "Records de charge",
+      description: `Chaque point bat le précédent : ${harder}, ou la même avec plus ${amount}`,
+    },
+    {
+      value: "volume",
+      label: "Records de volume",
+      description: `Chaque point bat le précédent : plus ${amount}, ou autant avec ${harder}`,
+    },
+  ];
+}
 
 // ---- Périodes ----
 
@@ -78,15 +126,13 @@ const inPeriod = (points: HistoryPerf[], period: Period) => {
 const defaultPeriod = (points: HistoryPerf[]): Period =>
   inPeriod(points, "6months").length >= 2 ? "6months" : "max";
 
-// ---- Échelle : trois graduations « rondes » (ex. 0 / 5 / 10) ----
+// ---- Échelle : trois graduations « rondes » (ex. 70 / 75 / 80) ----
+// L'échelle part de la plus petite valeur, pas de 0 : les écarts autour de
+// 10 reps ou de 75 kg restent bien visibles.
 
-function niceDomain(values: number[], includeZero: boolean) {
+function niceDomain(values: number[]) {
   let min = Math.min(...values);
   let max = Math.max(...values);
-  if (includeZero) {
-    min = Math.min(min, 0);
-    max = Math.max(max, 0);
-  }
   if (min === max) {
     min -= 1;
     max += 1;
@@ -108,7 +154,6 @@ type Series = {
   values: number[];
   /** Libellé d'une graduation (« +30 », « −20 », « 45 ») */
   tickLabel: (value: number) => string;
-  includeZero: boolean;
 };
 
 // ---- Un graphique (une courbe) ----
@@ -134,9 +179,10 @@ function LineChart({
   selected: number | null;
   accessibilityLabel: string;
 }) {
-  const { lo, hi } = niceDomain(series.values, series.includeZero);
+  const { lo, hi } = niceDomain(series.values);
   const plotBottom = height - BOTTOM;
-  const y = (v: number) => plotBottom - ((v - lo) / (hi - lo)) * (plotBottom - TOP);
+  const y = (v: number) =>
+    plotBottom - ((v - lo) / (hi - lo)) * (plotBottom - TOP);
   const x = (i: number) =>
     LEFT + (i * (width - LEFT - RIGHT)) / Math.max(1, series.values.length - 1);
   const ticks = [hi, (hi + lo) / 2, lo];
@@ -153,8 +199,7 @@ function LineChart({
   // courbe, elle, passe par toutes les séances.
   const spacing = last > 0 ? (width - LEFT - RIGHT) / last : Infinity;
   const stride = Math.max(1, Math.ceil(MIN_POINT_SPACING / spacing));
-  const drawPoint = (i: number) =>
-    (last - i) % stride === 0 || i === selected;
+  const drawPoint = (i: number) => (last - i) % stride === 0 || i === selected;
 
   return (
     <Svg
@@ -236,19 +281,28 @@ function LineChart({
 
 export function ProgressChart({
   exercise,
-  points: allPoints,
+  history,
 }: {
   exercise: Exercise;
-  /** Toutes les séances et tentatives, de la plus ancienne à la plus récente */
-  points: HistoryPerf[];
+  history: ExerciseHistory;
 }) {
   const { bandById } = useBands();
   const [width, setWidth] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [view, setView] = useState<View_>("evolution");
+  // Toutes les séances et tentatives, de la plus ancienne à la plus récente
+  const allPoints = history.points;
   const [period, setPeriod] = useState<Period>(() => defaultPeriod(allPoints));
+  const isRecords = view !== "evolution";
 
-  // Points de la période choisie : tout le reste du graphique travaille dessus
-  const points = inPeriod(allPoints, period);
+  // Points affichés : tout le reste du graphique travaille dessus. Les vues
+  // Records couvrent toujours tout l'historique.
+  const points =
+    view === "charge"
+      ? history.chargeRecords
+      : view === "volume"
+        ? history.volumeRecords
+        : inPeriod(allPoints, period);
 
   const unit = exercise.type === "reps" ? "reps" : "sec";
   const loaded = exercise.load_type !== "none";
@@ -291,15 +345,15 @@ export function ProgressChart({
   const valueSeries: Series = {
     values: points.map((p) => p.value),
     tickLabel: (v) => formatKg(v),
-    includeZero: false,
   };
   const loadSeries: Series = {
     values: points.map((p) => p.score),
     tickLabel: (v) =>
       v > 0 ? `+${formatKg(v)}` : v < 0 ? `−${formatKg(-v)}` : "0",
-    // 0 = sans lest / sans élastique : toujours visible
-    includeZero: true,
   };
+  const pointsDescription = isRecords
+    ? "de chaque record battu"
+    : "de la meilleure série de chaque séance";
   const range =
     points.length > 0
       ? `du ${formatShortDate(first.performedAt)} au ${formatShortDate(lastPoint.performedAt)}`
@@ -318,17 +372,33 @@ export function ProgressChart({
   return (
     <Neu variant="up" surface="card" style={styles.card}>
       <View style={styles.header}>
-        <Text style={styles.title} role="heading">
-          Évolution
-        </Text>
+        {/* Avec une seule séance, il n'y a rien d'autre à montrer : pas de menu */}
+        {allPoints.length > 1 ? (
+          <TitleDropdown
+            options={viewOptions(exercise)}
+            value={view}
+            onChange={(value) => {
+              setView(value);
+              // L'index sélectionné ne désigne plus le même point
+              setSelected(null);
+            }}
+            titleStyle={styles.title}
+            accessibilityLabel="Vue du graphique"
+          />
+        ) : (
+          <Text style={styles.title} role="heading">
+            Évolution
+          </Text>
+        )}
         <View style={styles.legend} accessibilityLabel="Légende">
           <LegendItem hollow={false} label="Workout" />
           <LegendItem hollow label="Tentative" />
         </View>
       </View>
 
-      {/* Période affichée (inutile avec une seule séance en tout) */}
-      {allPoints.length > 1 && (
+      {/* Période affichée (inutile avec une seule séance en tout, et en vue
+          Records, qui couvre tout l'historique) */}
+      {allPoints.length > 1 && !isRecords && (
         <SegmentedControl
           size="sm"
           options={PERIODS}
@@ -386,7 +456,7 @@ export function ProgressChart({
               color={fireStops[1]}
               fire
               selected={selected}
-              accessibilityLabel={`${valueTitle} de la meilleure série de chaque séance, ${range} : ${valueSeries.values.join(", ")}`}
+              accessibilityLabel={`${valueTitle} ${pointsDescription}, ${range} : ${valueSeries.values.join(", ")}`}
             />
 
             {loaded && (
@@ -401,7 +471,7 @@ export function ProgressChart({
                   points={points}
                   color={LOAD_COLOR}
                   selected={selected}
-                  accessibilityLabel={`${loadTitle} de la meilleure série de chaque séance : ${loadSeries.values.map(loadSeries.tickLabel).join(", ")} kg`}
+                  accessibilityLabel={`${loadTitle} ${pointsDescription} : ${loadSeries.values.map(loadSeries.tickLabel).join(", ")} kg`}
                 />
               </>
             )}
@@ -433,7 +503,9 @@ export function ProgressChart({
         <Text style={[styles.footnote, styles.centered]}>
           {allPoints.length === 1
             ? "Un seul point pour l'instant : la courbe apparaîtra dès la prochaine séance."
-            : "Une seule séance sur cette période : choisis une période plus longue pour voir la courbe."}
+            : isRecords
+              ? "Ton premier record n'a pas encore été battu : la courbe apparaîtra dès que tu feras mieux."
+              : "Une seule séance sur cette période : choisis une période plus longue pour voir la courbe."}
         </Text>
       )}
     </Neu>
@@ -547,9 +619,12 @@ const styles = StyleSheet.create({
   emptyCard: { paddingBottom: 26, gap: 18 },
   header: {
     flexDirection: "row",
+    // « Records de volume » est long : la légende passe alors en dessous
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
+    columnGap: 12,
+    rowGap: 8,
   },
   title: { ...display(700), fontSize: 18 },
   legend: { flexDirection: "row", gap: 14 },
