@@ -327,11 +327,27 @@ export function ProgressChart({
               <FireGradientDef id="chart-empty" />
             </ChartLine>
           </Neu>
-          <Text style={styles.emptyTitle}>Pas encore réalisé</Text>
-          <Text style={styles.emptyText}>
-            Fais une tentative ou ajoute-le à un workout : ta progression
-            s'affichera ici.
-          </Text>
+          {/* Séances seulement mises de côté (faites avant le passage sur
+              élastique) : l'exercice a bien été réalisé */}
+          {history.sessionCount > 0 ? (
+            <>
+              <Text style={styles.emptyTitle}>
+                Pas encore réalisé sur élastique
+              </Text>
+              <Text style={styles.emptyText}>
+                Tes séances d'avant le passage sur élastique ne comptent pas :
+                ta progression s'affichera dès ta prochaine séance.
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.emptyTitle}>Pas encore réalisé</Text>
+              <Text style={styles.emptyText}>
+                Fais une tentative ou ajoute-le à un workout : ta progression
+                s'affichera ici.
+              </Text>
+            </>
+          )}
         </View>
       </Neu>
     );

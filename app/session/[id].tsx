@@ -111,6 +111,9 @@ export default function SessionScreen() {
          JOIN sessions s ON sp.session_id = s.id
          LEFT JOIN bands b ON sp.band_id = b.id
          WHERE s.workout_id = ? AND sp.block_id IS NOT NULL
+           -- Charge inconnue (séances d'avant un passage sur élastique) :
+           -- ni objectif, ni record
+           AND sp.load_unknown = 0
          ORDER BY s.performed_at DESC, s.id DESC`,
         workoutId,
       );

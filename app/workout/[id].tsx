@@ -14,13 +14,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useBands } from "@/components/bands-provider";
@@ -76,6 +70,7 @@ type PerformanceRow = {
   actual_value: number;
   load_kg: number | null;
   band_id: number | null;
+  load_unknown: number;
 };
 
 // Format d'affichage d'une session : "10 septembre 2026, 14:32"
@@ -105,6 +100,8 @@ type ExerciseEntry = {
   exerciseType: "reps" | "time";
   loadType: LoadType;
   sets: { setNumber: number; value: number; load: SetLoad }[];
+  /** Séance d'avant le passage sur élastique : on ne sait pas lequel */
+  loadUnknown: boolean;
 };
 
 const unitLabel = (type: "reps" | "time" | null) =>
@@ -159,11 +156,13 @@ function SessionAccordionItem({
                 </Text>
                 {entry.loadType !== "none" && (
                   <Text style={styles.historyLoads}>
-                    {formatLoadList(
-                      entry.loadType,
-                      entry.sets.map((s) => s.load),
-                      bandById,
-                    )}
+                    {entry.loadUnknown
+                      ? "Élastique inconnu"
+                      : formatLoadList(
+                          entry.loadType,
+                          entry.sets.map((s) => s.load),
+                          bandById,
+                        )}
                   </Text>
                 )}
               </View>
@@ -259,7 +258,8 @@ export default function WorkoutDetailScreen() {
       `SELECT sp.session_id, sp.block_id, sp.exercise_id,
               e.name AS exercise_name, e.type AS exercise_type,
               e.load_type AS exercise_load_type,
-              sp.set_number, sp.actual_value, sp.load_kg, sp.band_id
+              sp.set_number, sp.actual_value, sp.load_kg, sp.band_id,
+              sp.load_unknown
        FROM session_performances sp
        JOIN sessions s ON sp.session_id = s.id
        JOIN exercises e ON sp.exercise_id = e.id
@@ -281,7 +281,11 @@ export default function WorkoutDetailScreen() {
           exerciseType: row.exercise_type,
           loadType: row.exercise_load_type,
           sets: [],
+          loadUnknown: false,
         };
+      }
+      if (row.load_unknown === 1) {
+        bySession[row.session_id][blockId].loadUnknown = true;
       }
       bySession[row.session_id][blockId].sets.push({
         setNumber: row.set_number,

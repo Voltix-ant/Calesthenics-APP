@@ -28,7 +28,10 @@ export type ExerciseHistory = {
    */
   chargeRecords: HistoryPerf[];
   volumeRecords: HistoryPerf[];
-  /** Nombre de séances et tentatives où l'exercice a été fait */
+  /**
+   * Nombre de séances et tentatives où l'exercice a été fait, y compris
+   * celles mises de côté (charge inconnue)
+   */
   sessionCount: number;
 };
 
@@ -41,6 +44,7 @@ type Row = {
   load_kg: number | null;
   band_id: number | null;
   band_resistance: number | null;
+  load_unknown: number;
 };
 
 export async function loadExerciseHistory(
@@ -54,7 +58,7 @@ export async function loadExerciseHistory(
     `SELECT s.id AS session_id, s.performed_at, s.workout_id,
             w.name AS workout_name,
             sp.actual_value, sp.load_kg, sp.band_id,
-            b.resistance_kg AS band_resistance
+            b.resistance_kg AS band_resistance, sp.load_unknown
      FROM session_performances sp
      JOIN sessions s ON sp.session_id = s.id
      LEFT JOIN workouts w ON s.workout_id = w.id
@@ -64,7 +68,10 @@ export async function loadExerciseHistory(
     exerciseId,
   );
 
-  const perfs: HistoryPerf[] = rows.map((row) => ({
+  // Les séries à charge inconnue (faites avant un passage sur élastique) ne
+  // comptent que dans le nombre de séances : ni records, ni graphique
+  const known = rows.filter((row) => row.load_unknown === 0);
+  const perfs: HistoryPerf[] = known.map((row) => ({
     value: row.actual_value,
     load: loadFromRow(row.load_kg, row.band_id),
     score: scoreFromRow(loadType, row),
@@ -90,7 +97,7 @@ export async function loadExerciseHistory(
     points,
     chargeRecords: recordProgression(sessions, bestChargeMax),
     volumeRecords: recordProgression(sessions, bestVolumeMax),
-    sessionCount: bySession.size,
+    sessionCount: new Set(rows.map((row) => row.session_id)).size,
   };
 }
 
