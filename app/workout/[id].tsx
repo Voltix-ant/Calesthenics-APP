@@ -67,6 +67,7 @@ type SessionRow = {
 
 type PerformanceRow = {
   session_id: number;
+  block_id: number | null;
   exercise_id: number;
   exercise_name: string;
   exercise_type: "reps" | "time";
@@ -96,7 +97,9 @@ const formatSessionDate = (performedAt: string) => {
 
 // ---- Sous-composant : un menu déroulant représentant une séance ----
 
+// Les séries d'un bloc lors d'une séance
 type ExerciseEntry = {
+  blockId: number;
   exerciseId: number;
   exerciseName: string;
   exerciseType: "reps" | "time";
@@ -147,7 +150,7 @@ function SessionAccordionItem({
       {expanded && (
         <View style={styles.accordionBody}>
           {exerciseEntries.map((entry) => (
-            <View key={entry.exerciseId} style={styles.historyRow}>
+            <View key={entry.blockId} style={styles.historyRow}>
               <Text style={styles.historyName}>{entry.exerciseName}</Text>
               <View style={styles.historyRight}>
                 <Text style={styles.historyValues}>
@@ -187,7 +190,7 @@ export default function WorkoutDetailScreen() {
   const [setsByBlock, setSetsByBlock] = useState<Record<number, SetRow[]>>({});
 
   const [sessions, setSessions] = useState<SessionRow[]>([]);
-  const [orderedExerciseIds, setOrderedExerciseIds] = useState<number[]>([]);
+  const [orderedBlockIds, setOrderedBlockIds] = useState<number[]>([]);
   const [performancesBySession, setPerformancesBySession] = useState<
     Record<number, Record<number, ExerciseEntry>>
   >({});
@@ -232,16 +235,18 @@ export default function WorkoutDetailScreen() {
     }
     setSetsByBlock(grouped);
 
-    // Ordre des exercices tel que défini dans l'entrainement (1re apparition), pour l'historique
-    const exerciseOrder: number[] = [];
-    for (const block of blockRows) {
-      if (block.type === "exercise" && block.exercise_id !== null) {
-        if (!exerciseOrder.includes(block.exercise_id)) {
-          exerciseOrder.push(block.exercise_id);
-        }
-      }
+    // Historique : une ligne par bloc exercice, dans l'ordre de
+    // l'entrainement (un exercice présent dans deux blocs a deux lignes)
+    const exerciseBlocks = blockRows.filter(
+      (block) => block.type === "exercise" && block.exercise_id !== null,
+    );
+    setOrderedBlockIds(exerciseBlocks.map((block) => block.block_id));
+    // Filet de sécurité pour une série sans bloc (ne devrait plus exister
+    // depuis la migration v5) : le 1er bloc de son exercice
+    const firstBlockOf = new Map<number, number>();
+    for (const block of [...exerciseBlocks].reverse()) {
+      firstBlockOf.set(block.exercise_id!, block.block_id);
     }
-    setOrderedExerciseIds(exerciseOrder);
 
     // Historique des séances
     const sessionRows = await db.getAllAsync<SessionRow>(
@@ -251,7 +256,8 @@ export default function WorkoutDetailScreen() {
     setSessions(sessionRows);
 
     const perfRows = await db.getAllAsync<PerformanceRow>(
-      `SELECT sp.session_id, sp.exercise_id, e.name AS exercise_name, e.type AS exercise_type,
+      `SELECT sp.session_id, sp.block_id, sp.exercise_id,
+              e.name AS exercise_name, e.type AS exercise_type,
               e.load_type AS exercise_load_type,
               sp.set_number, sp.actual_value, sp.load_kg, sp.band_id
        FROM session_performances sp
@@ -264,9 +270,12 @@ export default function WorkoutDetailScreen() {
 
     const bySession: Record<number, Record<number, ExerciseEntry>> = {};
     for (const row of perfRows) {
+      const blockId = row.block_id ?? firstBlockOf.get(row.exercise_id);
+      if (blockId === undefined) continue;
       if (!bySession[row.session_id]) bySession[row.session_id] = {};
-      if (!bySession[row.session_id][row.exercise_id]) {
-        bySession[row.session_id][row.exercise_id] = {
+      if (!bySession[row.session_id][blockId]) {
+        bySession[row.session_id][blockId] = {
+          blockId,
           exerciseId: row.exercise_id,
           exerciseName: row.exercise_name,
           exerciseType: row.exercise_type,
@@ -274,7 +283,7 @@ export default function WorkoutDetailScreen() {
           sets: [],
         };
       }
-      bySession[row.session_id][row.exercise_id].sets.push({
+      bySession[row.session_id][blockId].sets.push({
         setNumber: row.set_number,
         value: row.actual_value,
         load: loadFromRow(row.load_kg, row.band_id),
@@ -444,8 +453,8 @@ export default function WorkoutDetailScreen() {
             sessions.map((session) => {
               const performancesForSession =
                 performancesBySession[session.id] ?? {};
-              const exerciseEntries = orderedExerciseIds
-                .map((exId) => performancesForSession[exId])
+              const exerciseEntries = orderedBlockIds
+                .map((blockId) => performancesForSession[blockId])
                 .filter((entry): entry is ExerciseEntry => entry !== undefined);
 
               return (

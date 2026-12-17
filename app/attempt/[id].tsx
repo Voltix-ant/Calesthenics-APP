@@ -45,6 +45,7 @@ export default function AttemptScreen() {
         exercise.load_type === "none" ? history.volumeMax : history.chargeMax;
 
       setStep({
+        blockId: null, // une tentative ne vient d'aucun workout
         exerciseId: exercise.id,
         exerciseName: exercise.name,
         exerciseType: exercise.type,

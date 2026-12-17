@@ -16,6 +16,8 @@ export type SetRecords = {
 
 // Le format "aplati" utilisé pendant toute la séance : une entrée par série à faire.
 export type SessionStep = {
+  /** Bloc du workout d'où vient la série (null pour une tentative) */
+  blockId: number | null;
   exerciseId: number;
   exerciseName: string;
   exerciseType: MeasureType;

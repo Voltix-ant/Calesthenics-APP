@@ -11,6 +11,8 @@ import { NeuTextInput } from "@/components/ui/neu-text-input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { body, colors, screenTop, shadows } from "@/constants/theme";
 import {
+  compareExerciseNames,
+  exerciseSearchKey,
   LOAD_LABELS,
   type Exercise,
   type LoadType,
@@ -69,7 +71,10 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const [searchText, setSearchText] = useState("");
-  const [searchResults, setSearchResults] = useState<ExerciseRow[]>([]);
+  // Toute la bibliothèque, lue une fois à l'ouverture : la recherche se fait
+  // ensuite en JS. Le LIKE de SQLite ne sait pas ignorer les accents (ni les
+  // majuscules accentuées), et son tri place « É » après « Z ».
+  const [library, setLibrary] = useState<ExerciseRow[]>([]);
   const [newExerciseType, setNewExerciseType] = useState<MeasureType>("reps");
   const [newLoadType, setNewLoadType] = useState<LoadType>("none");
   const [nameTaken, setNameTaken] = useState(false);
@@ -77,15 +82,15 @@ function ExercisePickerContent({ onClose, onSelectExercise }: PickerProps) {
   const [searchFocused, setSearchFocused] = useState(false);
 
   useEffect(() => {
-    const search = async () => {
-      const results = await db.getAllAsync<ExerciseRow>(
-        "SELECT id, name, type, load_type FROM exercises WHERE name LIKE ? ORDER BY name LIMIT 20",
-        `%${searchText}%`,
-      );
-      setSearchResults(results);
-    };
-    search();
-  }, [searchText, db]);
+    db.getAllAsync<ExerciseRow>(
+      "SELECT id, name, type, load_type FROM exercises",
+    ).then((rows) => setLibrary(rows.sort(compareExerciseNames)));
+  }, [db]);
+
+  const query = exerciseSearchKey(searchText);
+  const searchResults = library
+    .filter((exercise) => exerciseSearchKey(exercise.name).includes(query))
+    .slice(0, 20);
 
   const handleCreateExercise = async () => {
     const trimmed = searchText.trim();

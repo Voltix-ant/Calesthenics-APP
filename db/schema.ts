@@ -151,11 +151,81 @@ const migrateToV4: Migration = async (db) => {
   `);
 };
 
+// Version 4 → 5 : chaque série réalisée retient le bloc du workout dont elle
+// vient. Avant, une série n'était repérée que par exercice + numéro de série :
+// avec le même exercice dans deux blocs, la série 1 du bloc A et celle du
+// bloc B se mélangeaient (dernière fois, records, historique).
+//
+// Les séries déjà enregistrées sont rattachées à leur bloc. Pour un exercice
+// présent une seule fois dans le workout, il n'y a pas d'ambiguïté. Sinon,
+// on s'appuie sur l'ordre d'enregistrement : une séance enregistre ses séries
+// dans l'ordre de la séance (id croissants), donc la 1re « série 1 » d'un
+// exercice vient de son 1er bloc, la 2e de son 2e bloc, etc. Les workouts ne
+// se modifient pas (on les duplique) : leurs blocs n'ont pas bougé depuis.
+// Tentatives (sans workout) : block_id reste NULL.
+const migrateToV5: Migration = async (db) => {
+  await db.execAsync(`
+    ALTER TABLE session_performances
+      ADD COLUMN block_id INTEGER REFERENCES workout_blocks(id);
+  `);
+
+  // Blocs exercice de chaque workout, dans l'ordre : « workout-exercice » →
+  // ids des blocs où cet exercice apparaît
+  const blocks = await db.getAllAsync<{
+    id: number;
+    workout_id: number;
+    exercise_id: number;
+  }>(
+    `SELECT id, workout_id, exercise_id FROM workout_blocks
+     WHERE type = 'exercise' AND exercise_id IS NOT NULL
+     ORDER BY workout_id, order_index`,
+  );
+  const blocksOf = new Map<string, number[]>();
+  for (const block of blocks) {
+    const key = `${block.workout_id}-${block.exercise_id}`;
+    const list = blocksOf.get(key);
+    if (list) list.push(block.id);
+    else blocksOf.set(key, [block.id]);
+  }
+
+  const perfs = await db.getAllAsync<{
+    id: number;
+    session_id: number;
+    workout_id: number;
+    exercise_id: number;
+    set_number: number;
+  }>(
+    `SELECT sp.id, sp.session_id, s.workout_id, sp.exercise_id, sp.set_number
+     FROM session_performances sp
+     JOIN sessions s ON sp.session_id = s.id
+     WHERE s.workout_id IS NOT NULL
+     ORDER BY sp.id`,
+  );
+  // Combien de fois on a déjà vu cette série (séance + exercice + n°) :
+  // 0 → 1er bloc de l'exercice, 1 → 2e bloc…
+  const seen = new Map<string, number>();
+  for (const perf of perfs) {
+    const candidates = blocksOf.get(`${perf.workout_id}-${perf.exercise_id}`);
+    if (!candidates) continue; // exercice absent du workout : on laisse NULL
+    const seenKey = `${perf.session_id}-${perf.exercise_id}-${perf.set_number}`;
+    const rank = seen.get(seenKey) ?? 0;
+    seen.set(seenKey, rank + 1);
+    // Plus d'occurrences que de blocs (ne devrait pas arriver) : 1er bloc
+    const blockId = candidates[rank] ?? candidates[0];
+    await db.runAsync(
+      "UPDATE session_performances SET block_id = ? WHERE id = ?",
+      blockId,
+      perf.id,
+    );
+  }
+};
+
 const MIGRATIONS: Migration[] = [
   migrateToV1,
   migrateToV2,
   migrateToV3,
   migrateToV4,
+  migrateToV5,
 ];
 
 /** Version du schéma attendue par cette version de l'appli */
