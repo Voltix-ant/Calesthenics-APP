@@ -32,6 +32,13 @@ Les données affichées (Push day, 12-10-8, dates…) sont des **exemples**. Ne 
 | `Chrono` | 6. Chrono seul : tous les états, interactif |
 | `Chrono-en-cours` | 6. Chrono seul : état en cours |
 | `Modale-exercice` | 7. Modale de sélection d'exercice |
+| `Onglets` | Barre d'onglets : comparaison, la version empilée est retenue |
+| `Exercices-liste`, `Exercices-vide` | 8. Onglet Exercices |
+| `Exercice-reps`, `Exercice-leste`, `Exercice-elastique`, `Exercice-un-point`, `Exercice-jamais` | 9. Page d'un exercice |
+| `Edition-libre`, `Edition-premiere-charge`, `Edition-confirmation`, `Edition-verrouille` | 10. Modifier / créer un exercice |
+| `Profil`, `Profil-vide` | 11. Profil |
+
+La source vivante des maquettes est le canevas Design « Appli callisthénie — Feu & relief » sur claude.ai : `screens/` en est une copie. Quand un écran y est ajouté ou modifié, recopie son `.dc.html` et `canvas.json` ici.
 
 Le lien « Debug DB » est **retiré** du design : masque-le dans l'appli.
 
@@ -106,7 +113,7 @@ glow   0 12px 28px -8px rgba(255,105,35,.6)
 
 **Icônes :** `lucide-react-native` (+ `react-native-svg`), licence ISC/MIT.
 - `strokeWidth` 2, ou 2,5 pour les flèches de 13 dp.
-- Noms : `house`, `timer`, `volume-2`, `volume-x`, `x`, `arrow-left`, `arrow-up`, `arrow-down`, `chevron-right`, `chevron-up`, `chevron-down`, `plus`, `minus`, `search`, `play`, `square`, `check`, `pause`, `trophy`, `copy`, `trash-2`, `pencil`, `chevrons-right`, `arrow-right`, `rotate-ccw`.
+- Noms : `house`, `dumbbell`, `biceps-flexed`, `user-round`, `settings`, `flame`, `target`, `archive`, `chevron-left`, `timer`, `volume-2`, `volume-x`, `x`, `arrow-left`, `arrow-up`, `arrow-down`, `chevron-right`, `chevron-up`, `chevron-down`, `plus`, `minus`, `search`, `play`, `square`, `check`, `pause`, `trophy`, `copy`, `trash-2`, `pencil`, `chevrons-right`, `arrow-right`, `rotate-ccw`.
 - `play` et `square` sont remplis (`fill="currentColor"`).
 - Les icônes au trait dégradé (onglet actif, trophée) se font avec MaskedView + LinearGradient.
 

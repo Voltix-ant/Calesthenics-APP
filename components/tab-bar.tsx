@@ -6,6 +6,7 @@ import {
   BicepsFlexed,
   Dumbbell,
   Timer,
+  UserRound,
   type LucideIcon,
 } from "lucide-react-native";
 import { use } from "react";
@@ -18,6 +19,7 @@ const ICONS: Record<string, LucideIcon> = {
   index: Dumbbell,
   exercises: BicepsFlexed,
   timer: Timer,
+  profile: UserRound,
 };
 
 /**
@@ -113,9 +115,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     boxShadow: shadows.up,
     flexDirection: "row",
-    gap: 8,
+    // 6 dp entre les 4 onglets (maquettes Profil et Onglets)
+    gap: 6,
   },
-  // Icône au-dessus du libellé : côte à côte, trois onglets ne tiennent
+  // Icône au-dessus du libellé : côte à côte, quatre onglets ne tiennent
   // pas à 390 dp (voir inventaire, « Barre d'onglets »)
   tab: {
     flex: 1,
