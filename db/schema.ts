@@ -263,6 +263,18 @@ const migrateToV7: Migration = async (db) => {
   `);
 };
 
+// Version 7 → 8 : réglages de l'appli (pseudo, photo de profil…), sous forme
+// clé → valeur. Une clé absente = réglage par défaut. Ajouter un réglage
+// plus tard ne demandera donc pas de nouvelle migration.
+const migrateToV8: Migration = async (db) => {
+  await db.execAsync(`
+    CREATE TABLE settings (
+      key TEXT PRIMARY KEY NOT NULL,
+      value TEXT NOT NULL
+    );
+  `);
+};
+
 const MIGRATIONS: Migration[] = [
   migrateToV1,
   migrateToV2,
@@ -271,6 +283,7 @@ const MIGRATIONS: Migration[] = [
   migrateToV5,
   migrateToV6,
   migrateToV7,
+  migrateToV8,
 ];
 
 /** Version du schéma attendue par cette version de l'appli */

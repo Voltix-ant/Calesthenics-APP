@@ -2,7 +2,7 @@
 
 ## À propos de ce document
 
-Ce document liste **tous les écrans** de l'application et, pour chacun, **les éléments qu'on y trouve** : textes, données affichées, champs, boutons, états successifs et navigation. Il couvre les écrans existants, ceux ajoutés pour les exercices lestés / assistés par élastique et le suivi par exercice (§8 à §10), et le profil (§11).
+Ce document liste **tous les écrans** de l'application et, pour chacun, **les éléments qu'on y trouve** : textes, données affichées, champs, boutons, états successifs et navigation. Il couvre les écrans existants, ceux ajoutés pour les exercices lestés / assistés par élastique et le suivi par exercice (§8 à §10), le profil (§11) et les paramètres (§12).
 
 Il ne contient **aucune indication de design** (couleurs, tailles, disposition, style), sauf quand une règle visuelle porte du sens. Le design est dans les maquettes `screens/*.dc.html` (direction « Feu & relief »), avec une capture par écran dans `png/` pour les écrans récents.
 
@@ -66,7 +66,7 @@ Barre d'onglets
 │     └── Feuille « Nouvel exercice » (§10, variante création)
 ├── Onglet « Chrono »    → Chrono seul
 └── Onglet « Profil »    → Profil (§11)
-      └── Paramètres (bouton ⚙, pas encore créés)
+      └── Paramètres (bouton ⚙, §12)
 ```
 
 La **modale de sélection d'exercice** s'ouvre depuis les écrans de création et de duplication.
@@ -555,13 +555,13 @@ Pas d'en-tête natif : l'écran affiche son propre titre. Il défile si l'écran
 
 **En-tête**
 - **Titre** : « Profil ».
-- À droite, **bouton Paramètres** en relief (icône `settings`, sans texte ; pour les lecteurs d'écran : « Paramètres »). **[À venir]** Il ouvrira la page Paramètres, qui n'existe pas encore : pour l'instant il ne fait rien.
+- À droite, **bouton Paramètres** en relief (icône `settings`, sans texte ; pour les lecteurs d'écran : « Paramètres »). Il ouvre la page Paramètres (§12).
 
 **Identité**, centrée sous l'en-tête :
 - **Photo de profil** dans un disque en relief, creusé au centre. Sans photo : une flamme feu sur une braise qui « respire » lentement (3,2 s). Pour les lecteurs d'écran : « Pas de photo de profil ».
 - **Pseudo** sous la photo, en dégradé feu, sur une ligne (coupé par « … » s'il est trop long).
   - Sans pseudo : le mot « Pseudo » en gris (texte tertiaire), sans autre explication.
-- **[À venir]** La photo et le pseudo se régleront dans la page Paramètres. Tant qu'elle n'existe pas, ils sont toujours vides.
+- La photo et le pseudo se règlent dans la page Paramètres (§12). Ils sont relus à chaque retour sur l'onglet.
 
 **Carte « Activité »**
 - **Titre** : « Activité ».
@@ -597,6 +597,40 @@ L'activité se recharge chaque fois qu'on revient sur l'onglet, par exemple apr�
 
 ---
 
+## 12. Paramètres
+
+**Accès** : bouton ⚙ de l'onglet Profil. Pas de maquette pour l'instant : l'écran reprend les éléments des écrans existants (en-tête avec retour, cartes en relief, champs en creux).
+**En-tête** : bouton retour et titre « Paramètres ».
+
+**Pas de bouton « Enregistrer »** : chaque modification s'enregistre seule. Quitter la page (retour ou bouton retour d'Android) ne perd rien.
+
+La page est faite de sections ; une seule pour l'instant.
+
+### Section « Profil »
+
+Une carte avec la photo et le pseudo, tels qu'affichés dans l'onglet Profil.
+
+**Photo**
+- À gauche, la **photo de profil** en plus petit (même disque, même flamme sans photo).
+- À droite, un bouton **« Choisir une photo »** (icône `image-plus`), qui devient **« Changer la photo »** quand il y en a une.
+  - Il ouvre le **sélecteur de photos du téléphone** (galerie seule, pas d'appareil photo), puis un **recadrage carré**. Annuler à l'une de ces étapes ne change rien.
+  - La photo est enregistrée dès la fin du recadrage. Elle est **copiée dans l'appli** : la supprimer de la galerie ne l'efface pas du profil.
+  - En cas d'échec : boîte « Photo non enregistrée », message « Impossible d'utiliser cette image. Essaie avec une autre. ».
+- Sous lui, quand il y a une photo, un bouton **« Retirer »** (icône `trash-2`). Il demande confirmation :
+  - Titre : « Retirer la photo ? »
+  - Message : « Ton profil affichera de nouveau la flamme. »
+  - Boutons : « Retirer », « Annuler ».
+
+**Pseudo**
+- Libellé « Pseudo », champ en creux, texte d'exemple « Ton pseudo ». **20 caractères au plus.**
+- Enregistré **0,6 s après la dernière frappe**, et tout de suite en quittant le champ, en appuyant sur « OK » du clavier ou en quittant la page.
+- Une fois enregistré, « ✓ Enregistré » s'affiche à droite du libellé, jusqu'à la frappe suivante.
+- Les espaces au début et à la fin sont retirés. Un champ vide = pas de pseudo : le Profil affiche de nouveau « Pseudo » en gris.
+
+**À venir** dans d'autres sections : gestion des élastiques (point ouvert 4), exercices archivés (point ouvert 10).
+
+---
+
 ## Sons (pour information)
 
 Les sons ne sont pas des éléments visuels, mais ils accompagnent certains états de l'interface :
@@ -621,7 +655,7 @@ Les sons se superposent à la musique d'une autre appli sans la couper. Chaque �
 6. ~~Unicité du nom et suppression d'un exercice~~ : **implémentées**. Un nom ne peut servir qu'à un exercice non archivé. Un exercice jamais utilisé est supprimé, sinon archivé (§9).
 7. **Recherche sans résultat** dans l'onglet Exercices : faut-il proposer la création directe, comme dans la modale ?
 8. **Langue des onglets** : « Workouts » est en anglais, à côté d'« Exercices », « Chrono » et « Profil » en français, et le titre de l'écran est « Mes entrainements ».
-9. **Page Paramètres** (depuis le bouton ⚙ du Profil) : choix de la photo de profil et du pseudo, gestion des élastiques (renommer, archiver, voir le point 4). À spécifier et à maquetter.
+9. **Page Paramètres** (§12) : la section Profil (photo, pseudo) est faite, sans maquette. Restent la gestion des élastiques (point 4) et la maquette de la page.
 10. **Réactiver un exercice archivé** : aucun écran ne le permet pour l'instant. La page Paramètres pourrait lister les exercices archivés.
 
 ---
