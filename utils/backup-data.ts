@@ -410,8 +410,11 @@ async function deleteAllRows(db: SQLiteDatabase) {
 export function summarizeBackup(backup: Backup) {
   const sessions = backup.tables.sessions ?? [];
   return {
-    workouts: backup.tables.workouts?.length ?? 0,
-    // Archivés = retirés de la liste par l'utilisateur
+    // Archivés = retirés de la liste par l'utilisateur (une sauvegarde
+    // d'avant la v9 n'a pas de colonne archived pour les entrainements)
+    workouts: (backup.tables.workouts ?? []).filter(
+      (workout) => workout.archived !== 1,
+    ).length,
     exercises: (backup.tables.exercises ?? []).filter(
       (exercise) => exercise.archived !== 1,
     ).length,

@@ -273,6 +273,18 @@ const migrateToV8: Migration = async (db) => {
   `);
 };
 
+// Version 8 → 9 : un entrainement peut être archivé (archived = 1), comme un
+// exercice depuis la v6. Il disparaît de « Mes entrainements », mais ses
+// séances restent dans l'historique (Profil, records, page des exercices).
+// Seul un entrainement jamais réalisé est supprimé pour de bon. Les
+// éléments archivés se restaurent depuis les Paramètres.
+const migrateToV9: Migration = async (db) => {
+  await db.execAsync(`
+    ALTER TABLE workouts ADD COLUMN archived INTEGER NOT NULL DEFAULT 0
+      CHECK (archived IN (0, 1));
+  `);
+};
+
 const MIGRATIONS: Migration[] = [
   migrateToV1,
   migrateToV2,
@@ -282,6 +294,7 @@ const MIGRATIONS: Migration[] = [
   migrateToV6,
   migrateToV7,
   migrateToV8,
+  migrateToV9,
 ];
 
 /** Version du schéma attendue par cette version de l'appli */

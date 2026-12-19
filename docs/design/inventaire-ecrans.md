@@ -67,6 +67,8 @@ Barre d'onglets
 ├── Onglet « Chrono »    → Chrono seul
 └── Onglet « Profil »    → Profil (§11)
       └── Paramètres (bouton ⚙, §12)
+            ├── Entrainements archivés
+            └── Exercices archivés
 ```
 
 La **modale de sélection d'exercice** s'ouvre depuis les écrans de création et de duplication.
@@ -134,6 +136,7 @@ Les écrans qui ont des champs de saisie (Création, Duplication, Séance en mod
   - Chaque élément affiche **le nom de l'entrainement** (ex. « Push day », « Full body (2) ») et rien d'autre.
   - Appui → ouvre le **Détail** de cet entrainement.
   - La liste défile quand elle est longue.
+  - Les entrainements archivés (§3) n'y figurent pas.
 - **État vide** (aucun entrainement) : texte « Aucun entrainement pour l'instant. »
 - **Bouton « + Nouvel entrainement »** → ouvre l'écran de **Création**.
 
@@ -206,12 +209,13 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
     - Le même exercice peut revenir dans plusieurs blocs : chaque bloc a sa propre ligne, son historique et ses records.
     - Plusieurs entrées peuvent être dépliées en même temps.
 - **Bouton « Dupliquer »** → ouvre l'écran **Duplication**.
-- **Bouton « Supprimer »** → ouvre une confirmation :
-  - Titre « Supprimer cet entrainement ? », message « Son historique de séances sera aussi supprimé. Cette action est irréversible. »
-  - Boutons « Supprimer » (destructif) et « Annuler » (lien).
-  - Après suppression, retour à l'Accueil.
+- **Bouton « Supprimer » ou « Archiver »** (texte rouge-orangé), comme pour un exercice (§9) :
+  - **Entrainement jamais réalisé** (aucune séance) : « Supprimer » (icône `trash-2`). Confirmation « Supprimer cet entrainement ? » / « Il n'a jamais été réalisé : il sera supprimé définitivement. », boutons « Annuler » et « Supprimer » (destructif).
+  - **Sinon** : « Archiver » (icône `archive`). Confirmation « Archiver cet entrainement ? » / « Il disparaîtra de tes entrainements, mais ses séances restent dans ton historique et tes records. Tu pourras le restaurer depuis les Paramètres. », boutons « Annuler » et « Archiver » (destructif).
+  - Après l'action, retour à l'Accueil. Échec : « Erreur » / « Impossible de supprimer cet entrainement. » (ou « d'archiver »).
+  - Un entrainement archivé disparaît de l'Accueil ; ses séances comptent toujours dans le Profil et l'historique des exercices. Il se restaure depuis Paramètres › Archives (§12). Pour effacer aussi son historique : le supprimer depuis Entrainements archivés (§12).
 
-**État de chargement** : texte « Chargement... » le temps de lire les données.
+**État de chargement** : texte « Chargement... » le temps de lire les données (séances comprises : le bouton Supprimer / Archiver en dépend).
 
 L'écran se recharge chaque fois qu'on y revient, par exemple après une séance.
 
@@ -488,7 +492,7 @@ En cas d'égalité, le record garde **la première date** où il a été atteint
 - **Exercice jamais utilisé** (dans aucun workout, aucune série réalisée, tentatives comprises) : bouton « Supprimer l'exercice » (icône `trash-2`). Confirmation « Supprimer « Nom » ? » / « Il n'a jamais été utilisé : il sera supprimé définitivement. », boutons « Supprimer » (destructif) et « Annuler ».
 - **Sinon** : bouton « Archiver l'exercice » (icône `archive`). Confirmation « Archiver « Nom » ? » / « Cet exercice est utilisé dans N workouts (ou : a déjà été réalisé) : il sera archivé, pas supprimé. Il disparaîtra de ta liste d'exercices et ne sera plus proposé dans un nouveau workout. Tes workouts, ton historique et tes records restent intacts. », boutons « Archiver » (destructif) et « Annuler ».
 - Après l'action, retour à l'onglet Exercices. Échec : « Erreur » / « L'exercice n'a pas pu être supprimé. » (ou « archivé »).
-- Un exercice archivé continue de fonctionner dans les workouts qui l'utilisent (détail, séance, historique, duplication). Son nom redevient libre : en créer un nouveau du même nom donne un exercice neuf, sans historique. Il n'y a pas d'écran pour le réactiver.
+- Un exercice archivé continue de fonctionner dans les workouts qui l'utilisent (détail, séance, historique, duplication). Son nom redevient libre : en créer un nouveau du même nom donne un exercice neuf, sans historique. Il se restaure depuis Paramètres › Archives (§12).
 
 **Variantes dessinées** : `Exercice-reps` (Pompes, sans charge), `Exercice-leste` (Dips), `Exercice-elastique` (Muscle-up), `Exercice-un-point` (Planche, mesure en temps, un seul point), `Exercice-jamais` (Pistol squat, lesté, jamais réalisé).
 
@@ -604,7 +608,7 @@ L'activité se recharge chaque fois qu'on revient sur l'onglet, par exemple apr�
 
 **Pas de bouton « Enregistrer »** : chaque modification s'enregistre seule. Quitter la page (retour ou bouton retour d'Android) ne perd rien.
 
-La page est faite de sections, dans cet ordre : « Général », « Séances », « Profil », « Données ».
+La page est faite de sections, dans cet ordre : « Général », « Séances », « Profil », « Archives », « Données ».
 
 Tous les réglages sont enregistrés dans la base : ils sont conservés quand on ferme complètement l'appli.
 
@@ -653,6 +657,28 @@ Une carte avec la photo et le pseudo, tels qu'affichés dans l'onglet Profil.
 - Une fois enregistré, « ✓ Enregistré » s'affiche à droite du libellé, jusqu'à la frappe suivante.
 - Les espaces au début et à la fin sont retirés. Un champ vide = pas de pseudo : le Profil affiche de nouveau « Pseudo » en gris.
 
+### Section « Archives »
+
+Une carte avec deux liens en relief, puis une explication. Les listes peuvent être longues : chacune a sa propre page.
+
+- **« Entrainements archivés »** (icône `dumbbell`) et **« Exercices archivés »** (icône `biceps-flexed`). À droite, le nombre d'éléments archivés (orange, gris à 0), puis un chevron. Le nombre est recompté au retour sur la page.
+- Explication : « Un élément archivé n'est plus dans tes listes, mais ses séances et ses records sont gardés. Restaure-le pour le retrouver. »
+
+**Pages « Entrainements archivés » / « Exercices archivés »** (en-tête avec retour et ce titre)
+- Explication en haut de la liste :
+  - « Un entrainement restauré revient dans Mes entrainements, avec tout son historique. »
+  - « Un exercice restauré revient dans l'onglet Exercices et peut de nouveau être ajouté à un workout. »
+- Une carte par élément, par ordre alphabétique français : nom, et en dessous « 12 séances · dernière le 18 nov. 2026 » (tentatives comprises pour un exercice ; « Jamais réalisé » s'il n'a pas de séance). En bas de la carte, deux boutons côte à côte : **« Restaurer »** (icône `archive-restore`) et **« Supprimer »** (icône `trash-2`, texte rouge-orangé). Les cartes ne s'ouvrent pas.
+- **Restaurer** remet l'élément dans ses listes **tout de suite, sans confirmation** (rien n'est effacé, on peut l'archiver de nouveau). Sa carte s'efface et les suivantes remontent.
+- Exercice dont le nom est déjà pris par un exercice actif (un « Dips » neuf créé après l'archivage de l'ancien) : pas de restauration, boîte « « Dips » existe déjà » / « Un autre exercice porte déjà ce nom. Renomme-le depuis l'onglet Exercices, puis reviens restaurer celui-ci. ».
+- Échec : « Restauration impossible » / « Une erreur est survenue. Réessaie. ».
+- **Supprimer** efface l'élément **pour de bon**, avec ses séances, après confirmation : « Supprimer « Nom » ? » / « Son historique (12 séances) sera effacé, records et calendrier du Profil compris. Cette action est irréversible. » (sans la 1re phrase s'il n'a pas de séance), boutons « Annuler » et « Supprimer » (destructif). Sa carte s'efface.
+  - **Entrainement** : ses séances, ses blocs et ses objectifs partent avec lui. Les exercices qu'il utilisait restent.
+  - **Exercice** : seulement s'il ne fait partie d'**aucun entrainement**, archivés compris (un entrainement ne se modifie pas : il perdrait un bloc). Sinon, boîte « Impossible de supprimer « Nom » » / « Il fait partie de cet entrainement : « Push day ». » (jusqu'à 4 noms, puis « et N autres »), puis « Supprime d'abord cet entrainement. Un entrainement déjà réalisé s'archive depuis sa page, puis se supprime ici, dans Entrainements archivés. ». Supprimé, il emporte ses séries et ses tentatives (une tentative qui contenait aussi un autre exercice garde la série de celui-ci).
+  - Tout ou rien : en cas d'échec, « Suppression impossible » / « Une erreur est survenue. Rien n'a été supprimé. ».
+- Plus de 8 éléments : champ « Rechercher... » au-dessus de la liste (sans majuscules ni accents). Aucun résultat : « Aucun résultat pour « … ». ».
+- Liste vide : « Aucun entrainement archivé. » / « Aucun exercice archivé. ».
+
 ### Section « Données »
 
 Une carte avec trois boutons en relief (icône + texte), puis une explication.
@@ -685,7 +711,7 @@ Une carte avec trois boutons en relief (icône + texte), puis une explication.
 
 **Fin des copies automatiques.** Jusqu'à la 1.3.0, l'appli copiait la base avant chaque migration (« callisthenie-sauvegarde-v7.db »…). Ce n'est plus le cas : chaque migration reste annulée entièrement si elle échoue, et la sauvegarde se fait depuis cette section. Les anciennes copies restent sur le téléphone jusqu'à une réinitialisation.
 
-**À venir** dans d'autres sections : gestion des élastiques (point ouvert 4), exercices archivés (point ouvert 10).
+**À venir** dans d'autres sections : gestion des élastiques (point ouvert 4).
 
 ---
 
@@ -714,7 +740,7 @@ Les sons se superposent à la musique d'une autre appli sans la couper. Chaque �
 7. **Recherche sans résultat** dans l'onglet Exercices : faut-il proposer la création directe, comme dans la modale ?
 8. **Langue des onglets** : « Workouts » est en anglais, à côté d'« Exercices », « Chrono » et « Profil » en français, et le titre de l'écran est « Mes entrainements ».
 9. **Page Paramètres** (§12) : les sections Général (volume des sons), Séances (décompte), Profil (photo, pseudo) et Données (sauvegarde, chargement, réinitialisation) sont faites, sans maquette. Restent la gestion des élastiques (point 4) et la maquette de la page.
-10. **Réactiver un exercice archivé** : aucun écran ne le permet pour l'instant. La page Paramètres pourrait lister les exercices archivés.
+10. ~~Réactiver un exercice archivé~~ : **implémenté**, avec l'archivage des entrainements (Paramètres › Archives, §12).
 
 ---
 
