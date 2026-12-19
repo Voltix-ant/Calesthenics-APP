@@ -1,6 +1,8 @@
 import { Directory, File, Paths } from "expo-file-system";
 import type { SQLiteDatabase } from "expo-sqlite";
 
+import { getSetting, setSetting } from "@/utils/settings";
+
 // Profil de l'utilisateur (inventaire §11 et §12) : pseudo et photo.
 //
 // Les deux sont des réglages de la table `settings`. La photo choisie est
@@ -17,32 +19,6 @@ export type Profile = {
 };
 
 const photoDirectory = () => new Directory(Paths.document, "profil");
-
-async function getSetting(db: SQLiteDatabase, key: string) {
-  const row = await db.getFirstAsync<{ value: string }>(
-    `SELECT value FROM settings WHERE key = ?`,
-    key,
-  );
-  return row?.value ?? null;
-}
-
-/** Enregistre un réglage ; null le remet par défaut (ligne supprimée) */
-async function setSetting(
-  db: SQLiteDatabase,
-  key: string,
-  value: string | null,
-) {
-  if (value === null) {
-    await db.runAsync(`DELETE FROM settings WHERE key = ?`, key);
-  } else {
-    await db.runAsync(
-      `INSERT INTO settings (key, value) VALUES (?, ?)
-       ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
-      key,
-      value,
-    );
-  }
-}
 
 export async function loadProfile(db: SQLiteDatabase): Promise<Profile> {
   const [pseudo, photoName] = await Promise.all([

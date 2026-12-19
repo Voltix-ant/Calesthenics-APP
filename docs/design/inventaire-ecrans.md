@@ -604,7 +604,20 @@ L'activité se recharge chaque fois qu'on revient sur l'onglet, par exemple apr�
 
 **Pas de bouton « Enregistrer »** : chaque modification s'enregistre seule. Quitter la page (retour ou bouton retour d'Android) ne perd rien.
 
-La page est faite de sections ; une seule pour l'instant.
+La page est faite de sections, dans cet ordre : « Général », « Profil ».
+
+### Section « Général »
+
+Une carte avec un réglage pour l'instant.
+
+**Volume des sons**
+- Libellé « Volume des sons », précédé d'une icône qui suit le volume : `volume-x` à 0, `volume-1` sous 50 %, `volume-2` au-dessus.
+- À droite du libellé, la valeur : « 80 % », ou « Coupé » à 0.
+- Dessous, un **curseur** de 0 à 100 %, par pas de 5 %. On fait glisser le bouton ou on touche le rail : la valeur va à l'endroit touché. Pour les lecteurs d'écran : « Volume des sons », réglable par pas de 10 %.
+- Sous le curseur : « Bips du décompte, objectif atteint et fin de repos. »
+- Le volume est **enregistré au lâcher du curseur**, puis un **bip d'essai** sonne au nouveau volume (sauf à 0). Il se superpose à la musique sans la couper.
+- Par défaut : 100 % (le volume d'avant ce réglage).
+- Il s'applique à tous les sons de l'appli, y compris sur un écran déjà ouvert (onglet Chrono). Il s'ajoute au bouton son on/off des écrans : le volume règle la force des sons, le bouton dit s'ils sonnent.
 
 ### Section « Profil »
 
@@ -641,7 +654,7 @@ Les sons ne sont pas des éléments visuels, mais ils accompagnent certains éta
 | Chrono d'un exercice temps qui atteint l'objectif (séance) | Bip « objectif atteint » |
 | Fin d'un repos (séance) | Bip « fin de repos » |
 
-Les sons se superposent à la musique d'une autre appli sans la couper. Chaque écran qui en joue a un bouton son on/off.
+Les sons se superposent à la musique d'une autre appli sans la couper. Chaque écran qui en joue a un bouton son on/off. Leur volume se règle dans Paramètres › Général (§12).
 
 ---
 
@@ -655,7 +668,7 @@ Les sons se superposent à la musique d'une autre appli sans la couper. Chaque �
 6. ~~Unicité du nom et suppression d'un exercice~~ : **implémentées**. Un nom ne peut servir qu'à un exercice non archivé. Un exercice jamais utilisé est supprimé, sinon archivé (§9).
 7. **Recherche sans résultat** dans l'onglet Exercices : faut-il proposer la création directe, comme dans la modale ?
 8. **Langue des onglets** : « Workouts » est en anglais, à côté d'« Exercices », « Chrono » et « Profil » en français, et le titre de l'écran est « Mes entrainements ».
-9. **Page Paramètres** (§12) : la section Profil (photo, pseudo) est faite, sans maquette. Restent la gestion des élastiques (point 4) et la maquette de la page.
+9. **Page Paramètres** (§12) : les sections Général (volume des sons) et Profil (photo, pseudo) sont faites, sans maquette. Restent la gestion des élastiques (point 4) et la maquette de la page.
 10. **Réactiver un exercice archivé** : aucun écran ne le permet pour l'instant. La page Paramètres pourrait lister les exercices archivés.
 
 ---

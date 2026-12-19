@@ -1,4 +1,4 @@
-import { useAudioPlayer } from "expo-audio";
+import { useSfxPlayer } from "@/components/sound-settings-provider";
 import { useEffect } from "react";
 
 // Nombre de secondes avant la fin du décompte à partir duquel on bipe :
@@ -27,12 +27,10 @@ export function useCountdownBeeps({
   countdownMs: number;
   enabled: boolean;
 }) {
-  const startPlayer = useAudioPlayer(
+  const startPlayer = useSfxPlayer(
     require("../assets/sounds/countdown-start.wav"),
   );
-  const endPlayer = useAudioPlayer(
-    require("../assets/sounds/countdown-end.wav"),
-  );
+  const endPlayer = useSfxPlayer(require("../assets/sounds/countdown-end.wav"));
 
   useEffect(() => {
     if (countdownStartedAt === null || !enabled) return;

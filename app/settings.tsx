@@ -1,14 +1,27 @@
+import { setAudioModeAsync } from "expo-audio";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { Stack } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Check, ImagePlus, Trash2 } from "lucide-react-native";
+import {
+  Check,
+  ImagePlus,
+  Trash2,
+  Volume1,
+  Volume2,
+  VolumeX,
+} from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import {
+  useSfxPlayer,
+  useSoundSettings,
+} from "@/components/sound-settings-provider";
 import { useDialog } from "@/components/ui/dialog";
 import { Neu } from "@/components/ui/neu";
+import { NeuSlider } from "@/components/ui/neu-slider";
 import { NeuTextInput } from "@/components/ui/neu-text-input";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import {
@@ -28,8 +41,9 @@ import {
 } from "@/utils/profile";
 
 // Page Paramètres (inventaire §12), ouverte par le bouton ⚙ du Profil.
-// Tout s'enregistre tout seul, sans bouton « Enregistrer » : la photo dès
-// qu'elle est choisie, le pseudo peu après la dernière frappe.
+// Tout s'enregistre tout seul, sans bouton « Enregistrer » : le volume au
+// lâcher du curseur, la photo dès qu'elle est choisie, le pseudo peu après
+// la dernière frappe.
 
 /** Délai sans frappe avant d'enregistrer le pseudo */
 const PSEUDO_SAVE_DELAY = 600;
@@ -47,6 +61,44 @@ export default function SettingsScreen() {
   const [pseudoSaved, setPseudoSaved] = useState(false);
   const [pickingPhoto, setPickingPhoto] = useState(false);
 
+  // ---- Volume des sons ----
+  const { volume, setVolume } = useSoundSettings();
+  // Valeur pendant le glissement (null : pas de glissement en cours). Le
+  // volume n'est enregistré et appliqué qu'au lâcher du curseur.
+  const [draftVolume, setDraftVolume] = useState<number | null>(null);
+  const shownVolume = draftVolume ?? volume;
+  const volumePercent = Math.round(shownVolume * 100);
+  const VolumeIcon =
+    shownVolume === 0 ? VolumeX : shownVolume < 0.5 ? Volume1 : Volume2;
+  // Bip d'essai joué au lâcher, au nouveau volume
+  const previewPlayer = useSfxPlayer(
+    require("../assets/sounds/countdown-end.wav"),
+  );
+  const [previewCount, setPreviewCount] = useState(0);
+
+  // Le bip d'essai se superpose à la musique sans la couper, comme en séance
+  useEffect(() => {
+    setAudioModeAsync({
+      playsInSilentMode: true,
+      interruptionMode: "mixWithOthers",
+    });
+  }, []);
+
+  // Joué après le rendu qui suit le lâcher : le lecteur a déjà reçu le
+  // nouveau volume (son effet, dans useSfxPlayer, passe avant celui-ci)
+  useEffect(() => {
+    if (previewCount === 0) return;
+    previewPlayer.seekTo(0);
+    previewPlayer.play();
+  }, [previewCount, previewPlayer]);
+
+  const commitVolume = (next: number) => {
+    setDraftVolume(null);
+    setVolume(next);
+    if (next > 0) setPreviewCount((count) => count + 1);
+  };
+
+  // ---- Profil ----
   // Pseudo tapé mais pas encore enregistré (null : rien en attente)
   const pendingPseudo = useRef<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -145,82 +197,130 @@ export default function SettingsScreen() {
         ]}
       >
         {loaded && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle} role="heading">
-              Profil
-            </Text>
+          <>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle} role="heading">
+                Général
+              </Text>
 
-            <Neu variant="up" style={styles.card}>
-              {/* Photo */}
-              <View style={styles.photoRow}>
-                <ProfileAvatar photoUri={photoUri} size={104} />
-                <View style={styles.photoActions}>
-                  <Neu
-                    variant="up-sm"
-                    style={styles.photoButton}
-                    pressedStyle={pressed}
-                    onPress={pickPhoto}
-                    disabled={pickingPhoto}
-                    accessibilityRole="button"
-                  >
-                    <ImagePlus size={19} strokeWidth={2} color={colors.text} />
-                    <Text style={styles.photoButtonText}>
-                      {photoUri ? "Changer la photo" : "Choisir une photo"}
-                    </Text>
-                  </Neu>
-                  {photoUri && (
-                    <Neu
-                      variant="up-sm"
-                      style={styles.photoButton}
-                      pressedStyle={pressed}
-                      onPress={confirmRemovePhoto}
-                      accessibilityRole="button"
-                    >
-                      <Trash2
+              <Neu variant="up" style={styles.card}>
+                <View style={styles.field}>
+                  <View style={styles.labelRow}>
+                    <View style={styles.volumeLabel}>
+                      <VolumeIcon
                         size={18}
                         strokeWidth={2}
                         color={colors.textSecondary}
                       />
-                      <Text style={[styles.photoButtonText, styles.removeText]}>
-                        Retirer
+                      <Text style={styles.label}>Volume des sons</Text>
+                    </View>
+                    <Text style={styles.volumeValue}>
+                      {volumePercent === 0 ? "Coupé" : `${volumePercent} %`}
+                    </Text>
+                  </View>
+                  <NeuSlider
+                    value={shownVolume}
+                    step={0.05}
+                    onValueChange={setDraftVolume}
+                    onSlidingComplete={commitVolume}
+                    accessibilityLabel="Volume des sons"
+                    valueText={
+                      volumePercent === 0 ? "Coupé" : `${volumePercent} %`
+                    }
+                  />
+                  <Text style={styles.hint}>
+                    Bips du décompte, objectif atteint et fin de repos.
+                  </Text>
+                </View>
+              </Neu>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle} role="heading">
+                Profil
+              </Text>
+
+              <Neu variant="up" style={styles.card}>
+                {/* Photo */}
+                <View style={styles.photoRow}>
+                  <ProfileAvatar photoUri={photoUri} size={104} />
+                  <View style={styles.photoActions}>
+                    <Neu
+                      variant="up-sm"
+                      style={styles.photoButton}
+                      pressedStyle={pressed}
+                      onPress={pickPhoto}
+                      disabled={pickingPhoto}
+                      accessibilityRole="button"
+                    >
+                      <ImagePlus
+                        size={19}
+                        strokeWidth={2}
+                        color={colors.text}
+                      />
+                      <Text style={styles.photoButtonText}>
+                        {photoUri ? "Changer la photo" : "Choisir une photo"}
                       </Text>
                     </Neu>
-                  )}
+                    {photoUri && (
+                      <Neu
+                        variant="up-sm"
+                        style={styles.photoButton}
+                        pressedStyle={pressed}
+                        onPress={confirmRemovePhoto}
+                        accessibilityRole="button"
+                      >
+                        <Trash2
+                          size={18}
+                          strokeWidth={2}
+                          color={colors.textSecondary}
+                        />
+                        <Text
+                          style={[styles.photoButtonText, styles.removeText]}
+                        >
+                          Retirer
+                        </Text>
+                      </Neu>
+                    )}
+                  </View>
                 </View>
-              </View>
 
-              {/* Pseudo */}
-              <View style={styles.field}>
-                <View style={styles.labelRow}>
-                  <Text style={styles.label}>Pseudo</Text>
-                  {pseudoSaved && (
-                    <View style={styles.saved} accessibilityLiveRegion="polite">
-                      <Check
-                        size={14}
-                        strokeWidth={2.5}
-                        color={colors.textTertiary}
-                      />
-                      <Text style={styles.savedText}>Enregistré</Text>
-                    </View>
-                  )}
+                {/* Pseudo */}
+                <View style={styles.field}>
+                  <View style={styles.labelRow}>
+                    <Text style={styles.label}>Pseudo</Text>
+                    {pseudoSaved && (
+                      <View
+                        style={styles.saved}
+                        accessibilityLiveRegion="polite"
+                      >
+                        <Check
+                          size={14}
+                          strokeWidth={2.5}
+                          color={colors.textTertiary}
+                        />
+                        <Text style={styles.savedText}>Enregistré</Text>
+                      </View>
+                    )}
+                  </View>
+                  <NeuTextInput
+                    containerStyle={styles.pseudoField}
+                    style={styles.pseudoInput}
+                    value={pseudo}
+                    onChangeText={changePseudo}
+                    onBlur={savePendingPseudo}
+                    onSubmitEditing={savePendingPseudo}
+                    placeholder="Ton pseudo"
+                    maxLength={PSEUDO_MAX_LENGTH}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    returnKeyType="done"
+                    accessibilityLabel="Pseudo"
+                  />
                 </View>
-                <NeuTextInput
-                  containerStyle={styles.pseudoField}
-                  style={styles.pseudoInput}
-                  value={pseudo}
-                  onChangeText={changePseudo}
-                  onBlur={savePendingPseudo}
-                  onSubmitEditing={savePendingPseudo}
-                  placeholder="Ton pseudo"
-                  maxLength={PSEUDO_MAX_LENGTH}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  returnKeyType="done"
-                  accessibilityLabel="Pseudo"
-                />
-              </View>
-            </Neu>
-          </View>
+              </Neu>
+            </View>
+          </>
         )}
       </ScrollView>
     </View>
@@ -268,6 +368,9 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   saved: { flexDirection: "row", alignItems: "center", gap: 4 },
+  volumeLabel: { flexDirection: "row", alignItems: "center", gap: 8 },
+  volumeValue: { ...display(700), fontSize: 15, color: colors.text },
+  hint: { ...body(400), fontSize: 13, color: colors.textTertiary },
   savedText: { ...body(500), fontSize: 12, color: colors.textTertiary },
   pseudoField: { height: 56, paddingHorizontal: 18, borderRadius: 18 },
   pseudoInput: { ...body(600), fontSize: 17 },

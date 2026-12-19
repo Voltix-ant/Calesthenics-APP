@@ -1,0 +1,34 @@
+import type { SQLiteDatabase } from "expo-sqlite";
+
+// Réglages de l'appli (table `settings`, migration v8) : une valeur texte par
+// clé. Une clé absente = réglage par défaut.
+//
+// Clés utilisées :
+// - "pseudo", "photo" : profil (utils/profile.ts) ;
+// - "sfx_volume" : volume des sons, de 0 à 1 (components/sound-settings-provider.tsx).
+
+export async function getSetting(db: SQLiteDatabase, key: string) {
+  const row = await db.getFirstAsync<{ value: string }>(
+    `SELECT value FROM settings WHERE key = ?`,
+    key,
+  );
+  return row?.value ?? null;
+}
+
+/** Enregistre un réglage ; null le remet par défaut (ligne supprimée) */
+export async function setSetting(
+  db: SQLiteDatabase,
+  key: string,
+  value: string | null,
+) {
+  if (value === null) {
+    await db.runAsync(`DELETE FROM settings WHERE key = ?`, key);
+  } else {
+    await db.runAsync(
+      `INSERT INTO settings (key, value) VALUES (?, ?)
+       ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+      key,
+      value,
+    );
+  }
+}

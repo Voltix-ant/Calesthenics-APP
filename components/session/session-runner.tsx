@@ -1,6 +1,7 @@
 import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
 import { ExercisePhaseView } from "@/components/session/exercise-phase";
 import { ReviewPhaseView } from "@/components/session/review-phase";
+import { useSfxPlayer } from "@/components/sound-settings-provider";
 import { SessionRecap } from "@/components/session/session-recap";
 import { SessionTopBar } from "@/components/session/session-top-bar";
 import { useDialog } from "@/components/ui/dialog";
@@ -8,7 +9,7 @@ import { colors, gradients } from "@/constants/theme";
 import { useCountdownBeeps } from "@/hooks/use-countdown-beeps";
 import type { SessionStep } from "@/types/session";
 import { loadToColumns, type SetLoad } from "@/utils/load";
-import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
+import { setAudioModeAsync } from "expo-audio";
 import { Stack, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -42,9 +43,9 @@ export function SessionRunner({
   const [performedValues, setPerformedValues] = useState<
     Record<number, number>
   >({});
-  const [performedLoads, setPerformedLoads] = useState<
-    Record<number, SetLoad>
-  >({});
+  const [performedLoads, setPerformedLoads] = useState<Record<number, SetLoad>>(
+    {},
+  );
   const [reviewValue, setReviewValue] = useState(0);
   const [reviewLoad, setReviewLoad] = useState<SetLoad>(steps[0].targetLoad);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -95,10 +96,10 @@ export function SessionRunner({
     countdownMs: COUNTDOWN_MS,
     enabled: soundEnabled,
   });
-  const targetReachedPlayer = useAudioPlayer(
+  const targetReachedPlayer = useSfxPlayer(
     require("../../assets/sounds/target-reached.mp3"),
   );
-  const restEndPlayer = useAudioPlayer(
+  const restEndPlayer = useSfxPlayer(
     require("../../assets/sounds/rest-end.wav"),
   );
 
