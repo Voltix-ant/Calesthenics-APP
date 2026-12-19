@@ -604,7 +604,7 @@ L'activité se recharge chaque fois qu'on revient sur l'onglet, par exemple apr�
 
 **Pas de bouton « Enregistrer »** : chaque modification s'enregistre seule. Quitter la page (retour ou bouton retour d'Android) ne perd rien.
 
-La page est faite de sections, dans cet ordre : « Général », « Séances », « Profil ».
+La page est faite de sections, dans cet ordre : « Général », « Séances », « Profil », « Données ».
 
 Tous les réglages sont enregistrés dans la base : ils sont conservés quand on ferme complètement l'appli.
 
@@ -653,6 +653,38 @@ Une carte avec la photo et le pseudo, tels qu'affichés dans l'onglet Profil.
 - Une fois enregistré, « ✓ Enregistré » s'affiche à droite du libellé, jusqu'à la frappe suivante.
 - Les espaces au début et à la fin sont retirés. Un champ vide = pas de pseudo : le Profil affiche de nouveau « Pseudo » en gris.
 
+### Section « Données »
+
+Une carte avec trois boutons en relief (icône + texte), puis une explication.
+
+- **« Sauvegarder mes données »** (icône `download`).
+  - Ouvre le **sélecteur de dossier d'Android** (Téléchargements, Drive…). Annuler ne fait rien.
+  - Écrit dans ce dossier un fichier **`callisthenie-sauvegarde-AAAA-MM-JJ.json`** qui contient **tout** : entrainements, exercices (archivés compris), séances, tentatives, élastiques, réglages, pseudo et photo de profil. Si le nom existe déjà, Android ajoute « (1) ».
+  - Réussite : boîte « Sauvegarde créée », message « Le fichier « … » est dans le dossier choisi. Garde-le en lieu sûr (Drive, ordinateur…). ».
+  - Échec : « Sauvegarde impossible », « Le fichier n'a pas pu être créé. Essaie avec un autre dossier. ».
+- **« Charger une sauvegarde »** (icône `upload`).
+  - Ouvre le **sélecteur de fichier d'Android** (tous types : selon l'appli qui l'a rangé, un .json n'est pas toujours reconnu). Annuler ne fait rien.
+  - Le fichier est **entièrement vérifié et préparé** avant toute question. S'il ne convient pas, boîte « Sauvegarde non chargée » avec l'un de ces messages, et rien ne change :
+    - « Ce fichier n'est pas une sauvegarde de l'appli. »
+    - « Cette sauvegarde est abîmée ou incomplète : elle ne peut pas être chargée. »
+    - « Cette sauvegarde vient d'une version plus récente de l'appli. Mets l'appli à jour pour la charger. »
+    - « Ce fichier est trop gros pour être une sauvegarde de l'appli. » (plus de 50 Mo)
+    - « Ce fichier n'a pas pu être lu. »
+  - Sinon, confirmation :
+    - Titre : « Charger cette sauvegarde ? »
+    - Message : « Sauvegarde du 19 déc. 2026 : 4 entrainements, 23 exercices, 112 séances, 3 tentatives. » (tentatives seulement s'il y en a), puis « Elle remplacera toutes les données actuelles de l'appli. Pour les garder, fais d'abord une sauvegarde. »
+    - Boutons : « Remplacer mes données », « Annuler ».
+  - Les données sont **remplacées** (pas fusionnées), d'un seul coup : en cas d'erreur, elles restent comme avant (« Une erreur est survenue. Tes données n'ont pas changé. »).
+  - Ensuite, l'appli **revient d'elle-même à l'Accueil**, tous les écrans relisant les nouvelles données (comme un redémarrage), et affiche la boîte « Sauvegarde chargée », « Tes données ont été remplacées par celles de la sauvegarde. », bouton « OK ».
+  - Une sauvegarde faite par une **version plus ancienne** de l'appli se charge normalement : elle est mise à niveau par les mêmes migrations qu'une vieille base.
+- Explication sous les deux boutons : « La sauvegarde est un fichier qui contient tout : entrainements, exercices, séances, élastiques, réglages et photo. Garde-le en lieu sûr pour tout retrouver, même sur un autre téléphone. »
+- Séparateur, puis **« Réinitialiser l'appli »** (icône `trash-2`, texte rouge-orangé).
+  - Confirmation : titre « Réinitialiser l'appli ? », message « Tous tes entrainements, exercices, séances, records, élastiques, réglages et ta photo seront définitivement effacés. » puis « Sans sauvegarde, ils seront perdus pour toujours. », boutons « Tout effacer », « Annuler ».
+  - Efface toutes les données, la photo et les anciennes copies de la base (voir ci-dessous), puis l'appli **revient d'elle-même à l'Accueil**, comme au premier lancement, et affiche la boîte « Appli réinitialisée », « Toutes les données ont été effacées : l'appli est comme au premier lancement. », bouton « OK ».
+- Pendant une opération, les trois boutons sont grisés et le bouton concerné l'indique : « Sauvegarde en cours… », « Vérification en cours… », « Effacement… ».
+
+**Fin des copies automatiques.** Jusqu'à la 1.3.0, l'appli copiait la base avant chaque migration (« callisthenie-sauvegarde-v7.db »…). Ce n'est plus le cas : chaque migration reste annulée entièrement si elle échoue, et la sauvegarde se fait depuis cette section. Les anciennes copies restent sur le téléphone jusqu'à une réinitialisation.
+
 **À venir** dans d'autres sections : gestion des élastiques (point ouvert 4), exercices archivés (point ouvert 10).
 
 ---
@@ -681,7 +713,7 @@ Les sons se superposent à la musique d'une autre appli sans la couper. Chaque �
 6. ~~Unicité du nom et suppression d'un exercice~~ : **implémentées**. Un nom ne peut servir qu'à un exercice non archivé. Un exercice jamais utilisé est supprimé, sinon archivé (§9).
 7. **Recherche sans résultat** dans l'onglet Exercices : faut-il proposer la création directe, comme dans la modale ?
 8. **Langue des onglets** : « Workouts » est en anglais, à côté d'« Exercices », « Chrono » et « Profil » en français, et le titre de l'écran est « Mes entrainements ».
-9. **Page Paramètres** (§12) : les sections Général (volume des sons), Séances (décompte) et Profil (photo, pseudo) sont faites, sans maquette. Restent la gestion des élastiques (point 4) et la maquette de la page.
+9. **Page Paramètres** (§12) : les sections Général (volume des sons), Séances (décompte), Profil (photo, pseudo) et Données (sauvegarde, chargement, réinitialisation) sont faites, sans maquette. Restent la gestion des élastiques (point 4) et la maquette de la page.
 10. **Réactiver un exercice archivé** : aucun écran ne le permet pour l'instant. La page Paramètres pourrait lister les exercices archivés.
 
 ---

@@ -15,6 +15,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { DataSection } from "@/components/settings/data-section";
 import { useSfxPlayer, useSettings } from "@/components/settings-provider";
 import { useDialog } from "@/components/ui/dialog";
 import { Neu } from "@/components/ui/neu";
@@ -353,6 +354,8 @@ export default function SettingsScreen() {
                 </View>
               </Neu>
             </View>
+
+            <DataSection />
           </>
         )}
       </ScrollView>
