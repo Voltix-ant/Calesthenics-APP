@@ -15,15 +15,13 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
-import {
-  useSfxPlayer,
-  useSoundSettings,
-} from "@/components/sound-settings-provider";
+import { useSfxPlayer, useSettings } from "@/components/settings-provider";
 import { useDialog } from "@/components/ui/dialog";
 import { Neu } from "@/components/ui/neu";
 import { NeuSlider } from "@/components/ui/neu-slider";
 import { NeuTextInput } from "@/components/ui/neu-text-input";
 import { ScreenHeader } from "@/components/ui/screen-header";
+import { Stepper } from "@/components/ui/stepper";
 import {
   body,
   colors,
@@ -42,8 +40,8 @@ import {
 
 // Page Paramètres (inventaire §12), ouverte par le bouton ⚙ du Profil.
 // Tout s'enregistre tout seul, sans bouton « Enregistrer » : le volume au
-// lâcher du curseur, la photo dès qu'elle est choisie, le pseudo peu après
-// la dernière frappe.
+// lâcher du curseur, le décompte à chaque changement, la photo dès qu'elle
+// est choisie, le pseudo peu après la dernière frappe.
 
 /** Délai sans frappe avant d'enregistrer le pseudo */
 const PSEUDO_SAVE_DELAY = 600;
@@ -62,7 +60,12 @@ export default function SettingsScreen() {
   const [pickingPhoto, setPickingPhoto] = useState(false);
 
   // ---- Volume des sons ----
-  const { volume, setVolume } = useSoundSettings();
+  const {
+    sfxVolume: volume,
+    setSfxVolume: setVolume,
+    countdownSeconds,
+    setCountdownSeconds,
+  } = useSettings();
   // Valeur pendant le glissement (null : pas de glissement en cours). Le
   // volume n'est enregistré et appliqué qu'au lâcher du curseur.
   const [draftVolume, setDraftVolume] = useState<number | null>(null);
@@ -237,6 +240,36 @@ export default function SettingsScreen() {
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle} role="heading">
+                Séances
+              </Text>
+
+              <Neu variant="up" style={styles.card}>
+                {/* Enregistré à chaque changement (bouton ou frappe) */}
+                <View style={styles.field}>
+                  <Text style={styles.label}>Décompte avant un chrono</Text>
+                  <View style={styles.stepperRow}>
+                    <Stepper
+                      compact
+                      value={countdownSeconds}
+                      onChange={setCountdownSeconds}
+                      onAdjust={(delta) =>
+                        setCountdownSeconds(countdownSeconds + delta)
+                      }
+                      accessibilityLabel="Décompte avant un chrono, en secondes"
+                    />
+                    <Text style={styles.unit}>s</Text>
+                  </View>
+                  <Text style={styles.hint}>
+                    Exercices en temps des séances et des tentatives. C'est
+                    aussi la valeur de départ de l'onglet Chrono, qu'on peut y
+                    changer avant chaque chrono.
+                  </Text>
+                </View>
+              </Neu>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle} role="heading">
                 Profil
               </Text>
 
@@ -371,6 +404,8 @@ const styles = StyleSheet.create({
   volumeLabel: { flexDirection: "row", alignItems: "center", gap: 8 },
   volumeValue: { ...display(700), fontSize: 15, color: colors.text },
   hint: { ...body(400), fontSize: 13, color: colors.textTertiary },
+  stepperRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  unit: { ...display(700), fontSize: 17, color: colors.textSecondary },
   savedText: { ...body(500), fontSize: 12, color: colors.textTertiary },
   pseudoField: { height: 56, paddingHorizontal: 18, borderRadius: 18 },
   pseudoInput: { ...body(600), fontSize: 17 },

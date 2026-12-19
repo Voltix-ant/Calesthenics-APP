@@ -1,4 +1,5 @@
 import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
+import { useSettings } from "@/components/settings-provider";
 import { FireButton } from "@/components/ui/fire-button";
 import { GradientText } from "@/components/ui/gradient-text";
 import { Neu } from "@/components/ui/neu";
@@ -55,7 +56,6 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 
-const DEFAULT_COUNTDOWN_SECONDS = 5;
 const KEEP_AWAKE_TAG = "timer-screen";
 /** Délai sans activité avant de laisser l'écran s'éteindre (chrono arrêté) */
 const KEEP_AWAKE_IDLE_MS = 60_000;
@@ -413,10 +413,13 @@ export default function TimerScreen() {
   // survit aux changements d'onglet, mais disparaît quand on ferme l'appli.
   const [history, setHistory] = useState<ChronoEntry[]>([]);
 
-  // Champ texte (et pas un nombre) pour pouvoir l'effacer pendant la saisie
-  const [countdownInput, setCountdownInput] = useState(
-    DEFAULT_COUNTDOWN_SECONDS.toString(),
-  );
+  // Décompte : la valeur des Paramètres, modifiable ici pour un chrono.
+  // countdownEdit = ce qui a été tapé dans cet onglet ; null = rien, le champ
+  // suit alors le réglage (même s'il change pendant que l'appli est ouverte).
+  // Champ texte (et pas un nombre) pour pouvoir l'effacer pendant la saisie.
+  const { countdownSeconds } = useSettings();
+  const [countdownEdit, setCountdownEdit] = useState<string | null>(null);
+  const countdownInput = countdownEdit ?? countdownSeconds.toString();
 
   // ---- Chrono basé sur l'horloge, comme dans l'écran de séance ----
   // On mémorise l'heure de lancement et la durée du décompte choisie ; la
@@ -488,7 +491,9 @@ export default function TimerScreen() {
   const handleStart = () => {
     Keyboard.dismiss();
     const seconds = Math.max(0, parseInt(countdownInput) || 0);
-    setCountdownInput(seconds.toString()); // remet un nombre propre dans le champ
+    // Remet un nombre propre dans le champ ; la valeur du réglage le laisse
+    // suivre les Paramètres
+    setCountdownEdit(seconds === countdownSeconds ? null : seconds.toString());
     const t = Date.now();
     setNow(t);
     setCountdownMs(seconds * 1000);
@@ -637,9 +642,7 @@ export default function TimerScreen() {
                           // Le clavier n'est pas sur la page : taper compte
                           // comme une activité à part
                           registerActivity();
-                          setCountdownInput(
-                            text.replace(/\D/g, "").slice(0, 3),
-                          );
+                          setCountdownEdit(text.replace(/\D/g, "").slice(0, 3));
                         }}
                         selectTextOnFocus
                         cursorColor={colors.fireMid}

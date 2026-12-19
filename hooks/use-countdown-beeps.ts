@@ -1,4 +1,4 @@
-import { useSfxPlayer } from "@/components/sound-settings-provider";
+import { useSfxPlayer } from "@/components/settings-provider";
 import { useEffect } from "react";
 
 // Nombre de secondes avant la fin du décompte à partir duquel on bipe :

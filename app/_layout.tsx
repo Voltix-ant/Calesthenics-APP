@@ -21,7 +21,7 @@ import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { BandsProvider } from "@/components/bands-provider";
-import { SoundSettingsProvider } from "@/components/sound-settings-provider";
+import { SettingsProvider } from "@/components/settings-provider";
 import { DialogProvider } from "@/components/ui/dialog";
 import { colors, fonts } from "@/constants/theme";
 import { initializeDatabase } from "../db/schema";
@@ -80,15 +80,15 @@ export default function RootLayout() {
           <DialogProvider>
             {/* Liste des élastiques, partagée par tous les écrans */}
             <BandsProvider>
-              {/* Volume des sons, réglé dans les Paramètres */}
-              <SoundSettingsProvider>
+              {/* Réglages des Paramètres (volume, décompte) */}
+              <SettingsProvider>
                 <Stack>
                   <Stack.Screen
                     name="(tabs)"
                     options={{ headerShown: false }}
                   />
                 </Stack>
-              </SoundSettingsProvider>
+              </SettingsProvider>
             </BandsProvider>
           </DialogProvider>
           {/* Icônes claires sur les barres système. Pour NavigationBar aussi,

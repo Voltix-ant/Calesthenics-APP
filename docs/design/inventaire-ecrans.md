@@ -275,7 +275,7 @@ L'écran enchaîne les séries de l'entrainement une par une. Pour chaque série
 
 **Exercice de type temps** : trois états successifs, toujours sur le même écran.
 1. **Prêt** : **bouton « Lancer le chrono »**.
-2. **Décompte** : un grand chiffre qui descend de 5 à 1, une seconde par chiffre. Ce temps laisse le pratiquant se mettre en position. Un bip court sonne à chaque chiffre, puis un bip différent à 0. Aucun bouton.
+2. **Décompte** : un grand chiffre qui descend jusqu'à 1, une seconde par chiffre, à partir de la durée réglée dans Paramètres › Séances (§12, 5 s par défaut). Ce temps laisse le pratiquant se mettre en position. Un bip court sonne à chacune des 5 dernières secondes, puis un bip différent à 0. Aucun bouton. Avec un décompte de 0 s, le chrono part directement.
 3. **Chrono** : le temps écoulé **qui monte**, au format minutes:secondes (ex. « 0:37 »), et un **bouton « Terminé »**. Un bip sonne quand le chrono atteint l'objectif, mais le chrono continue au-delà : il n'y a pas de limite. « Terminé » passe à la phase Révision, avec le temps réalisé.
 
 ### 5.2 Phase Révision / repos (entre deux séries)
@@ -333,7 +333,7 @@ Il s'agit du même chrono que pour les exercices de type temps de la séance, ma
 
 **Zone principale** : quatre états successifs.
 1. **Prêt**
-   - **Libellé « Décompte »** + **champ numérique** (5 par défaut) + unité « sec ». La valeur 0 est acceptée et lance directement le chrono.
+   - **Libellé « Décompte »** + **champ numérique** + unité « sec ». À l'ouverture de l'appli, il vaut le décompte réglé dans Paramètres › Séances (§12, 5 s par défaut), et le suit tant qu'on ne le modifie pas ici. Une valeur tapée ici sert jusqu'à la fermeture de l'appli, sans changer le réglage. La valeur 0 est acceptée et lance directement le chrono.
    - **Bouton « Lancer le chrono »**.
 2. **Décompte** : un grand chiffre qui descend jusqu'à 1. Un bip court sonne à chacune des 5 dernières secondes, puis un bip différent à 0. Aucun bouton.
 3. **Chrono** : le temps écoulé qui monte, **au centième de seconde** (format « 1:23.45 », défilement fluide), et un **bouton « Terminé »**.
@@ -604,7 +604,9 @@ L'activité se recharge chaque fois qu'on revient sur l'onglet, par exemple apr�
 
 **Pas de bouton « Enregistrer »** : chaque modification s'enregistre seule. Quitter la page (retour ou bouton retour d'Android) ne perd rien.
 
-La page est faite de sections, dans cet ordre : « Général », « Profil ».
+La page est faite de sections, dans cet ordre : « Général », « Séances », « Profil ».
+
+Tous les réglages sont enregistrés dans la base : ils sont conservés quand on ferme complètement l'appli.
 
 ### Section « Général »
 
@@ -618,6 +620,17 @@ Une carte avec un réglage pour l'instant.
 - Le volume est **enregistré au lâcher du curseur**, puis un **bip d'essai** sonne au nouveau volume (sauf à 0). Il se superpose à la musique sans la couper.
 - Par défaut : 100 % (le volume d'avant ce réglage).
 - Il s'applique à tous les sons de l'appli, y compris sur un écran déjà ouvert (onglet Chrono). Il s'ajoute au bouton son on/off des écrans : le volume règle la force des sons, le bouton dit s'ils sonnent.
+
+### Section « Séances »
+
+Une carte avec un réglage pour l'instant.
+
+**Décompte avant un chrono**
+- Libellé « Décompte avant un chrono », puis un réglage − / champ / + (le même que dans la phase Révision d'une séance, en plus petit), suivi de l'unité « s ».
+- De **0 à 60 s**, **5 s par défaut**. Un appui sur − ou + change la valeur de 1, un appui maintenu répète ; le champ se modifie aussi au clavier (une valeur trop grande est ramenée à 60).
+- Enregistré **à chaque changement**.
+- Sous le réglage : « Exercices en temps des séances et des tentatives. C'est aussi la valeur de départ de l'onglet Chrono, qu'on peut y changer avant chaque chrono. »
+- Il fixe la durée du décompte des exercices en temps (séances et tentatives, §5.1), et la valeur proposée par l'onglet Chrono (§6). À 0, le chrono part directement.
 
 ### Section « Profil »
 
@@ -668,7 +681,7 @@ Les sons se superposent à la musique d'une autre appli sans la couper. Chaque �
 6. ~~Unicité du nom et suppression d'un exercice~~ : **implémentées**. Un nom ne peut servir qu'à un exercice non archivé. Un exercice jamais utilisé est supprimé, sinon archivé (§9).
 7. **Recherche sans résultat** dans l'onglet Exercices : faut-il proposer la création directe, comme dans la modale ?
 8. **Langue des onglets** : « Workouts » est en anglais, à côté d'« Exercices », « Chrono » et « Profil » en français, et le titre de l'écran est « Mes entrainements ».
-9. **Page Paramètres** (§12) : les sections Général (volume des sons) et Profil (photo, pseudo) sont faites, sans maquette. Restent la gestion des élastiques (point 4) et la maquette de la page.
+9. **Page Paramètres** (§12) : les sections Général (volume des sons), Séances (décompte) et Profil (photo, pseudo) sont faites, sans maquette. Restent la gestion des élastiques (point 4) et la maquette de la page.
 10. **Réactiver un exercice archivé** : aucun écran ne le permet pour l'instant. La page Paramètres pourrait lister les exercices archivés.
 
 ---

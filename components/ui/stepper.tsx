@@ -14,10 +14,13 @@ export function HoldButton({
   delta,
   onAdjust,
   accessibilityLabel,
+  compact = false,
 }: {
   delta: number;
   onAdjust: (delta: number) => void;
   accessibilityLabel: string;
+  /** Petit bouton (44 au lieu de 60), pour les Paramètres */
+  compact?: boolean;
 }) {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -59,13 +62,13 @@ export function HoldButton({
   return (
     <Neu
       variant="up-sm"
-      style={styles.button}
+      style={[styles.button, compact && styles.buttonCompact]}
       pressedStyle={pressed}
       onPressIn={start}
       onPressOut={stop}
       accessibilityLabel={accessibilityLabel}
     >
-      <Icon size={22} strokeWidth={2} color={colors.text} />
+      <Icon size={compact ? 18 : 22} strokeWidth={2} color={colors.text} />
     </Neu>
   );
 }
@@ -79,29 +82,37 @@ export function Stepper({
   value,
   onChange,
   onAdjust,
+  accessibilityLabel = "Valeur réalisée",
+  compact = false,
 }: {
   value: number;
   onChange: (value: number) => void;
   onAdjust: (delta: number) => void;
+  /** Nom du champ pour les lecteurs d'écran */
+  accessibilityLabel?: string;
+  /** Version réduite, pour les Paramètres */
+  compact?: boolean;
 }) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, compact && styles.rowCompact]}>
       <HoldButton
         delta={-1}
         onAdjust={onAdjust}
         accessibilityLabel="Retirer 1"
+        compact={compact}
       />
       <IntegerInput
-        containerStyle={styles.field}
-        style={styles.input}
+        containerStyle={[styles.field, compact && styles.fieldCompact]}
+        style={[styles.input, compact && styles.inputCompact]}
         value={value}
         onChange={onChange}
-        accessibilityLabel="Valeur réalisée"
+        accessibilityLabel={accessibilityLabel}
       />
       <HoldButton
         delta={1}
         onAdjust={onAdjust}
         accessibilityLabel="Ajouter 1"
+        compact={compact}
       />
     </View>
   );
@@ -124,4 +135,8 @@ const styles = StyleSheet.create({
   },
   field: { width: 104, height: 68, borderRadius: 20 },
   input: { ...display(700), fontSize: 40, textAlign: "center" },
+  rowCompact: { gap: 10 },
+  buttonCompact: { width: 44, height: 44, borderRadius: 22 },
+  fieldCompact: { width: 68, height: 48, borderRadius: 16 },
+  inputCompact: { fontSize: 24 },
 });
