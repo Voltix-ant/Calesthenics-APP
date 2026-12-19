@@ -589,7 +589,7 @@ Pas d'en-tête natif : l'écran affiche son propre titre. Il défile si l'écran
   - Jour sans séance : « Lun. 7 déc. · Aucune séance ».
   - Par défaut, le jour choisi est le **dernier jour actif** de l'année affichée. Changer d'année revient à ce choix par défaut.
 - **Année sans aucune séance** : pas de jour choisi ; le bandeau affiche une petite flamme et « Chaque séance allumera une case. »
-- **Légende**, en bas à droite : « Moins », les cinq niveaux, « Plus ».
+- **Légende**, en bas : « Séries par jour » à gauche ; à droite, « 0 », les cinq niveaux, « 25+ ». (La maquette dit « Moins » / « Plus », remplacé car peu parlant.)
 
 L'activité se recharge chaque fois qu'on revient sur l'onglet, par exemple après une séance.
 

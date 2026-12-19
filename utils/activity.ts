@@ -33,9 +33,12 @@ export function activityLevel(sets: number): 0 | 1 | 2 | 3 | 4 {
   if (sets <= 0) return 0;
   if (sets <= 5) return 1; // tentatives, petite séance
   if (sets <= 14) return 2;
-  if (sets <= 24) return 3; // séance normale
+  if (sets < TOP_LEVEL_SETS) return 3; // séance normale
   return 4; // grosse journée
 }
+
+/** Séries à partir desquelles une journée atteint le niveau maximal */
+export const TOP_LEVEL_SETS = 25;
 
 type Row = {
   performed_at: string;

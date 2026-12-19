@@ -7,6 +7,7 @@ import { body, colors, display, gradients, shadows } from "@/constants/theme";
 import {
   activityLevel,
   dayKey,
+  TOP_LEVEL_SETS,
   type ActivityByDay,
   type DayActivity,
 } from "@/utils/activity";
@@ -99,7 +100,12 @@ export function ActivityCalendar({ activity }: { activity: ActivityByDay }) {
     firstYear = Math.min(firstYear, Number(key.slice(0, 4)));
   }
 
-  const [year, setYear] = useState(currentYear);
+  // Année choisie avec les flèches ; null = l'année en cours. Ainsi, au
+  // 1er janvier, l'onglet passe tout seul à la nouvelle année (grille
+  // vierge), même si l'appli est restée ouverte, au lieu de rester bloqué
+  // sur l'année d'avant.
+  const [chosenYear, setChosenYear] = useState<number | null>(null);
+  const year = chosenYear ?? currentYear;
   const layout = yearLayout(year);
 
   // Jours actifs de l'année affichée, du plus ancien au plus récent
@@ -144,7 +150,7 @@ export function ActivityCalendar({ activity }: { activity: ActivityByDay }) {
   };
 
   const changeYear = (next: number) => {
-    setYear(next);
+    setChosenYear(next === currentYear ? null : next);
     setPicked(null);
   };
 
@@ -356,20 +362,26 @@ export function ActivityCalendar({ activity }: { activity: ActivityByDay }) {
 
       <View
         style={styles.legend}
-        importantForAccessibility="no-hide-descendants"
+        accessible
+        accessibilityLabel={`Légende : la couleur d'une case va de 0 à ${TOP_LEVEL_SETS} séries ou plus dans la journée`}
       >
-        <Text style={[styles.legendText, styles.legendBefore]}>Moins</Text>
-        {LEVEL_COLORS.map((color, level) => (
-          <View
-            key={color}
-            style={[
-              styles.cell,
-              { backgroundColor: color },
-              level === 4 && styles.cellGlow,
-            ]}
-          />
-        ))}
-        <Text style={[styles.legendText, styles.legendAfter]}>Plus</Text>
+        <Text style={styles.legendText}>Séries par jour</Text>
+        <View style={styles.legendScale}>
+          <Text style={[styles.legendText, styles.legendBefore]}>0</Text>
+          {LEVEL_COLORS.map((color, level) => (
+            <View
+              key={color}
+              style={[
+                styles.cell,
+                { backgroundColor: color },
+                level === 4 && styles.cellGlow,
+              ]}
+            />
+          ))}
+          <Text style={[styles.legendText, styles.legendAfter]}>
+            {TOP_LEVEL_SETS}+
+          </Text>
+        </View>
       </View>
     </Neu>
   );
@@ -469,12 +481,15 @@ const styles = StyleSheet.create({
   detailText: { ...body(400), fontSize: 14, flexShrink: 1 },
   detailDate: { ...body(600) },
   detailMuted: { color: colors.textSecondary },
+  // « Séries par jour » à gauche, l'échelle 0 → 25+ à droite
   legend: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 4,
+    justifyContent: "space-between",
+    gap: 12,
+    paddingHorizontal: 2,
   },
+  legendScale: { flexDirection: "row", alignItems: "center", gap: 4 },
   legendText: { ...body(400), fontSize: 11, color: colors.textTertiary },
   legendBefore: { marginRight: 3 },
   legendAfter: { marginLeft: 3 },
