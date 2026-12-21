@@ -183,7 +183,11 @@ function ObjectiveLine({
         </Text>
         {loadText !== "" && (
           <Text
-            style={[styles.objectiveStrong, styles.centered, { fontSize: size }]}
+            style={[
+              styles.objectiveStrong,
+              styles.centered,
+              { fontSize: size },
+            ]}
             numberOfLines={2}
             adjustsFontSizeToFit
           >
@@ -279,23 +283,25 @@ function ReadyView({
   );
 }
 
-// ---- Décompte 5 → 1 avant le chrono ----
+// ---- Décompte avant le chrono (5 → 1 par défaut, réglable) ----
 
-const COUNTDOWN_SECONDS = 5;
 // Courbe CSS « ease-out » de l'onde
 const EASE_OUT = Easing.bezierFn(0, 0, 0.58, 1);
 
 function CountdownView({
   step,
   startedAt,
+  seconds,
 }: {
   step: SessionStep;
   startedAt: number;
+  /** Durée du décompte */
+  seconds: number;
 }) {
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const { cycle, elapsed, second } = useSecondCycle(startedAt, !reducedMotion);
-  const digit = Math.max(1, COUNTDOWN_SECONDS - second);
+  const digit = Math.max(1, seconds - second);
 
   // Chiffre : grossi → posé → s'efface, à chaque seconde
   const digitStyle = useCountdownDigitStyle(cycle, elapsed);
@@ -483,6 +489,7 @@ export function ExercisePhaseView({
   step,
   exercisePhase,
   countdownStartedAt,
+  countdownSeconds,
   onStartTimer,
   onFinishReps,
   onFinishTimer,
@@ -491,6 +498,8 @@ export function ExercisePhaseView({
   exercisePhase: "idle" | "countdown" | "timing";
   /** Heure de début du décompte (null tant qu'il n'est pas lancé) */
   countdownStartedAt: number | null;
+  /** Durée du décompte (Paramètres) ; à 0, le chrono part directement */
+  countdownSeconds: number;
   onStartTimer: () => void;
   onFinishReps: () => void;
   onFinishTimer: () => void;
@@ -507,14 +516,20 @@ export function ExercisePhaseView({
   }
 
   if (exercisePhase === "countdown" && countdownStartedAt !== null) {
-    return <CountdownView step={step} startedAt={countdownStartedAt} />;
+    return (
+      <CountdownView
+        step={step}
+        startedAt={countdownStartedAt}
+        seconds={countdownSeconds}
+      />
+    );
   }
 
   if (exercisePhase === "timing" && countdownStartedAt !== null) {
     return (
       <TimingView
         step={step}
-        startedAt={countdownStartedAt + COUNTDOWN_SECONDS * 1000}
+        startedAt={countdownStartedAt + countdownSeconds * 1000}
         onFinish={onFinishTimer}
       />
     );

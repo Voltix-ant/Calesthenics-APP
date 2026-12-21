@@ -1,6 +1,11 @@
 import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
 import { ExercisePhaseView } from "@/components/session/exercise-phase";
 import { ReviewPhaseView } from "@/components/session/review-phase";
+import {
+  useSettings,
+  useSfxPlayer,
+  useVibration,
+} from "@/components/settings-provider";
 import { SessionRecap } from "@/components/session/session-recap";
 import { SessionTopBar } from "@/components/session/session-top-bar";
 import { useDialog } from "@/components/ui/dialog";
@@ -8,13 +13,11 @@ import { colors, gradients } from "@/constants/theme";
 import { useCountdownBeeps } from "@/hooks/use-countdown-beeps";
 import type { SessionStep } from "@/types/session";
 import { loadToColumns, type SetLoad } from "@/utils/load";
-import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
+import { setAudioModeAsync } from "expo-audio";
 import { Stack, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { AppState, BackHandler, StyleSheet, View } from "react-native";
-
-const COUNTDOWN_MS = 5000; // décompte avant le chrono d'un exercice "temps"
 
 // ---- La séance elle-même (steps est garanti non vide) ----
 // Sert aux séances d'un workout et aux tentatives (une seule série, sans
@@ -31,6 +34,9 @@ export function SessionRunner({
   const db = useSQLiteContext();
   const showDialog = useDialog();
   const isAttempt = workoutId === null;
+  // Décompte avant le chrono d'un exercice "temps", réglé dans les Paramètres
+  const { countdownSeconds } = useSettings();
+  const countdownMs = countdownSeconds * 1000;
 
   // ---- State de la séance ----
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -42,9 +48,9 @@ export function SessionRunner({
   const [performedValues, setPerformedValues] = useState<
     Record<number, number>
   >({});
-  const [performedLoads, setPerformedLoads] = useState<
-    Record<number, SetLoad>
-  >({});
+  const [performedLoads, setPerformedLoads] = useState<Record<number, SetLoad>>(
+    {},
+  );
   const [reviewValue, setReviewValue] = useState(0);
   const [reviewLoad, setReviewLoad] = useState<SetLoad>(steps[0].targetLoad);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -66,16 +72,16 @@ export function SessionRunner({
 
   // Valeurs dérivées : recalculées à chaque rendu, pas stockées dans le state.
   // La phase de l'exercice "temps" se déduit de l'heure de début du décompte :
-  // rien lancé -> "idle", moins de 5 s écoulées -> "countdown", sinon -> "timing".
-  // Le chrono démarre donc exactement 5 s après le début du décompte.
+  // rien lancé -> "idle", décompte pas fini -> "countdown", sinon -> "timing".
+  // Le chrono démarre donc exactement à la fin du décompte (durée des Paramètres).
   const exercisePhase: "idle" | "countdown" | "timing" =
     countdownStartedAt === null
       ? "idle"
-      : now - countdownStartedAt < COUNTDOWN_MS
+      : now - countdownStartedAt < countdownMs
         ? "countdown"
         : "timing";
   const timingStartedAt =
-    countdownStartedAt === null ? null : countdownStartedAt + COUNTDOWN_MS;
+    countdownStartedAt === null ? null : countdownStartedAt + countdownMs;
   const elapsedSeconds =
     exercisePhase === "timing" && timingStartedAt !== null
       ? Math.floor((now - timingStartedAt) / 1000)
@@ -92,15 +98,17 @@ export function SessionRunner({
   // Bips du décompte : un par seconde à partir de 5, puis un bip différent à 0
   useCountdownBeeps({
     countdownStartedAt,
-    countdownMs: COUNTDOWN_MS,
+    countdownMs,
     enabled: soundEnabled,
   });
-  const targetReachedPlayer = useAudioPlayer(
+  const targetReachedPlayer = useSfxPlayer(
     require("../../assets/sounds/target-reached.mp3"),
   );
-  const restEndPlayer = useAudioPlayer(
+  const restEndPlayer = useSfxPlayer(
     require("../../assets/sounds/rest-end.wav"),
   );
+  // Vibrations (Paramètres) : avec chaque son, même son coupé
+  const { vibrate } = useVibration();
 
   // ---- Mode audio : les bips se superposent à la musique sans la couper ----
   useEffect(() => {
@@ -145,8 +153,16 @@ export function SessionRunner({
         targetReachedPlayer.seekTo(0);
         targetReachedPlayer.play();
       }
+      vibrate("goal");
     }
-  }, [elapsedSeconds, exercisePhase, step, soundEnabled, targetReachedPlayer]);
+  }, [
+    elapsedSeconds,
+    exercisePhase,
+    step,
+    soundEnabled,
+    targetReachedPlayer,
+    vibrate,
+  ]);
 
   // ---- Son : fin du repos ----
   useEffect(() => {
@@ -158,6 +174,7 @@ export function SessionRunner({
         restEndPlayer.seekTo(0);
         restEndPlayer.play();
       }
+      vibrate("restEnd");
     }
   }, [
     restRemaining,
@@ -166,6 +183,7 @@ export function SessionRunner({
     step,
     soundEnabled,
     restEndPlayer,
+    vibrate,
   ]);
 
   // ---- Actions ----
@@ -406,6 +424,7 @@ export function SessionRunner({
               step={step}
               exercisePhase={exercisePhase}
               countdownStartedAt={countdownStartedAt}
+              countdownSeconds={countdownSeconds}
               onStartTimer={handleStartTimer}
               onFinishReps={handleFinishReps}
               onFinishTimer={handleFinishTimer}

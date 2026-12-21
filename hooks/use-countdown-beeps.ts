@@ -1,4 +1,4 @@
-import { useAudioPlayer } from "expo-audio";
+import { useSfxPlayer, useVibration } from "@/components/settings-provider";
 import { useEffect } from "react";
 
 // Nombre de secondes avant la fin du décompte à partir duquel on bipe :
@@ -11,7 +11,8 @@ const BEEP_FROM_SECONDS = 5;
 // en attente sonneraient d'un coup au retour.
 const MAX_LATENESS_MS = 500;
 
-// Bips du décompte avant un chrono.
+// Bips du décompte avant un chrono, chacun avec une vibration si elles sont
+// activées dans les Paramètres (même son coupé).
 //
 // Plutôt que de déclencher les bips depuis le tic de l'horloge (250 ms de
 // retard possible, donc un rythme irrégulier), on programme chaque bip à son
@@ -25,17 +26,18 @@ export function useCountdownBeeps({
 }: {
   countdownStartedAt: number | null; // null = pas de décompte en cours
   countdownMs: number;
+  /** Son de l'écran activé */
   enabled: boolean;
 }) {
-  const startPlayer = useAudioPlayer(
+  const startPlayer = useSfxPlayer(
     require("../assets/sounds/countdown-start.wav"),
   );
-  const endPlayer = useAudioPlayer(
-    require("../assets/sounds/countdown-end.wav"),
-  );
+  const endPlayer = useSfxPlayer(require("../assets/sounds/countdown-end.wav"));
+  const { vibrationsEnabled, vibrate } = useVibration();
 
   useEffect(() => {
-    if (countdownStartedAt === null || !enabled) return;
+    if (countdownStartedAt === null) return;
+    if (!enabled && !vibrationsEnabled) return;
 
     const countdownEndsAt = countdownStartedAt + countdownMs;
     const firstBeep = Math.min(
@@ -54,9 +56,13 @@ export function useCountdownBeeps({
         setTimeout(
           () => {
             if (Date.now() - beepAt > MAX_LATENESS_MS) return;
-            const player = secondsLeft === 0 ? endPlayer : startPlayer;
-            player.seekTo(0);
-            player.play();
+            const isEnd = secondsLeft === 0;
+            if (enabled) {
+              const player = isEnd ? endPlayer : startPlayer;
+              player.seekTo(0);
+              player.play();
+            }
+            vibrate(isEnd ? "go" : "tick");
           },
           Math.max(0, delay),
         ),
@@ -64,5 +70,13 @@ export function useCountdownBeeps({
     }
 
     return () => timeouts.forEach(clearTimeout);
-  }, [countdownStartedAt, countdownMs, enabled, startPlayer, endPlayer]);
+  }, [
+    countdownStartedAt,
+    countdownMs,
+    enabled,
+    vibrationsEnabled,
+    vibrate,
+    startPlayer,
+    endPlayer,
+  ]);
 }

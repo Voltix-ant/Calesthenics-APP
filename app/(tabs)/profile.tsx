@@ -1,4 +1,4 @@
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useBottomTabBarHeight } from "expo-router/js-tabs";
 import { useSQLiteContext } from "expo-sqlite";
 import { Settings } from "lucide-react-native";
@@ -13,24 +13,26 @@ import { Neu } from "@/components/ui/neu";
 import { RiseOnTab } from "@/components/ui/rise-on-tab";
 import { colors, display, pressed, screenTop } from "@/constants/theme";
 import { loadActivity, type ActivityByDay } from "@/utils/activity";
+import { loadProfile, type Profile } from "@/utils/profile";
 
 // Onglet Profil (inventaire §11) : photo, pseudo et calendrier d'activité.
-// La photo et le pseudo se régleront dans la page Paramètres, qui n'existe
-// pas encore : en attendant, on affiche leurs emplacements vides.
-const PHOTO_URI: string | null = null;
-const PSEUDO: string | null = null;
+// La photo et le pseudo se règlent dans la page Paramètres (bouton ⚙).
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   const tabBarHeight = useBottomTabBarHeight();
+  const router = useRouter();
 
   const [activity, setActivity] = useState<ActivityByDay | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
 
-  // Recharge à chaque retour sur l'onglet (une séance a pu être faite).
+  // Recharge à chaque retour sur l'onglet (une séance a pu être faite, le
+  // profil a pu changer dans les Paramètres).
   // Pas de useCallback : le React Compiler mémoïse déjà cette fonction.
   useFocusEffect(() => {
     loadActivity(db).then(setActivity);
+    loadProfile(db).then(setProfile);
   });
 
   return (
@@ -45,12 +47,11 @@ export default function ProfileScreen() {
         <Text style={styles.title} role="heading">
           Profil
         </Text>
-        {/* Mènera aux Paramètres (pas encore créés) */}
         <Neu
           variant="up-sm"
           style={styles.settings}
           pressedStyle={pressed}
-          onPress={() => {}}
+          onPress={() => router.push("/settings")}
           accessibilityRole="button"
           accessibilityLabel="Paramètres"
         >
@@ -60,13 +61,23 @@ export default function ProfileScreen() {
 
       <View style={styles.main}>
         <RiseOnTab style={styles.identity}>
-          <ProfileAvatar photoUri={PHOTO_URI} />
-          {PSEUDO ? (
+          <ProfileAvatar photoUri={profile?.photoUri ?? null} />
+          {profile?.pseudo ? (
             <GradientText style={styles.pseudo} numberOfLines={1}>
-              {PSEUDO}
+              {profile.pseudo}
             </GradientText>
           ) : (
-            <Text style={[styles.pseudo, styles.pseudoEmpty]}>Pseudo</Text>
+            // Pendant la lecture de la base, la place reste réservée sans
+            // afficher « Pseudo » un instant
+            <Text
+              style={[
+                styles.pseudo,
+                styles.pseudoEmpty,
+                !profile && styles.hidden,
+              ]}
+            >
+              Pseudo
+            </Text>
           )}
         </RiseOnTab>
 
@@ -117,5 +128,6 @@ const styles = StyleSheet.create({
     maxWidth: 300,
   },
   pseudoEmpty: { color: colors.textTertiary },
+  hidden: { opacity: 0 },
   activity: { alignSelf: "stretch" },
 });

@@ -14,10 +14,13 @@ export function HoldButton({
   delta,
   onAdjust,
   accessibilityLabel,
+  compact = false,
 }: {
   delta: number;
   onAdjust: (delta: number) => void;
   accessibilityLabel: string;
+  /** Petit bouton (44 au lieu de 60), pour les Paramètres */
+  compact?: boolean;
 }) {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -41,7 +44,7 @@ export function HoldButton({
 
   const start = () => {
     stop(); // sécurité : on repart toujours de zéro
-    onAdjust(delta); // 1er appui : on change tout de suite de 1
+    onAdjust(delta); // 1er appui : on change tout de suite
     timeoutRef.current = setTimeout(() => {
       // si le doigt reste appuyé, on répète
       intervalRef.current = setInterval(
@@ -59,49 +62,61 @@ export function HoldButton({
   return (
     <Neu
       variant="up-sm"
-      style={styles.button}
+      style={[styles.button, compact && styles.buttonCompact]}
       pressedStyle={pressed}
       onPressIn={start}
       onPressOut={stop}
       accessibilityLabel={accessibilityLabel}
     >
-      <Icon size={22} strokeWidth={2} color={colors.text} />
+      <Icon size={compact ? 18 : 22} strokeWidth={2} color={colors.text} />
     </Neu>
   );
 }
 
 /**
- * Réglage d'une valeur : − / champ / +. Un appui change la valeur de 1, un
- * appui maintenu répète. Le champ se modifie aussi au clavier.
- * `onAdjust` reçoit l'écart (+1 / −1) : le parent applique la limite à 0.
+ * Réglage d'une valeur : − / champ / +. Un appui change la valeur de `step`
+ * (1 par défaut), un appui maintenu répète. Le champ se modifie aussi au
+ * clavier. `onAdjust` reçoit l'écart (+step / −step) : le parent applique
+ * les limites.
  */
 export function Stepper({
   value,
   onChange,
   onAdjust,
+  accessibilityLabel = "Valeur réalisée",
+  compact = false,
+  step = 1,
 }: {
   value: number;
   onChange: (value: number) => void;
   onAdjust: (delta: number) => void;
+  /** Nom du champ pour les lecteurs d'écran */
+  accessibilityLabel?: string;
+  /** Version réduite, pour les Paramètres */
+  compact?: boolean;
+  /** Écart d'un appui sur − / + (1 par défaut) */
+  step?: number;
 }) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, compact && styles.rowCompact]}>
       <HoldButton
-        delta={-1}
+        delta={-step}
         onAdjust={onAdjust}
-        accessibilityLabel="Retirer 1"
+        accessibilityLabel={`Retirer ${step}`}
+        compact={compact}
       />
       <IntegerInput
-        containerStyle={styles.field}
-        style={styles.input}
+        containerStyle={[styles.field, compact && styles.fieldCompact]}
+        style={[styles.input, compact && styles.inputCompact]}
         value={value}
         onChange={onChange}
-        accessibilityLabel="Valeur réalisée"
+        accessibilityLabel={accessibilityLabel}
       />
       <HoldButton
-        delta={1}
+        delta={step}
         onAdjust={onAdjust}
-        accessibilityLabel="Ajouter 1"
+        accessibilityLabel={`Ajouter ${step}`}
+        compact={compact}
       />
     </View>
   );
@@ -124,4 +139,8 @@ const styles = StyleSheet.create({
   },
   field: { width: 104, height: 68, borderRadius: 20 },
   input: { ...display(700), fontSize: 40, textAlign: "center" },
+  rowCompact: { gap: 10 },
+  buttonCompact: { width: 44, height: 44, borderRadius: 22 },
+  fieldCompact: { width: 68, height: 48, borderRadius: 16 },
+  inputCompact: { fontSize: 24 },
 });

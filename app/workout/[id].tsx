@@ -6,6 +6,7 @@ import {
 } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import {
+  Archive,
   ChevronDown,
   ChevronUp,
   Copy,
@@ -202,7 +203,6 @@ export default function WorkoutDetailScreen() {
       "SELECT id, name, description FROM workouts WHERE id = ?",
       workoutId,
     );
-    setWorkout(workoutRow);
 
     const blockRows = await db.getAllAsync<BlockRow>(
       `SELECT
@@ -294,6 +294,9 @@ export default function WorkoutDetailScreen() {
       });
     }
     setPerformancesBySession(bySession);
+    // En dernier : la page s'affiche une fois tout lu (le bouton Supprimer /
+    // Archiver dépend des séances)
+    setWorkout(workoutRow);
   };
 
   // Pas de useCallback : le React Compiler mémoïse déjà cette fonction
@@ -313,42 +316,54 @@ export default function WorkoutDetailScreen() {
     });
   };
 
-  const handleDelete = () => {
+  // ---- Suppression ou archivage ----
+  // Un entrainement jamais réalisé est supprimé. Sinon il est archivé :
+  // caché de « Mes entrainements », mais ses séances restent dans
+  // l'historique (Profil, records des exercices). Il se restaure depuis les
+  // Paramètres.
+  const canDelete = sessions.length === 0;
+
+  const removeWorkout = async () => {
+    try {
+      if (canDelete) {
+        await db.runAsync("DELETE FROM workouts WHERE id = ?", workoutId);
+      } else {
+        await db.runAsync(
+          "UPDATE workouts SET archived = 1 WHERE id = ?",
+          workoutId,
+        );
+      }
+    } catch {
+      showDialog({
+        title: "Erreur",
+        message: canDelete
+          ? "Impossible de supprimer cet entrainement."
+          : "Impossible d'archiver cet entrainement.",
+      });
+      return;
+    }
+    router.back();
+  };
+
+  const handleRemove = () => {
+    if (canDelete) {
+      showDialog({
+        title: "Supprimer cet entrainement ?",
+        message: "Il n'a jamais été réalisé : il sera supprimé définitivement.",
+        buttons: [
+          { text: "Annuler", style: "cancel" },
+          { text: "Supprimer", style: "destructive", onPress: removeWorkout },
+        ],
+      });
+      return;
+    }
     showDialog({
-      title: "Supprimer cet entrainement ?",
+      title: "Archiver cet entrainement ?",
       message:
-        "Son historique de séances sera aussi supprimé. Cette action est irréversible.",
+        "Son historique est gardé. Tu pourras le restaurer depuis les Paramètres.",
       buttons: [
         { text: "Annuler", style: "cancel" },
-        {
-          text: "Supprimer",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              // La table sessions référence workouts sans « ON DELETE
-              // CASCADE » : tant qu'il reste des séances, SQLite refuse de
-              // supprimer l'entrainement (clés étrangères activées). On
-              // supprime donc d'abord ses séances ; leurs performances
-              // partent avec elles (cascade sur session_id).
-              await db.withTransactionAsync(async () => {
-                await db.runAsync(
-                  "DELETE FROM sessions WHERE workout_id = ?",
-                  workoutId,
-                );
-                await db.runAsync(
-                  "DELETE FROM workouts WHERE id = ?",
-                  workoutId,
-                );
-              });
-              router.back();
-            } catch {
-              showDialog({
-                title: "Erreur",
-                message: "Impossible de supprimer cet entrainement.",
-              });
-            }
-          },
-        },
+        { text: "Archiver", style: "destructive", onPress: removeWorkout },
       ],
     });
   };
@@ -493,11 +508,17 @@ export default function WorkoutDetailScreen() {
             variant="up-sm"
             surface="flat"
             style={styles.actionButton}
-            onPress={handleDelete}
+            onPress={handleRemove}
           >
-            <Trash2 size={18} strokeWidth={2} color={colors.destructive} />
+            {/* Supprimé s'il n'a jamais été fait, archivé sinon : le
+                libellé annonce ce qui va se passer */}
+            {canDelete ? (
+              <Trash2 size={18} strokeWidth={2} color={colors.destructive} />
+            ) : (
+              <Archive size={18} strokeWidth={2} color={colors.destructive} />
+            )}
             <Text style={[styles.actionLabel, styles.destructive]}>
-              Supprimer
+              {canDelete ? "Supprimer" : "Archiver"}
             </Text>
           </Neu>
         </View>

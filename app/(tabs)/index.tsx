@@ -33,11 +33,14 @@ export default function WorkoutsScreen() {
   // donc en haut, puis descend à mesure que les autres sont faits).
   // Le LEFT JOIN garde aussi les entrainements sans aucune séance : pour eux,
   // MAX(performed_at) vaut NULL et COALESCE prend la date de création.
+  // Les entrainements archivés n'apparaissent pas (restaurables depuis les
+  // Paramètres).
   const loadWorkouts = async () => {
     const result = await db.getAllAsync<Workout>(
       `SELECT w.id, w.name, w.created_at
          FROM workouts w
          LEFT JOIN sessions s ON s.workout_id = w.id
+        WHERE w.archived = 0
         GROUP BY w.id
         ORDER BY COALESCE(MAX(s.performed_at), w.created_at) DESC, w.id DESC`,
     );
