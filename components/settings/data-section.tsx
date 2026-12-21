@@ -1,13 +1,18 @@
 import { useSQLiteContext } from "expo-sqlite";
 import { Download, Trash2, Upload, type LucideIcon } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useRestartApp } from "@/components/app-restart";
 import { useDialog } from "@/components/ui/dialog";
 import { Neu } from "@/components/ui/neu";
 import { body, colors, display, gradients, pressed } from "@/constants/theme";
-import { exportBackup, prepareImport, resetApp } from "@/utils/backup";
+import {
+  exportBackup,
+  getLastBackupDate,
+  prepareImport,
+  resetApp,
+} from "@/utils/backup";
 import { BackupError } from "@/utils/backup-data";
 
 // Section « Données » des Paramètres (inventaire §12) : sauvegarder toutes
@@ -36,12 +41,34 @@ const plural = (count: number, word: string) =>
 
 type Task = "export" | "import" | "reset";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Minuit (heure locale) du jour de `date` */
+const startOfDay = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+/** « Dernière sauvegarde : il y a 12 jours » */
+function lastBackupText(date: Date | null) {
+  if (!date) return "Aucune sauvegarde pour l'instant";
+  // Jours du calendrier, pas tranches de 24 h (arrondi : changement d'heure)
+  const days = Math.round((startOfDay(new Date()) - startOfDay(date)) / DAY_MS);
+  if (days <= 0) return "Dernière sauvegarde : aujourd'hui";
+  if (days === 1) return "Dernière sauvegarde : hier";
+  return `Dernière sauvegarde : il y a ${days} jours`;
+}
+
 export function DataSection() {
   const db = useSQLiteContext();
   const showDialog = useDialog();
   const restartApp = useRestartApp();
   // Opération en cours : les trois boutons sont bloqués pendant ce temps
   const [task, setTask] = useState<Task | null>(null);
+  // undefined : pas encore lue
+  const [lastBackup, setLastBackup] = useState<Date | null | undefined>();
+
+  useEffect(() => {
+    getLastBackupDate(db).then(setLastBackup);
+  }, [db]);
 
   const run = async (next: Task, work: () => Promise<void>) => {
     if (task) return;
@@ -65,6 +92,7 @@ export function DataSection() {
       try {
         const name = await exportBackup(db);
         if (!name) return; // choix du dossier annulé
+        setLastBackup(await getLastBackupDate(db));
         showDialog({
           title: "Sauvegarde créée",
           message: `« ${name} »`,
@@ -189,6 +217,9 @@ export function DataSection() {
           onPress={load}
           disabled={task !== null}
         />
+        {lastBackup !== undefined && (
+          <Text style={styles.hint}>{lastBackupText(lastBackup)}</Text>
+        )}
 
         <Neu variant="in-sm" style={styles.divider} />
 
@@ -254,5 +285,11 @@ const styles = StyleSheet.create({
   },
   disabled: { opacity: 0.5 },
   buttonText: { ...body(600), fontSize: 15, flexShrink: 1 },
+  hint: {
+    ...body(400),
+    fontSize: 13,
+    color: colors.textTertiary,
+    paddingHorizontal: 4,
+  },
   divider: { height: 4, borderRadius: 2, marginVertical: 4 },
 });

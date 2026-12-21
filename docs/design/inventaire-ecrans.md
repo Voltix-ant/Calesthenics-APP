@@ -712,6 +712,9 @@ Une carte avec trois boutons en relief (icône + texte).
   - Les données sont **remplacées** (pas fusionnées), d'un seul coup : en cas d'erreur, elles restent comme avant (« Tes données n'ont pas changé. »).
   - Ensuite, l'appli **revient d'elle-même à l'Accueil**, tous les écrans relisant les nouvelles données (comme un redémarrage), et affiche la boîte « Sauvegarde chargée » (sans message), bouton « OK ».
   - Une sauvegarde faite par une **version plus ancienne** de l'appli se charge normalement : elle est mise à niveau par les mêmes migrations qu'une vieille base.
+- Sous les deux boutons, une petite ligne grise : « Dernière sauvegarde : aujourd'hui », « … : hier », « … : il y a 12 jours » (jours du calendrier), ou « Aucune sauvegarde pour l'instant ».
+  - Mise à jour à chaque sauvegarde réussie. Après un chargement, c'est la date de la sauvegarde chargée (les données sont alors celles de ce fichier). La réinitialisation l'efface.
+  - Cette date est propre au téléphone : elle n'est pas mise dans le fichier, et ignorée si un fichier en contient une.
 - Séparateur, puis **« Réinitialiser l'appli »** (icône `trash-2`, texte rouge-orangé).
   - Confirmation : titre « Réinitialiser l'appli ? », message « Toutes tes données seront effacées définitivement. », boutons « Tout effacer », « Annuler ».
   - Efface toutes les données, la photo et les anciennes copies de la base (voir ci-dessous), puis l'appli **revient d'elle-même à l'Accueil**, comme au premier lancement, et affiche la boîte « Appli réinitialisée » (sans message), bouton « OK ».

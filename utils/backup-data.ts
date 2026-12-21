@@ -50,11 +50,16 @@ const MAX_PHOTO_BASE64_LENGTH = 15_000_000;
 const MAX_TEXT_LENGTH = 10_000;
 const MAX_ROWS = 1_000_000;
 
+/** Date (ISO) de la dernière sauvegarde faite ou chargée sur ce téléphone */
+export const LAST_BACKUP_KEY = "last_backup_at";
+
 /**
- * Réglages propres à ce téléphone, jamais sauvegardés : « photo » est le nom
- * d'un fichier local, recréé à l'import à partir de la photo du fichier.
+ * Réglages propres à ce téléphone, jamais sauvegardés (et ignorés s'ils
+ * sont dans un fichier) : « photo » est le nom d'un fichier local, recréé à
+ * l'import à partir de la photo du fichier ; la date de dernière sauvegarde
+ * est fixée à l'export et au chargement.
  */
-export const LOCAL_SETTING_KEYS = ["photo"];
+export const LOCAL_SETTING_KEYS = ["photo", LAST_BACKUP_KEY];
 
 export type BackupValue = string | number | null;
 export type BackupRow = Record<string, BackupValue>;

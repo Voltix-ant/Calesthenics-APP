@@ -14,6 +14,7 @@ import {
   BackupError,
   clearAllData,
   exportData,
+  LAST_BACKUP_KEY,
   loadBackupInto,
   MAX_BACKUP_BYTES,
   parseBackup,
@@ -28,7 +29,7 @@ import {
   readPhotoForBackup,
   writePhotoFromBackup,
 } from "@/utils/profile";
-import { setSetting } from "@/utils/settings";
+import { getSetting, setSetting } from "@/utils/settings";
 
 // Sauvegarde, chargement et remise à zéro (Paramètres › Données). Ce fichier
 // gère le téléphone (dossiers, fichiers, base temporaire) ; les données
@@ -73,7 +74,19 @@ export async function exportBackup(db: SQLiteDatabase) {
   const name = `callisthenie-sauvegarde-${dayKey(new Date())}.json`;
   const file = directory.createFile(name, "application/json");
   await file.write(serializeBackup(backup));
+  // Le fichier est écrit : un échec ici ne doit pas annoncer l'inverse
+  await setSetting(db, LAST_BACKUP_KEY, backup.exportedAt).catch((error) =>
+    console.warn("Date de sauvegarde non enregistrée :", error),
+  );
   return name;
+}
+
+/** Date de la dernière sauvegarde faite ou chargée, null s'il n'y en a pas */
+export async function getLastBackupDate(db: SQLiteDatabase) {
+  const stored = await getSetting(db, LAST_BACKUP_KEY);
+  if (stored === null) return null;
+  const date = new Date(stored);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 // ---- Charger ----
@@ -140,6 +153,13 @@ export async function prepareImport(
           photoName = await writePhotoFromBackup(backup.photo);
           await setSetting(temp, "photo", photoName);
         }
+        // Les données sont alors celles de la sauvegarde : elle devient la
+        // dernière sauvegarde de ce téléphone
+        await setSetting(
+          temp,
+          LAST_BACKUP_KEY,
+          new Date(backup.exportedAt).toISOString(),
+        );
         await replaceAllData(db, temp.databasePath);
       } catch (error) {
         // Données inchangées : on retire la photo qu'on venait d'écrire
