@@ -49,10 +49,6 @@ export function ArchivesSection() {
           count={counts?.exercises}
           onPress={() => router.push("/archives/exercises")}
         />
-        <Text style={styles.hint}>
-          Un élément archivé n'est plus dans tes listes, mais ses séances et ses
-          records sont gardés. Restaure-le pour le retrouver.
-        </Text>
       </Neu>
     </View>
   );
@@ -118,5 +114,4 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   countZero: { color: colors.textTertiary },
-  hint: { ...body(400), fontSize: 13, color: colors.textTertiary },
 });

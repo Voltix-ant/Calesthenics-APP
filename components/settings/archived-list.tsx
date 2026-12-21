@@ -40,18 +40,16 @@ const MAX_LISTED_WORKOUTS = 4;
 
 const TEXTS: Record<
   ArchiveKind,
-  { title: string; empty: string; hint: string; searchLabel: string }
+  { title: string; empty: string; searchLabel: string }
 > = {
   workouts: {
     title: "Entrainements archivés",
     empty: "Aucun entrainement archivé.",
-    hint: "Un entrainement restauré revient dans Mes entrainements, avec tout son historique.",
     searchLabel: "Rechercher un entrainement",
   },
   exercises: {
     title: "Exercices archivés",
     empty: "Aucun exercice archivé.",
-    hint: "Un exercice restauré revient dans l'onglet Exercices et peut de nouveau être ajouté à un workout.",
     searchLabel: "Rechercher un exercice",
   },
 };
@@ -100,8 +98,7 @@ export function ArchivedList({ kind }: { kind: ArchiveKind }) {
       ) {
         showDialog({
           title: `« ${item.name} » existe déjà`,
-          message:
-            "Un autre exercice porte déjà ce nom. Renomme-le depuis l'onglet Exercices, puis reviens restaurer celui-ci.",
+          message: "Renomme d'abord l'exercice actif du même nom.",
         });
         return;
       }
@@ -111,7 +108,7 @@ export function ArchivedList({ kind }: { kind: ArchiveKind }) {
       console.warn("Restauration impossible :", error);
       showDialog({
         title: "Restauration impossible",
-        message: "Une erreur est survenue. Réessaie.",
+        message: "Réessaie.",
       });
     } finally {
       setBusyId(null);
@@ -143,9 +140,9 @@ export function ArchivedList({ kind }: { kind: ArchiveKind }) {
         showDialog({
           title: `Impossible de supprimer « ${item.name} »`,
           message:
-            `Il fait partie de ${several ? "ces entrainements" : "cet entrainement"} : ${listed}` +
+            `Supprime d'abord ${several ? "ces entrainements" : "cet entrainement"} : ${listed}` +
             (others > 0 ? ` et ${plural(others, "autre")}` : "") +
-            `.\n\nSupprime d'abord ${several ? "ces entrainements" : "cet entrainement"}. Un entrainement déjà réalisé s'archive depuis sa page, puis se supprime ici, dans Entrainements archivés.`,
+            ".",
         });
         return;
       }
@@ -153,11 +150,11 @@ export function ArchivedList({ kind }: { kind: ArchiveKind }) {
 
     const history =
       item.sessionCount > 0
-        ? `Son historique (${plural(item.sessionCount, "séance")}) sera effacé, records et calendrier du Profil compris. `
+        ? `Ses ${plural(item.sessionCount, "séance")} seront aussi effacées. `
         : "";
     showDialog({
       title: `Supprimer « ${item.name} » ?`,
-      message: `${history}Cette action est irréversible.`,
+      message: `${history}Action irréversible.`,
       buttons: [
         { text: "Annuler", style: "cancel" },
         {
@@ -179,7 +176,7 @@ export function ArchivedList({ kind }: { kind: ArchiveKind }) {
       console.warn("Suppression impossible :", error);
       showDialog({
         title: "Suppression impossible",
-        message: "Une erreur est survenue. Rien n'a été supprimé.",
+        message: "Rien n'a été supprimé.",
       });
     } finally {
       setBusyId(null);
@@ -228,11 +225,6 @@ export function ArchivedList({ kind }: { kind: ArchiveKind }) {
             keyboardShouldPersistTaps="handled"
             // Les lignes du dessous remontent en douceur quand une carte part
             itemLayoutAnimation={reducedMotion ? undefined : LinearTransition}
-            ListHeaderComponent={
-              items.length > 0 ? (
-                <Text style={styles.hint}>{texts.hint}</Text>
-              ) : undefined
-            }
             renderItem={({ item }) => (
               <Animated.View
                 exiting={reducedMotion ? undefined : FadeOut.duration(200)}
@@ -316,13 +308,6 @@ const styles = StyleSheet.create({
   searchInput: { ...body(500), fontSize: 16 },
   list: { flex: 1 },
   listContent: { paddingTop: 8, paddingHorizontal: 24, gap: 14 },
-  hint: {
-    ...body(400),
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.textTertiary,
-    paddingHorizontal: 4,
-  },
   row: {
     paddingTop: 15,
     paddingBottom: 14,

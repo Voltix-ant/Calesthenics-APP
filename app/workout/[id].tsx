@@ -360,7 +360,7 @@ export default function WorkoutDetailScreen() {
     showDialog({
       title: "Archiver cet entrainement ?",
       message:
-        "Il disparaîtra de tes entrainements, mais ses séances restent dans ton historique et tes records. Tu pourras le restaurer depuis les Paramètres.",
+        "Son historique est gardé. Tu pourras le restaurer depuis les Paramètres.",
       buttons: [
         { text: "Annuler", style: "cancel" },
         { text: "Archiver", style: "destructive", onPress: removeWorkout },

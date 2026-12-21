@@ -6,6 +6,7 @@ import {
   Check,
   ImagePlus,
   Trash2,
+  Vibrate,
   Volume1,
   Volume2,
   VolumeX,
@@ -17,10 +18,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { ArchivesSection } from "@/components/settings/archives-section";
 import { DataSection } from "@/components/settings/data-section";
-import { useSfxPlayer, useSettings } from "@/components/settings-provider";
+import {
+  useSettings,
+  useSfxPlayer,
+  useVibration,
+} from "@/components/settings-provider";
 import { useDialog } from "@/components/ui/dialog";
 import { Neu } from "@/components/ui/neu";
 import { NeuSlider } from "@/components/ui/neu-slider";
+import { NeuSwitch } from "@/components/ui/neu-switch";
 import { NeuTextInput } from "@/components/ui/neu-text-input";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { Stepper } from "@/components/ui/stepper";
@@ -82,7 +88,10 @@ export default function SettingsScreen() {
     setRestBetweenSets,
     restBlockSeconds,
     setRestBlockSeconds,
+    vibrationsEnabled,
+    setVibrationsEnabled,
   } = useSettings();
+  const { vibrate } = useVibration();
   // Valeur pendant le glissement (null : pas de glissement en cours). Le
   // volume n'est enregistré et appliqué qu'au lâcher du curseur.
   const [draftVolume, setDraftVolume] = useState<number | null>(null);
@@ -116,6 +125,19 @@ export default function SettingsScreen() {
     setDraftVolume(null);
     setVolume(next);
     if (next > 0) setPreviewCount((count) => count + 1);
+  };
+
+  // ---- Vibrations ----
+  // Vibration d'essai à l'activation (`vibrate` lit encore l'ancien
+  // réglage, coupé : on passe par l'effet qui suit le nouveau rendu)
+  const [vibrationPreview, setVibrationPreview] = useState(0);
+  useEffect(() => {
+    if (vibrationPreview > 0) vibrate("go");
+  }, [vibrationPreview, vibrate]);
+
+  const toggleVibrations = (enabled: boolean) => {
+    setVibrationsEnabled(enabled);
+    if (enabled) setVibrationPreview((count) => count + 1);
   };
 
   // ---- Profil ----
@@ -177,7 +199,7 @@ export default function SettingsScreen() {
       console.warn("Photo de profil non enregistrée :", error);
       showDialog({
         title: "Photo non enregistrée",
-        message: "Impossible d'utiliser cette image. Essaie avec une autre.",
+        message: "Essaie avec une autre image.",
       });
     } finally {
       setPickingPhoto(false);
@@ -187,7 +209,6 @@ export default function SettingsScreen() {
   const confirmRemovePhoto = () => {
     showDialog({
       title: "Retirer la photo ?",
-      message: "Ton profil affichera de nouveau la flamme.",
       buttons: [
         {
           text: "Retirer",
@@ -248,9 +269,22 @@ export default function SettingsScreen() {
                       volumePercent === 0 ? "Coupé" : `${volumePercent} %`
                     }
                   />
-                  <Text style={styles.hint}>
-                    Bips du décompte, objectif atteint et fin de repos.
-                  </Text>
+                </View>
+
+                <View style={styles.labelRow}>
+                  <View style={styles.volumeLabel}>
+                    <Vibrate
+                      size={18}
+                      strokeWidth={2}
+                      color={colors.textSecondary}
+                    />
+                    <Text style={styles.label}>Vibrations</Text>
+                  </View>
+                  <NeuSwitch
+                    value={vibrationsEnabled}
+                    onValueChange={toggleVibrations}
+                    accessibilityLabel="Vibrations"
+                  />
                 </View>
               </Neu>
             </View>
@@ -277,9 +311,7 @@ export default function SettingsScreen() {
                     <Text style={styles.unit}>s</Text>
                   </View>
                   <Text style={styles.hint}>
-                    Exercices en temps des séances et des tentatives. C'est
-                    aussi la valeur de départ de l'onglet Chrono, qu'on peut y
-                    changer avant chaque chrono.
+                    Aussi la valeur de départ du Chrono.
                   </Text>
                 </View>
 
@@ -317,9 +349,7 @@ export default function SettingsScreen() {
                     <Text style={styles.unit}>s</Text>
                   </View>
                   <Text style={styles.hint}>
-                    Valeurs proposées quand tu ajoutes un exercice ou un repos à
-                    un entrainement. Tu peux toujours les changer bloc par bloc
-                    ; les entrainements déjà créés ne changent pas.
+                    Pour les nouveaux blocs d'un entrainement.
                   </Text>
                 </View>
               </Neu>

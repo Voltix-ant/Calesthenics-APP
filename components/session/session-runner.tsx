@@ -1,7 +1,11 @@
 import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
 import { ExercisePhaseView } from "@/components/session/exercise-phase";
 import { ReviewPhaseView } from "@/components/session/review-phase";
-import { useSettings, useSfxPlayer } from "@/components/settings-provider";
+import {
+  useSettings,
+  useSfxPlayer,
+  useVibration,
+} from "@/components/settings-provider";
 import { SessionRecap } from "@/components/session/session-recap";
 import { SessionTopBar } from "@/components/session/session-top-bar";
 import { useDialog } from "@/components/ui/dialog";
@@ -103,6 +107,8 @@ export function SessionRunner({
   const restEndPlayer = useSfxPlayer(
     require("../../assets/sounds/rest-end.wav"),
   );
+  // Vibrations (Paramètres) : avec chaque son, même son coupé
+  const { vibrate } = useVibration();
 
   // ---- Mode audio : les bips se superposent à la musique sans la couper ----
   useEffect(() => {
@@ -147,8 +153,16 @@ export function SessionRunner({
         targetReachedPlayer.seekTo(0);
         targetReachedPlayer.play();
       }
+      vibrate("goal");
     }
-  }, [elapsedSeconds, exercisePhase, step, soundEnabled, targetReachedPlayer]);
+  }, [
+    elapsedSeconds,
+    exercisePhase,
+    step,
+    soundEnabled,
+    targetReachedPlayer,
+    vibrate,
+  ]);
 
   // ---- Son : fin du repos ----
   useEffect(() => {
@@ -160,6 +174,7 @@ export function SessionRunner({
         restEndPlayer.seekTo(0);
         restEndPlayer.play();
       }
+      vibrate("restEnd");
     }
   }, [
     restRemaining,
@@ -168,6 +183,7 @@ export function SessionRunner({
     step,
     soundEnabled,
     restEndPlayer,
+    vibrate,
   ]);
 
   // ---- Actions ----

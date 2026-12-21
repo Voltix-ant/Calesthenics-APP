@@ -211,7 +211,7 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
 - **Bouton « Dupliquer »** → ouvre l'écran **Duplication**.
 - **Bouton « Supprimer » ou « Archiver »** (texte rouge-orangé), comme pour un exercice (§9) :
   - **Entrainement jamais réalisé** (aucune séance) : « Supprimer » (icône `trash-2`). Confirmation « Supprimer cet entrainement ? » / « Il n'a jamais été réalisé : il sera supprimé définitivement. », boutons « Annuler » et « Supprimer » (destructif).
-  - **Sinon** : « Archiver » (icône `archive`). Confirmation « Archiver cet entrainement ? » / « Il disparaîtra de tes entrainements, mais ses séances restent dans ton historique et tes records. Tu pourras le restaurer depuis les Paramètres. », boutons « Annuler » et « Archiver » (destructif).
+  - **Sinon** : « Archiver » (icône `archive`). Confirmation « Archiver cet entrainement ? » / « Son historique est gardé. Tu pourras le restaurer depuis les Paramètres. », boutons « Annuler » et « Archiver » (destructif).
   - Après l'action, retour à l'Accueil. Échec : « Erreur » / « Impossible de supprimer cet entrainement. » (ou « d'archiver »).
   - Un entrainement archivé disparaît de l'Accueil ; ses séances comptent toujours dans le Profil et l'historique des exercices. Il se restaure depuis Paramètres › Archives (§12). Pour effacer aussi son historique : le supprimer depuis Entrainements archivés (§12).
 
@@ -612,18 +612,25 @@ La page est faite de sections, dans cet ordre : « Général », « Séances »,
 
 Tous les réglages sont enregistrés dans la base : ils sont conservés quand on ferme complètement l'appli.
 
+**Textes courts** (demande de l'utilisateur) : pas d'explication sous les réglages, sauf une courte phrase quand le réglage n'est pas évident ; messages des boîtes réduits à l'essentiel.
+
 ### Section « Général »
 
-Une carte avec un réglage pour l'instant.
+Une carte avec deux réglages.
 
 **Volume des sons**
 - Libellé « Volume des sons », précédé d'une icône qui suit le volume : `volume-x` à 0, `volume-1` sous 50 %, `volume-2` au-dessus.
 - À droite du libellé, la valeur : « 80 % », ou « Coupé » à 0.
 - Dessous, un **curseur** de 0 à 100 %, par pas de 5 %. On fait glisser le bouton ou on touche le rail : la valeur va à l'endroit touché. Pour les lecteurs d'écran : « Volume des sons », réglable par pas de 10 %.
-- Sous le curseur : « Bips du décompte, objectif atteint et fin de repos. »
 - Le volume est **enregistré au lâcher du curseur**, puis un **bip d'essai** sonne au nouveau volume (sauf à 0). Il se superpose à la musique sans la couper.
 - Par défaut : 100 % (le volume d'avant ce réglage).
 - Il s'applique à tous les sons de l'appli, y compris sur un écran déjà ouvert (onglet Chrono). Il s'ajoute au bouton son on/off des écrans : le volume règle la force des sons, le bouton dit s'ils sonnent.
+
+**Vibrations**
+- Ligne : icône `vibrate`, libellé « Vibrations », et à droite un **interrupteur** (rail creusé, rempli du dégradé feu quand il est activé ; bouton rond en relief qui glisse).
+- **Activé par défaut.** Enregistré à chaque changement. À l'activation, une vibration d'essai.
+- Le téléphone vibre **avec chaque son de séance** (voir « Sons ») : petite vibration à chacune des 5 dernières secondes du décompte, longue à 0 ; double vibration à l'objectif atteint ; double vibration plus longue en fin de repos. Dans les séances, les tentatives et l'onglet Chrono.
+- Indépendant du bouton son on/off des écrans : son coupé, le téléphone vibre quand même.
 
 ### Section « Séances »
 
@@ -633,14 +640,14 @@ Une carte avec trois réglages.
 - Libellé « Décompte avant un chrono », puis un réglage − / champ / + (le même que dans la phase Révision d'une séance, en plus petit), suivi de l'unité « s ».
 - De **0 à 60 s**, **5 s par défaut**. Un appui sur − ou + change la valeur de 1, un appui maintenu répète ; le champ se modifie aussi au clavier (une valeur trop grande est ramenée à 60).
 - Enregistré **à chaque changement**.
-- Sous le réglage : « Exercices en temps des séances et des tentatives. C'est aussi la valeur de départ de l'onglet Chrono, qu'on peut y changer avant chaque chrono. »
+- Sous le réglage : « Aussi la valeur de départ du Chrono. »
 - Il fixe la durée du décompte des exercices en temps (séances et tentatives, §5.1), et la valeur proposée par l'onglet Chrono (§6). À 0, le chrono part directement.
 
 **Repos entre les séries** et **Durée d'un bloc repos**
 - Même réglage − / champ / + suivi de « s », sous les libellés « Repos entre les séries » et « Durée d'un bloc repos ».
 - De **0 à 600 s** (10 min), **60 s** et **90 s par défaut** (les valeurs d'avant ce réglage). Un appui sur − ou + passe au **multiple de 5 voisin** (62 → 65 ou 60), un appui maintenu répète ; au clavier, n'importe quelle valeur (trop grande : ramenée à 600).
 - Enregistrés **à chaque changement**.
-- Sous les deux : « Valeurs proposées quand tu ajoutes un exercice ou un repos à un entrainement. Tu peux toujours les changer bloc par bloc ; les entrainements déjà créés ne changent pas. »
+- Sous les deux : « Pour les nouveaux blocs d'un entrainement. »
 - Ce sont les valeurs de départ d'un **nouveau** bloc dans la création ou la duplication (§2, §4). Les blocs existants, ceux d'un entrainement dupliqué compris, gardent les leurs.
 
 ### Section « Profil »
@@ -652,10 +659,9 @@ Une carte avec la photo et le pseudo, tels qu'affichés dans l'onglet Profil.
 - À droite, un bouton **« Choisir une photo »** (icône `image-plus`), qui devient **« Changer la photo »** quand il y en a une.
   - Il ouvre le **sélecteur de photos du téléphone** (galerie seule, pas d'appareil photo), puis un **recadrage carré**. Annuler à l'une de ces étapes ne change rien.
   - La photo est enregistrée dès la fin du recadrage. Elle est **copiée dans l'appli** : la supprimer de la galerie ne l'efface pas du profil.
-  - En cas d'échec : boîte « Photo non enregistrée », message « Impossible d'utiliser cette image. Essaie avec une autre. ».
+  - En cas d'échec : boîte « Photo non enregistrée », message « Essaie avec une autre image. ».
 - Sous lui, quand il y a une photo, un bouton **« Retirer »** (icône `trash-2`). Il demande confirmation :
-  - Titre : « Retirer la photo ? »
-  - Message : « Ton profil affichera de nouveau la flamme. »
+  - Titre : « Retirer la photo ? » (sans message)
   - Boutons : « Retirer », « Annuler ».
 
 **Pseudo**
@@ -666,54 +672,49 @@ Une carte avec la photo et le pseudo, tels qu'affichés dans l'onglet Profil.
 
 ### Section « Archives »
 
-Une carte avec deux liens en relief, puis une explication. Les listes peuvent être longues : chacune a sa propre page.
+Une carte avec deux liens en relief. Les listes peuvent être longues : chacune a sa propre page.
 
 - **« Entrainements archivés »** (icône `dumbbell`) et **« Exercices archivés »** (icône `biceps-flexed`). À droite, le nombre d'éléments archivés (orange, gris à 0), puis un chevron. Le nombre est recompté au retour sur la page.
-- Explication : « Un élément archivé n'est plus dans tes listes, mais ses séances et ses records sont gardés. Restaure-le pour le retrouver. »
 
 **Pages « Entrainements archivés » / « Exercices archivés »** (en-tête avec retour et ce titre)
-- Explication en haut de la liste :
-  - « Un entrainement restauré revient dans Mes entrainements, avec tout son historique. »
-  - « Un exercice restauré revient dans l'onglet Exercices et peut de nouveau être ajouté à un workout. »
 - Une carte par élément, par ordre alphabétique français : nom, et en dessous « 12 séances · dernière le 18 nov. 2026 » (tentatives comprises pour un exercice ; « Jamais réalisé » s'il n'a pas de séance). En bas de la carte, deux boutons côte à côte : **« Restaurer »** (icône `archive-restore`) et **« Supprimer »** (icône `trash-2`, texte rouge-orangé). Les cartes ne s'ouvrent pas.
 - **Restaurer** remet l'élément dans ses listes **tout de suite, sans confirmation** (rien n'est effacé, on peut l'archiver de nouveau). Sa carte s'efface et les suivantes remontent.
-- Exercice dont le nom est déjà pris par un exercice actif (un « Dips » neuf créé après l'archivage de l'ancien) : pas de restauration, boîte « « Dips » existe déjà » / « Un autre exercice porte déjà ce nom. Renomme-le depuis l'onglet Exercices, puis reviens restaurer celui-ci. ».
-- Échec : « Restauration impossible » / « Une erreur est survenue. Réessaie. ».
-- **Supprimer** efface l'élément **pour de bon**, avec ses séances, après confirmation : « Supprimer « Nom » ? » / « Son historique (12 séances) sera effacé, records et calendrier du Profil compris. Cette action est irréversible. » (sans la 1re phrase s'il n'a pas de séance), boutons « Annuler » et « Supprimer » (destructif). Sa carte s'efface.
+- Exercice dont le nom est déjà pris par un exercice actif (un « Dips » neuf créé après l'archivage de l'ancien) : pas de restauration, boîte « « Dips » existe déjà » / « Renomme d'abord l'exercice actif du même nom. ».
+- Échec : « Restauration impossible » / « Réessaie. ».
+- **Supprimer** efface l'élément **pour de bon**, avec ses séances, après confirmation : « Supprimer « Nom » ? » / « Ses 12 séances seront aussi effacées. Action irréversible. » (sans la 1re phrase s'il n'a pas de séance), boutons « Annuler » et « Supprimer » (destructif). Sa carte s'efface.
   - **Entrainement** : ses séances, ses blocs et ses objectifs partent avec lui. Les exercices qu'il utilisait restent.
-  - **Exercice** : seulement s'il ne fait partie d'**aucun entrainement**, archivés compris (un entrainement ne se modifie pas : il perdrait un bloc). Sinon, boîte « Impossible de supprimer « Nom » » / « Il fait partie de cet entrainement : « Push day ». » (jusqu'à 4 noms, puis « et N autres »), puis « Supprime d'abord cet entrainement. Un entrainement déjà réalisé s'archive depuis sa page, puis se supprime ici, dans Entrainements archivés. ». Supprimé, il emporte ses séries et ses tentatives (une tentative qui contenait aussi un autre exercice garde la série de celui-ci).
-  - Tout ou rien : en cas d'échec, « Suppression impossible » / « Une erreur est survenue. Rien n'a été supprimé. ».
+  - **Exercice** : seulement s'il ne fait partie d'**aucun entrainement**, archivés compris (un entrainement ne se modifie pas : il perdrait un bloc). Sinon, boîte « Impossible de supprimer « Nom » » / « Supprime d'abord cet entrainement : « Push day ». » (« ces entrainements », jusqu'à 4 noms, puis « et N autres »). Un entrainement déjà réalisé s'archive depuis sa page, puis se supprime ici. Supprimé, il emporte ses séries et ses tentatives (une tentative qui contenait aussi un autre exercice garde la série de celui-ci).
+  - Tout ou rien : en cas d'échec, « Suppression impossible » / « Rien n'a été supprimé. ».
 - Plus de 8 éléments : champ « Rechercher... » au-dessus de la liste (sans majuscules ni accents). Aucun résultat : « Aucun résultat pour « … ». ».
 - Liste vide : « Aucun entrainement archivé. » / « Aucun exercice archivé. ».
 
 ### Section « Données »
 
-Une carte avec trois boutons en relief (icône + texte), puis une explication.
+Une carte avec trois boutons en relief (icône + texte).
 
 - **« Sauvegarder mes données »** (icône `download`).
   - Ouvre le **sélecteur de dossier d'Android** (Téléchargements, Drive…). Annuler ne fait rien.
   - Écrit dans ce dossier un fichier **`callisthenie-sauvegarde-AAAA-MM-JJ.json`** qui contient **tout** : entrainements, exercices (archivés compris), séances, tentatives, élastiques, réglages, pseudo et photo de profil. Si le nom existe déjà, Android ajoute « (1) ».
-  - Réussite : boîte « Sauvegarde créée », message « Le fichier « … » est dans le dossier choisi. Garde-le en lieu sûr (Drive, ordinateur…). ».
-  - Échec : « Sauvegarde impossible », « Le fichier n'a pas pu être créé. Essaie avec un autre dossier. ».
+  - Réussite : boîte « Sauvegarde créée », message « « nom du fichier » ».
+  - Échec : « Sauvegarde impossible », « Essaie avec un autre dossier. ».
 - **« Charger une sauvegarde »** (icône `upload`).
   - Ouvre le **sélecteur de fichier d'Android** (tous types : selon l'appli qui l'a rangé, un .json n'est pas toujours reconnu). Annuler ne fait rien.
   - Le fichier est **entièrement vérifié et préparé** avant toute question. S'il ne convient pas, boîte « Sauvegarde non chargée » avec l'un de ces messages, et rien ne change :
     - « Ce fichier n'est pas une sauvegarde de l'appli. »
-    - « Cette sauvegarde est abîmée ou incomplète : elle ne peut pas être chargée. »
-    - « Cette sauvegarde vient d'une version plus récente de l'appli. Mets l'appli à jour pour la charger. »
-    - « Ce fichier est trop gros pour être une sauvegarde de l'appli. » (plus de 50 Mo)
+    - « Cette sauvegarde est abîmée ou incomplète. »
+    - « Mets l'appli à jour pour charger cette sauvegarde. » (sauvegarde d'une version plus récente)
+    - « Fichier trop gros pour être une sauvegarde. » (plus de 50 Mo)
     - « Ce fichier n'a pas pu être lu. »
   - Sinon, confirmation :
     - Titre : « Charger cette sauvegarde ? »
-    - Message : « Sauvegarde du 19 déc. 2026 : 4 entrainements, 23 exercices, 112 séances, 3 tentatives. » (tentatives seulement s'il y en a), puis « Elle remplacera toutes les données actuelles de l'appli. Pour les garder, fais d'abord une sauvegarde. »
+    - Message : « Sauvegarde du 19 déc. 2026 : 4 entrainements, 23 exercices, 112 séances, 3 tentatives. » (tentatives seulement s'il y en a), puis « Elle remplacera toutes tes données actuelles. »
     - Boutons : « Remplacer mes données », « Annuler ».
-  - Les données sont **remplacées** (pas fusionnées), d'un seul coup : en cas d'erreur, elles restent comme avant (« Une erreur est survenue. Tes données n'ont pas changé. »).
-  - Ensuite, l'appli **revient d'elle-même à l'Accueil**, tous les écrans relisant les nouvelles données (comme un redémarrage), et affiche la boîte « Sauvegarde chargée », « Tes données ont été remplacées par celles de la sauvegarde. », bouton « OK ».
+  - Les données sont **remplacées** (pas fusionnées), d'un seul coup : en cas d'erreur, elles restent comme avant (« Tes données n'ont pas changé. »).
+  - Ensuite, l'appli **revient d'elle-même à l'Accueil**, tous les écrans relisant les nouvelles données (comme un redémarrage), et affiche la boîte « Sauvegarde chargée » (sans message), bouton « OK ».
   - Une sauvegarde faite par une **version plus ancienne** de l'appli se charge normalement : elle est mise à niveau par les mêmes migrations qu'une vieille base.
-- Explication sous les deux boutons : « La sauvegarde est un fichier qui contient tout : entrainements, exercices, séances, élastiques, réglages et photo. Garde-le en lieu sûr pour tout retrouver, même sur un autre téléphone. »
 - Séparateur, puis **« Réinitialiser l'appli »** (icône `trash-2`, texte rouge-orangé).
-  - Confirmation : titre « Réinitialiser l'appli ? », message « Tous tes entrainements, exercices, séances, records, élastiques, réglages et ta photo seront définitivement effacés. » puis « Sans sauvegarde, ils seront perdus pour toujours. », boutons « Tout effacer », « Annuler ».
-  - Efface toutes les données, la photo et les anciennes copies de la base (voir ci-dessous), puis l'appli **revient d'elle-même à l'Accueil**, comme au premier lancement, et affiche la boîte « Appli réinitialisée », « Toutes les données ont été effacées : l'appli est comme au premier lancement. », bouton « OK ».
+  - Confirmation : titre « Réinitialiser l'appli ? », message « Toutes tes données seront effacées définitivement. », boutons « Tout effacer », « Annuler ».
+  - Efface toutes les données, la photo et les anciennes copies de la base (voir ci-dessous), puis l'appli **revient d'elle-même à l'Accueil**, comme au premier lancement, et affiche la boîte « Appli réinitialisée » (sans message), bouton « OK ».
 - Pendant une opération, les trois boutons sont grisés et le bouton concerné l'indique : « Sauvegarde en cours… », « Vérification en cours… », « Effacement… ».
 
 **Fin des copies automatiques.** Jusqu'à la 1.3.0, l'appli copiait la base avant chaque migration (« callisthenie-sauvegarde-v7.db »…). Ce n'est plus le cas : chaque migration reste annulée entièrement si elle échoue, et la sauvegarde se fait depuis cette section. Les anciennes copies restent sur le téléphone jusqu'à une réinitialisation.
@@ -732,7 +733,7 @@ Les sons ne sont pas des éléments visuels, mais ils accompagnent certains éta
 | Chrono d'un exercice temps qui atteint l'objectif (séance) | Bip « objectif atteint » |
 | Fin d'un repos (séance) | Bip « fin de repos » |
 
-Les sons se superposent à la musique d'une autre appli sans la couper. Chaque écran qui en joue a un bouton son on/off. Leur volume se règle dans Paramètres › Général (§12).
+Les sons se superposent à la musique d'une autre appli sans la couper. Chaque écran qui en joue a un bouton son on/off. Leur volume se règle dans Paramètres › Général (§12), où l'on peut aussi activer une **vibration** à chacun de ces moments (même son coupé).
 
 ---
 

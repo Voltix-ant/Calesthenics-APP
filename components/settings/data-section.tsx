@@ -54,10 +54,10 @@ export function DataSection() {
   };
 
   // Retour à l'accueil, chaque écran relisant les nouvelles données, puis
-  // message de confirmation (les boîtes de dialogue survivent au redémarrage)
-  const restart = (title: string, message: string) => {
+  // confirmation (les boîtes de dialogue survivent au redémarrage)
+  const restart = (title: string) => {
     restartApp();
-    showDialog({ title, message });
+    showDialog({ title });
   };
 
   const save = () =>
@@ -67,14 +67,13 @@ export function DataSection() {
         if (!name) return; // choix du dossier annulé
         showDialog({
           title: "Sauvegarde créée",
-          message: `Le fichier « ${name} » est dans le dossier choisi. Garde-le en lieu sûr (Drive, ordinateur…).`,
+          message: `« ${name} »`,
         });
       } catch (error) {
         console.warn("Sauvegarde impossible :", error);
         showDialog({
           title: "Sauvegarde impossible",
-          message:
-            "Le fichier n'a pas pu être créé. Essaie avec un autre dossier.",
+          message: "Essaie avec un autre dossier.",
         });
       }
     });
@@ -95,7 +94,7 @@ export function DataSection() {
           title: "Charger cette sauvegarde ?",
           message:
             `Sauvegarde du ${formatDate(prepared.exportedAt)} : ${content}.\n\n` +
-            "Elle remplacera toutes les données actuelles de l'appli. Pour les garder, fais d'abord une sauvegarde.",
+            "Elle remplacera toutes tes données actuelles.",
           buttons: [
             {
               text: "Remplacer mes données",
@@ -112,15 +111,11 @@ export function DataSection() {
                     );
                     showDialog({
                       title: "Sauvegarde non chargée",
-                      message:
-                        "Une erreur est survenue. Tes données n'ont pas changé.",
+                      message: "Tes données n'ont pas changé.",
                     });
                     return;
                   }
-                  restart(
-                    "Sauvegarde chargée",
-                    "Tes données ont été remplacées par celles de la sauvegarde.",
-                  );
+                  restart("Sauvegarde chargée");
                 }),
             },
             { text: "Annuler", style: "cancel", onPress: prepared.cancel },
@@ -135,7 +130,7 @@ export function DataSection() {
           message:
             error instanceof BackupError
               ? error.message
-              : "Une erreur est survenue. Tes données n'ont pas changé.",
+              : "Tes données n'ont pas changé.",
         });
       }
     });
@@ -143,9 +138,7 @@ export function DataSection() {
   const confirmReset = () =>
     showDialog({
       title: "Réinitialiser l'appli ?",
-      message:
-        "Tous tes entrainements, exercices, séances, records, élastiques, réglages et ta photo seront définitivement effacés.\n\n" +
-        "Sans sauvegarde, ils seront perdus pour toujours.",
+      message: "Toutes tes données seront effacées définitivement.",
       buttons: [
         {
           text: "Tout effacer",
@@ -158,15 +151,11 @@ export function DataSection() {
                 console.warn("Réinitialisation impossible :", error);
                 showDialog({
                   title: "Réinitialisation impossible",
-                  message:
-                    "Une erreur est survenue. Tes données n'ont pas changé.",
+                  message: "Tes données n'ont pas changé.",
                 });
                 return;
               }
-              restart(
-                "Appli réinitialisée",
-                "Toutes les données ont été effacées : l'appli est comme au premier lancement.",
-              );
+              restart("Appli réinitialisée");
             }),
         },
         { text: "Annuler", style: "cancel" },
@@ -200,11 +189,6 @@ export function DataSection() {
           onPress={load}
           disabled={task !== null}
         />
-        <Text style={styles.hint}>
-          La sauvegarde est un fichier qui contient tout : entrainements,
-          exercices, séances, élastiques, réglages et photo. Garde-le en lieu
-          sûr pour tout retrouver, même sur un autre téléphone.
-        </Text>
 
         <Neu variant="in-sm" style={styles.divider} />
 
@@ -270,6 +254,5 @@ const styles = StyleSheet.create({
   },
   disabled: { opacity: 0.5 },
   buttonText: { ...body(600), fontSize: 15, flexShrink: 1 },
-  hint: { ...body(400), fontSize: 13, color: colors.textTertiary },
   divider: { height: 4, borderRadius: 2, marginVertical: 4 },
 });

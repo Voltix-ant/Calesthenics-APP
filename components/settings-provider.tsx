@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { Vibration } from "react-native";
 
 import { getSetting, setSetting } from "@/utils/settings";
 
@@ -26,6 +27,8 @@ const DEFAULT_REST_BETWEEN_SETS = 60;
 const DEFAULT_REST_BLOCK = 90;
 /** 10 minutes au plus pour un repos proposé */
 export const MAX_DEFAULT_REST_SECONDS = 600;
+/** Vibrations activées par défaut (1 = oui, 0 = non) */
+const DEFAULT_VIBRATIONS = 1;
 
 type SettingsValue = {
   /**
@@ -53,6 +56,12 @@ type SettingsValue = {
    */
   restBlockSeconds: number;
   setRestBlockSeconds: (seconds: number) => void;
+  /**
+   * Le téléphone vibre avec les sons de séance (décompte, objectif atteint,
+   * fin de repos), même quand le son de l'écran est coupé.
+   */
+  vibrationsEnabled: boolean;
+  setVibrationsEnabled: (enabled: boolean) => void;
 };
 
 const SettingsContext = createContext<SettingsValue | null>(null);
@@ -86,6 +95,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     DEFAULT_REST_BLOCK,
     clampRest,
   );
+  const [vibrations, setVibrations] = useStoredNumber(
+    "vibrations",
+    DEFAULT_VIBRATIONS,
+    clampFlag,
+  );
 
   return (
     <SettingsContext.Provider
@@ -98,6 +112,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setRestBetweenSets,
         restBlockSeconds,
         setRestBlockSeconds,
+        vibrationsEnabled: vibrations === 1,
+        setVibrationsEnabled: (enabled) => setVibrations(enabled ? 1 : 0),
       }}
     >
       {children}
@@ -151,6 +167,38 @@ function clampCountdown(seconds: number) {
 
 function clampRest(seconds: number) {
   return Math.min(MAX_DEFAULT_REST_SECONDS, Math.max(0, Math.round(seconds)));
+}
+
+function clampFlag(value: number) {
+  return value === 0 ? 0 : 1;
+}
+
+// ---- Vibrations ----
+// Sur Android, un motif alterne attente et vibration, en millisecondes
+// ([attente, vibration, attente, vibration…]).
+const VIBRATION_PATTERNS = {
+  /** Chaque seconde de la fin du décompte (5, 4, 3, 2, 1) */
+  tick: [0, 40],
+  /** Fin du décompte : c'est parti */
+  go: [0, 350],
+  /** Objectif atteint pendant un exercice en temps */
+  goal: [0, 200, 120, 200],
+  /** Fin du repos */
+  restEnd: [0, 400, 150, 400],
+};
+
+export type VibrationKind = keyof typeof VIBRATION_PATTERNS;
+
+/**
+ * Vibrations de séance. `vibrate` ne fait rien si elles sont coupées dans
+ * les Paramètres.
+ */
+export function useVibration() {
+  const { vibrationsEnabled } = useSettings();
+  const vibrate = (kind: VibrationKind) => {
+    if (vibrationsEnabled) Vibration.vibrate(VIBRATION_PATTERNS[kind]);
+  };
+  return { vibrationsEnabled, vibrate };
 }
 
 /**

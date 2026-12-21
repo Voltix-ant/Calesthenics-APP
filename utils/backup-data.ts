@@ -79,11 +79,9 @@ export class BackupError extends Error {}
 
 export const BACKUP_MESSAGES = {
   notABackup: "Ce fichier n'est pas une sauvegarde de l'appli.",
-  damaged:
-    "Cette sauvegarde est abîmée ou incomplète : elle ne peut pas être chargée.",
-  newer:
-    "Cette sauvegarde vient d'une version plus récente de l'appli. Mets l'appli à jour pour la charger.",
-  tooBig: "Ce fichier est trop gros pour être une sauvegarde de l'appli.",
+  damaged: "Cette sauvegarde est abîmée ou incomplète.",
+  newer: "Mets l'appli à jour pour charger cette sauvegarde.",
+  tooBig: "Fichier trop gros pour être une sauvegarde.",
   unreadable: "Ce fichier n'a pas pu être lu.",
 };
 
