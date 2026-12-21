@@ -21,6 +21,11 @@ const DEFAULT_SFX_VOLUME = 1;
 /** Décompte par défaut avant un chrono, en secondes */
 const DEFAULT_COUNTDOWN_SECONDS = 5;
 export const MAX_COUNTDOWN_SECONDS = 60;
+/** Repos proposés par défaut, en secondes (les valeurs d'avant ce réglage) */
+const DEFAULT_REST_BETWEEN_SETS = 60;
+const DEFAULT_REST_BLOCK = 90;
+/** 10 minutes au plus pour un repos proposé */
+export const MAX_DEFAULT_REST_SECONDS = 600;
 
 type SettingsValue = {
   /**
@@ -36,6 +41,18 @@ type SettingsValue = {
    */
   countdownSeconds: number;
   setCountdownSeconds: (seconds: number) => void;
+  /**
+   * Repos entre les séries proposé quand on ajoute un exercice à un
+   * entrainement. De 0 à MAX_DEFAULT_REST_SECONDS.
+   */
+  restBetweenSets: number;
+  setRestBetweenSets: (seconds: number) => void;
+  /**
+   * Durée proposée quand on ajoute un bloc « Repos » à un entrainement. De 0
+   * à MAX_DEFAULT_REST_SECONDS.
+   */
+  restBlockSeconds: number;
+  setRestBlockSeconds: (seconds: number) => void;
 };
 
 const SettingsContext = createContext<SettingsValue | null>(null);
@@ -49,42 +66,72 @@ export function useSettings() {
 }
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const db = useSQLiteContext();
-  const [sfxVolume, setSfxVolumeState] = useState(DEFAULT_SFX_VOLUME);
-  const [countdownSeconds, setCountdownSecondsState] = useState(
-    DEFAULT_COUNTDOWN_SECONDS,
+  const [sfxVolume, setSfxVolume] = useStoredNumber(
+    "sfx_volume",
+    DEFAULT_SFX_VOLUME,
+    clampVolume,
   );
-
-  useEffect(() => {
-    getSetting(db, "sfx_volume").then((stored) => {
-      const volume = parseStored(stored);
-      if (volume !== null) setSfxVolumeState(clampVolume(volume));
-    });
-    getSetting(db, "countdown_seconds").then((stored) => {
-      const seconds = parseStored(stored);
-      if (seconds !== null) setCountdownSecondsState(clampCountdown(seconds));
-    });
-  }, [db]);
-
-  const setSfxVolume = (volume: number) => {
-    const clamped = clampVolume(volume);
-    setSfxVolumeState(clamped);
-    setSetting(db, "sfx_volume", String(clamped));
-  };
-
-  const setCountdownSeconds = (seconds: number) => {
-    const clamped = clampCountdown(seconds);
-    setCountdownSecondsState(clamped);
-    setSetting(db, "countdown_seconds", String(clamped));
-  };
+  const [countdownSeconds, setCountdownSeconds] = useStoredNumber(
+    "countdown_seconds",
+    DEFAULT_COUNTDOWN_SECONDS,
+    clampCountdown,
+  );
+  const [restBetweenSets, setRestBetweenSets] = useStoredNumber(
+    "rest_between_sets_seconds",
+    DEFAULT_REST_BETWEEN_SETS,
+    clampRest,
+  );
+  const [restBlockSeconds, setRestBlockSeconds] = useStoredNumber(
+    "rest_block_seconds",
+    DEFAULT_REST_BLOCK,
+    clampRest,
+  );
 
   return (
     <SettingsContext.Provider
-      value={{ sfxVolume, setSfxVolume, countdownSeconds, setCountdownSeconds }}
+      value={{
+        sfxVolume,
+        setSfxVolume,
+        countdownSeconds,
+        setCountdownSeconds,
+        restBetweenSets,
+        setRestBetweenSets,
+        restBlockSeconds,
+        setRestBlockSeconds,
+      }}
     >
       {children}
     </SettingsContext.Provider>
   );
+}
+
+/**
+ * Réglage numérique : valeur par défaut tout de suite, remplacée par celle
+ * de la base dès qu'elle est lue. Chaque changement est borné par `clamp`,
+ * puis enregistré.
+ */
+function useStoredNumber(
+  key: string,
+  defaultValue: number,
+  clamp: (value: number) => number,
+) {
+  const db = useSQLiteContext();
+  const [value, setValue] = useState(defaultValue);
+
+  useEffect(() => {
+    getSetting(db, key).then((stored) => {
+      const parsed = parseStored(stored);
+      if (parsed !== null) setValue(clamp(parsed));
+    });
+  }, [db, key, clamp]);
+
+  const update = (next: number) => {
+    const clamped = clamp(next);
+    setValue(clamped);
+    setSetting(db, key, String(clamped));
+  };
+
+  return [value, update] as const;
 }
 
 /** Nombre enregistré, ou null si absent ou illisible */
@@ -100,6 +147,10 @@ function clampVolume(volume: number) {
 
 function clampCountdown(seconds: number) {
   return Math.min(MAX_COUNTDOWN_SECONDS, Math.max(0, Math.round(seconds)));
+}
+
+function clampRest(seconds: number) {
+  return Math.min(MAX_DEFAULT_REST_SECONDS, Math.max(0, Math.round(seconds)));
 }
 
 /**

@@ -4,6 +4,7 @@ import {
 } from "@/components/exercise-picker-modal";
 import { KeyboardAvoidingContainer } from "@/components/keyboard-avoiding-container";
 import { BandSelect } from "@/components/load/band-select";
+import { useSettings } from "@/components/settings-provider";
 import { useDialog } from "@/components/ui/dialog";
 import { WeightInput } from "@/components/load/weight-input";
 import type { LoadType } from "@/types/exercise";
@@ -58,13 +59,15 @@ export type BlockDraft =
 /** Index du 2e repos d'une paire de repos qui se suivent, ou -1 */
 const adjacentRestIndex = (blocks: BlockDraft[]) =>
   blocks.findIndex(
-    (block, i) => i > 0 && block.type === "rest" && blocks[i - 1].type === "rest",
+    (block, i) =>
+      i > 0 && block.type === "rest" && blocks[i - 1].type === "rest",
   );
 
 /** Nombre de paires de repos qui se suivent */
 const adjacentRestCount = (blocks: BlockDraft[]) =>
   blocks.filter(
-    (block, i) => i > 0 && block.type === "rest" && blocks[i - 1].type === "rest",
+    (block, i) =>
+      i > 0 && block.type === "rest" && blocks[i - 1].type === "rest",
   ).length;
 
 /**
@@ -377,6 +380,9 @@ export function WorkoutForm({
   const [pickerVisible, setPickerVisible] = useState(false);
   const [saving, setSaving] = useState(false);
   const showDialog = useDialog();
+  // Repos proposés pour un nouveau bloc (Paramètres › Séances). Les blocs
+  // déjà là, y compris ceux d'un entrainement dupliqué, gardent les leurs.
+  const { restBetweenSets, restBlockSeconds } = useSettings();
 
   const idCounter = useRef(0);
   const generateId = () => `local-${idCounter.current++}`;
@@ -391,7 +397,7 @@ export function WorkoutForm({
       exerciseName: exercise.name,
       exerciseType: exercise.type,
       loadType: exercise.load_type,
-      restBetweenSets: 60,
+      restBetweenSets,
       sets: [
         {
           id: generateId(),
@@ -414,7 +420,7 @@ export function WorkoutForm({
     const newBlock: BlockDraft = {
       id: generateId(),
       type: "rest",
-      restSeconds: 90,
+      restSeconds: restBlockSeconds,
     };
     setBlocks((prev) => [...prev, newBlock]);
   };

@@ -44,7 +44,7 @@ export function HoldButton({
 
   const start = () => {
     stop(); // sécurité : on repart toujours de zéro
-    onAdjust(delta); // 1er appui : on change tout de suite de 1
+    onAdjust(delta); // 1er appui : on change tout de suite
     timeoutRef.current = setTimeout(() => {
       // si le doigt reste appuyé, on répète
       intervalRef.current = setInterval(
@@ -74,9 +74,10 @@ export function HoldButton({
 }
 
 /**
- * Réglage d'une valeur : − / champ / +. Un appui change la valeur de 1, un
- * appui maintenu répète. Le champ se modifie aussi au clavier.
- * `onAdjust` reçoit l'écart (+1 / −1) : le parent applique la limite à 0.
+ * Réglage d'une valeur : − / champ / +. Un appui change la valeur de `step`
+ * (1 par défaut), un appui maintenu répète. Le champ se modifie aussi au
+ * clavier. `onAdjust` reçoit l'écart (+step / −step) : le parent applique
+ * les limites.
  */
 export function Stepper({
   value,
@@ -84,6 +85,7 @@ export function Stepper({
   onAdjust,
   accessibilityLabel = "Valeur réalisée",
   compact = false,
+  step = 1,
 }: {
   value: number;
   onChange: (value: number) => void;
@@ -92,13 +94,15 @@ export function Stepper({
   accessibilityLabel?: string;
   /** Version réduite, pour les Paramètres */
   compact?: boolean;
+  /** Écart d'un appui sur − / + (1 par défaut) */
+  step?: number;
 }) {
   return (
     <View style={[styles.row, compact && styles.rowCompact]}>
       <HoldButton
-        delta={-1}
+        delta={-step}
         onAdjust={onAdjust}
-        accessibilityLabel="Retirer 1"
+        accessibilityLabel={`Retirer ${step}`}
         compact={compact}
       />
       <IntegerInput
@@ -109,9 +113,9 @@ export function Stepper({
         accessibilityLabel={accessibilityLabel}
       />
       <HoldButton
-        delta={1}
+        delta={step}
         onAdjust={onAdjust}
-        accessibilityLabel="Ajouter 1"
+        accessibilityLabel={`Ajouter ${step}`}
         compact={compact}
       />
     </View>

@@ -47,6 +47,17 @@ import {
 
 /** Délai sans frappe avant d'enregistrer le pseudo */
 const PSEUDO_SAVE_DELAY = 600;
+/** Écart des boutons − / + des repos, en secondes */
+const REST_STEP = 5;
+
+/**
+ * Repos après un appui sur − / + : passe au multiple de 5 voisin (62 → 65
+ * ou 60), pour retomber vite sur des valeurs rondes après une saisie.
+ */
+const stepRest = (value: number, delta: number) =>
+  delta > 0
+    ? Math.floor(value / REST_STEP) * REST_STEP + REST_STEP
+    : Math.ceil(value / REST_STEP) * REST_STEP - REST_STEP;
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();
@@ -67,6 +78,10 @@ export default function SettingsScreen() {
     setSfxVolume: setVolume,
     countdownSeconds,
     setCountdownSeconds,
+    restBetweenSets,
+    setRestBetweenSets,
+    restBlockSeconds,
+    setRestBlockSeconds,
   } = useSettings();
   // Valeur pendant le glissement (null : pas de glissement en cours). Le
   // volume n'est enregistré et appliqué qu'au lâcher du curseur.
@@ -265,6 +280,46 @@ export default function SettingsScreen() {
                     Exercices en temps des séances et des tentatives. C'est
                     aussi la valeur de départ de l'onglet Chrono, qu'on peut y
                     changer avant chaque chrono.
+                  </Text>
+                </View>
+
+                {/* Repos proposés à la création d'un bloc */}
+                <View style={styles.field}>
+                  <Text style={styles.label}>Repos entre les séries</Text>
+                  <View style={styles.stepperRow}>
+                    <Stepper
+                      compact
+                      step={REST_STEP}
+                      value={restBetweenSets}
+                      onChange={setRestBetweenSets}
+                      onAdjust={(delta) =>
+                        setRestBetweenSets(stepRest(restBetweenSets, delta))
+                      }
+                      accessibilityLabel="Repos entre les séries, en secondes"
+                    />
+                    <Text style={styles.unit}>s</Text>
+                  </View>
+                </View>
+
+                <View style={styles.field}>
+                  <Text style={styles.label}>Durée d'un bloc repos</Text>
+                  <View style={styles.stepperRow}>
+                    <Stepper
+                      compact
+                      step={REST_STEP}
+                      value={restBlockSeconds}
+                      onChange={setRestBlockSeconds}
+                      onAdjust={(delta) =>
+                        setRestBlockSeconds(stepRest(restBlockSeconds, delta))
+                      }
+                      accessibilityLabel="Durée d'un bloc repos, en secondes"
+                    />
+                    <Text style={styles.unit}>s</Text>
+                  </View>
+                  <Text style={styles.hint}>
+                    Valeurs proposées quand tu ajoutes un exercice ou un repos à
+                    un entrainement. Tu peux toujours les changer bloc par bloc
+                    ; les entrainements déjà créés ne changent pas.
                   </Text>
                 </View>
               </Neu>

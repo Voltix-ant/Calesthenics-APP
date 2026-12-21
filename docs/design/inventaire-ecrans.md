@@ -165,7 +165,7 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
   - **Une ligne par série** : libellé « Série N », un champ numérique (l'objectif), l'unité (« reps » ou « sec » selon le type d'exercice). S'il y a plus d'une série, chaque ligne a aussi un **bouton ✕** pour supprimer cette série.
   - **Bouton « + Ajouter une série »** : ajoute une série, préremplie avec l'objectif de la dernière série.
   - **Ligne « Repos entre séries »** : champ numérique + unité « sec ».
-  - Valeurs par défaut quand on ajoute un exercice : 1 série, objectif 10 reps ou 30 sec selon le type, 60 sec de repos entre séries.
+  - Valeurs par défaut quand on ajoute un exercice : 1 série, objectif 10 reps ou 30 sec selon le type, et le repos entre séries réglé dans Paramètres › Séances (60 sec au départ).
   - **Exercice chargé** : sous chaque ligne de série, alignée sur le champ de l'objectif, une ligne de charge :
     - lesté : champ numérique décimal (« 22,5 ») + « kg ajoutés » ;
     - élastique : menu de choix d'élastique (voir « Choix d'un élastique »).
@@ -173,7 +173,7 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
 - **Bloc repos**
   - Titre : numéro + « Repos » (ex. « 3. Repos »).
   - **Boutons ↑, ↓ et ✕** (mêmes actions que pour un bloc exercice).
-  - **Ligne « Durée »** : champ numérique + unité « sec ». Vaut 90 par défaut.
+  - **Ligne « Durée »** : champ numérique + unité « sec ». Vaut au départ la durée réglée dans Paramètres › Séances (90 sec au départ).
   - Les blocs exercice et repos doivent pouvoir se distinguer l'un de l'autre.
 
 **Actions**
@@ -627,7 +627,7 @@ Une carte avec un réglage pour l'instant.
 
 ### Section « Séances »
 
-Une carte avec un réglage pour l'instant.
+Une carte avec trois réglages.
 
 **Décompte avant un chrono**
 - Libellé « Décompte avant un chrono », puis un réglage − / champ / + (le même que dans la phase Révision d'une séance, en plus petit), suivi de l'unité « s ».
@@ -635,6 +635,13 @@ Une carte avec un réglage pour l'instant.
 - Enregistré **à chaque changement**.
 - Sous le réglage : « Exercices en temps des séances et des tentatives. C'est aussi la valeur de départ de l'onglet Chrono, qu'on peut y changer avant chaque chrono. »
 - Il fixe la durée du décompte des exercices en temps (séances et tentatives, §5.1), et la valeur proposée par l'onglet Chrono (§6). À 0, le chrono part directement.
+
+**Repos entre les séries** et **Durée d'un bloc repos**
+- Même réglage − / champ / + suivi de « s », sous les libellés « Repos entre les séries » et « Durée d'un bloc repos ».
+- De **0 à 600 s** (10 min), **60 s** et **90 s par défaut** (les valeurs d'avant ce réglage). Un appui sur − ou + passe au **multiple de 5 voisin** (62 → 65 ou 60), un appui maintenu répète ; au clavier, n'importe quelle valeur (trop grande : ramenée à 600).
+- Enregistrés **à chaque changement**.
+- Sous les deux : « Valeurs proposées quand tu ajoutes un exercice ou un repos à un entrainement. Tu peux toujours les changer bloc par bloc ; les entrainements déjà créés ne changent pas. »
+- Ce sont les valeurs de départ d'un **nouveau** bloc dans la création ou la duplication (§2, §4). Les blocs existants, ceux d'un entrainement dupliqué compris, gardent les leurs.
 
 ### Section « Profil »
 

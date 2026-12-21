@@ -6,7 +6,9 @@ import type { SQLiteDatabase } from "expo-sqlite";
 // Clés utilisées :
 // - "pseudo", "photo" : profil (utils/profile.ts) ;
 // - "sfx_volume" : volume des sons, de 0 à 1 (components/settings-provider.tsx) ;
-// - "countdown_seconds" : décompte avant un chrono, en secondes (idem).
+// - "countdown_seconds" : décompte avant un chrono, en secondes (idem) ;
+// - "rest_between_sets_seconds", "rest_block_seconds" : repos proposés à la
+//   création d'un bloc d'entrainement, en secondes (idem).
 
 export async function getSetting(db: SQLiteDatabase, key: string) {
   const row = await db.getFirstAsync<{ value: string }>(
