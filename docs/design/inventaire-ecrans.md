@@ -609,6 +609,20 @@ Pas d'en-tête natif : l'écran affiche son propre titre. Il défile si l'écran
 
 L'activité se recharge chaque fois qu'on revient sur l'onglet, par exemple après une séance.
 
+**Carte « Derniers records »**, sous l'activité :
+- **Titre** : « Derniers records ».
+- Les **3 derniers records battus**, du plus récent au plus ancien, séparés par un filet. Chaque ligne :
+  - à gauche, un trophée orange dans un petit creux ;
+  - le nom de l'exercice (coupé par « … » s'il est trop long), et dessous le record et sa date : « Charge max · 18 déc. », « Volume max · 9 déc. » ou « Record · 9 déc. » (avec l'année si ce n'est pas l'année en cours) ;
+  - à droite, la nouvelle valeur en dégradé feu (« +32 kg × 3 », « −15 kg × 4 », « 42 reps », « 45 sec »), et dessous « avant +30 kg × 3 ».
+  - **Appui** → page de l'exercice (§9).
+- Ce sont les records de la page d'un exercice (§9), toutes séances et tentatives confondues : **Charge max** et **Volume max** pour un exercice chargé, **Record** sinon.
+  - Un record est **battu** quand une séance fait strictement mieux que le record d'avant. La toute première séance d'un exercice n'en bat aucun ; une égalité non plus.
+  - Une séance qui bat la charge max et le volume max n'a qu'une ligne, « Charge max ».
+  - Les exercices archivés et les séries à charge inconnue (§10) ne comptent pas.
+- **Aucun record battu** : un trophée gris, « Aucun record battu pour l'instant. », puis « Dès que tu dépasses une de tes meilleures perfs, elle s'affiche ici. ».
+- Rechargée à chaque retour sur l'onglet.
+
 **Variantes dessinées** : `Profil` (année active, un jour choisi), `Profil-vide` (aucune séance dans l'année).
 
 ---

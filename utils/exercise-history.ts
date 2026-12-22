@@ -35,7 +35,8 @@ export type ExerciseHistory = {
   sessionCount: number;
 };
 
-type Row = {
+/** Une série réalisée, telle que lue en base */
+export type HistoryRow = {
   session_id: number;
   performed_at: string;
   workout_id: number | null;
@@ -54,7 +55,7 @@ export async function loadExerciseHistory(
 ): Promise<ExerciseHistory> {
   // Du plus ancien au plus récent : en cas d'égalité, un record garde la
   // première date où il a été atteint
-  const rows = await db.getAllAsync<Row>(
+  const rows = await db.getAllAsync<HistoryRow>(
     `SELECT s.id AS session_id, s.performed_at, s.workout_id,
             w.name AS workout_name,
             sp.actual_value, sp.load_kg, sp.band_id,
@@ -67,7 +68,17 @@ export async function loadExerciseHistory(
      ORDER BY s.performed_at, s.id, sp.set_number`,
     exerciseId,
   );
+  return historyFromRows(rows, loadType);
+}
 
+/**
+ * Historique d'un exercice à partir de ses séries, du plus ancien au plus
+ * récent. Sert aussi aux derniers records du Profil (utils/recent-records.ts).
+ */
+export function historyFromRows(
+  rows: HistoryRow[],
+  loadType: LoadType,
+): ExerciseHistory {
   // Les séries à charge inconnue (faites avant un passage sur élastique) ne
   // comptent que dans le nombre de séances : ni records, ni graphique
   const known = rows.filter((row) => row.load_unknown === 0);

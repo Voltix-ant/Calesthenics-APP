@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActivityCalendar } from "@/components/profile/activity-calendar";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { RecentRecords } from "@/components/profile/recent-records";
 import { WeekFlame } from "@/components/profile/week-flame";
 import { useSettings } from "@/components/settings-provider";
 import { GradientText } from "@/components/ui/gradient-text";
@@ -16,14 +17,15 @@ import { RiseOnTab } from "@/components/ui/rise-on-tab";
 import { colors, display, pressed, screenTop } from "@/constants/theme";
 import { loadActivity, type ActivityByDay } from "@/utils/activity";
 import { loadProfile, type Profile } from "@/utils/profile";
+import { loadBeatenRecords, type BeatenRecord } from "@/utils/recent-records";
 import {
   computeWeekStreak,
   loadSessionsByWeek,
   type SessionsByWeek,
 } from "@/utils/streak";
 
-// Onglet Profil (inventaire §11) : photo, pseudo, flamme des semaines et
-// calendrier d'activité.
+// Onglet Profil (inventaire §11) : photo, pseudo, flamme des semaines,
+// calendrier d'activité et derniers records.
 // La photo et le pseudo se règlent dans la page Paramètres (bouton ⚙).
 
 export default function ProfileScreen() {
@@ -34,6 +36,7 @@ export default function ProfileScreen() {
 
   const [activity, setActivity] = useState<ActivityByDay | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [records, setRecords] = useState<BeatenRecord[] | null>(null);
   const [sessionsByWeek, setSessionsByWeek] = useState<SessionsByWeek | null>(
     null,
   );
@@ -51,6 +54,7 @@ export default function ProfileScreen() {
     loadActivity(db).then(setActivity);
     loadProfile(db).then(setProfile);
     loadSessionsByWeek(db).then(setSessionsByWeek);
+    loadBeatenRecords(db).then(setRecords);
   });
 
   return (
@@ -113,6 +117,12 @@ export default function ProfileScreen() {
             <ActivityCalendar activity={activity} />
           </RiseOnTab>
         )}
+
+        {records && (
+          <RiseOnTab delay={120} style={styles.stretch}>
+            <RecentRecords records={records} />
+          </RiseOnTab>
+        )}
       </View>
     </ScrollView>
   );
@@ -155,4 +165,5 @@ const styles = StyleSheet.create({
   pseudoEmpty: { color: colors.textTertiary },
   hidden: { opacity: 0 },
   activity: { alignSelf: "stretch" },
+  stretch: { alignSelf: "stretch" },
 });
