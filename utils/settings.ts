@@ -10,6 +10,8 @@ import type { SQLiteDatabase } from "expo-sqlite";
 // - "rest_between_sets_seconds", "rest_block_seconds" : repos proposés à la
 //   création d'un bloc d'entrainement, en secondes (idem) ;
 // - "vibrations" : 1 = activées, 0 = coupées (idem) ;
+// - "weekly_sessions_target" : séances par semaine pour la flamme du Profil
+//   (components/settings-provider.tsx) ;
 // - "last_backup_at" : date ISO de la dernière sauvegarde faite ou chargée
 //   (utils/backup.ts), propre au téléphone : jamais exportée.
 

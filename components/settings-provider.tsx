@@ -29,6 +29,9 @@ const DEFAULT_REST_BLOCK = 90;
 export const MAX_DEFAULT_REST_SECONDS = 600;
 /** Vibrations activées par défaut (1 = oui, 0 = non) */
 const DEFAULT_VIBRATIONS = 1;
+/** Séances par semaine pour garder la flamme du Profil */
+const DEFAULT_WEEKLY_TARGET = 3;
+export const MAX_WEEKLY_TARGET = 7;
 
 type SettingsValue = {
   /**
@@ -62,6 +65,12 @@ type SettingsValue = {
    */
   vibrationsEnabled: boolean;
   setVibrationsEnabled: (enabled: boolean) => void;
+  /**
+   * Séances d'entrainement à faire dans une semaine pour qu'elle compte dans
+   * la flamme du Profil (utils/streak.ts). De 1 à MAX_WEEKLY_TARGET.
+   */
+  weeklyTarget: number;
+  setWeeklyTarget: (sessions: number) => void;
 };
 
 const SettingsContext = createContext<SettingsValue | null>(null);
@@ -100,6 +109,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     DEFAULT_VIBRATIONS,
     clampFlag,
   );
+  const [weeklyTarget, setWeeklyTarget] = useStoredNumber(
+    "weekly_sessions_target",
+    DEFAULT_WEEKLY_TARGET,
+    clampWeeklyTarget,
+  );
 
   return (
     <SettingsContext.Provider
@@ -114,6 +128,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setRestBlockSeconds,
         vibrationsEnabled: vibrations === 1,
         setVibrationsEnabled: (enabled) => setVibrations(enabled ? 1 : 0),
+        weeklyTarget,
+        setWeeklyTarget,
       }}
     >
       {children}
@@ -167,6 +183,10 @@ function clampCountdown(seconds: number) {
 
 function clampRest(seconds: number) {
   return Math.min(MAX_DEFAULT_REST_SECONDS, Math.max(0, Math.round(seconds)));
+}
+
+function clampWeeklyTarget(sessions: number) {
+  return Math.min(MAX_WEEKLY_TARGET, Math.max(1, Math.round(sessions)));
 }
 
 function clampFlag(value: number) {

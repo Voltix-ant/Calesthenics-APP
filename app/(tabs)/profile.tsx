@@ -8,14 +8,22 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActivityCalendar } from "@/components/profile/activity-calendar";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { WeekFlame } from "@/components/profile/week-flame";
+import { useSettings } from "@/components/settings-provider";
 import { GradientText } from "@/components/ui/gradient-text";
 import { Neu } from "@/components/ui/neu";
 import { RiseOnTab } from "@/components/ui/rise-on-tab";
 import { colors, display, pressed, screenTop } from "@/constants/theme";
 import { loadActivity, type ActivityByDay } from "@/utils/activity";
 import { loadProfile, type Profile } from "@/utils/profile";
+import {
+  computeWeekStreak,
+  loadSessionsByWeek,
+  type SessionsByWeek,
+} from "@/utils/streak";
 
-// Onglet Profil (inventaire §11) : photo, pseudo et calendrier d'activité.
+// Onglet Profil (inventaire §11) : photo, pseudo, flamme des semaines et
+// calendrier d'activité.
 // La photo et le pseudo se règlent dans la page Paramètres (bouton ⚙).
 
 export default function ProfileScreen() {
@@ -26,6 +34,15 @@ export default function ProfileScreen() {
 
   const [activity, setActivity] = useState<ActivityByDay | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [sessionsByWeek, setSessionsByWeek] = useState<SessionsByWeek | null>(
+    null,
+  );
+  // Objectif lu à chaque rendu : la flamme suit tout de suite un changement
+  // dans les Paramètres
+  const { weeklyTarget } = useSettings();
+  const streak = sessionsByWeek
+    ? computeWeekStreak(sessionsByWeek, weeklyTarget)
+    : null;
 
   // Recharge à chaque retour sur l'onglet (une séance a pu être faite, le
   // profil a pu changer dans les Paramètres).
@@ -33,6 +50,7 @@ export default function ProfileScreen() {
   useFocusEffect(() => {
     loadActivity(db).then(setActivity);
     loadProfile(db).then(setProfile);
+    loadSessionsByWeek(db).then(setSessionsByWeek);
   });
 
   return (
@@ -78,6 +96,13 @@ export default function ProfileScreen() {
             >
               Pseudo
             </Text>
+          )}
+          {streak && (
+            <WeekFlame
+              weeks={streak.current}
+              thisWeek={streak.thisWeek}
+              target={weeklyTarget}
+            />
           )}
         </RiseOnTab>
 

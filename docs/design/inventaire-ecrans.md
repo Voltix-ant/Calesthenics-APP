@@ -567,6 +567,18 @@ Pas d'en-tête natif : l'écran affiche son propre titre. Il défile si l'écran
   - Sans pseudo : le mot « Pseudo » en gris (texte tertiaire), sans autre explication.
 - La photo et le pseudo se règlent dans la page Paramètres (§12). Ils sont relus à chaque retour sur l'onglet.
 
+**Flamme des semaines**, sous le pseudo (maquettes `Profil` et `Profil-vide`) :
+- **Pastille en relief** : petite flamme, nombre de semaines d'affilée, « semaines d'affilée » (« semaine » à 0 ou 1).
+  - Allumée (1 semaine et plus) : flamme en dégradé feu avec une lueur, nombre en dégradé feu.
+  - Éteinte (0) : flamme grise, nombre et texte gris.
+- Dessous, **la semaine en cours** : une barre de segments, **un par séance de l'objectif** (allumés en dégradé feu à mesure des séances), et **en dessous** « **2 / 3** séances cette semaine » (le même texte flamme éteinte ; sous les segments plutôt qu'à côté, comme dans la maquette, car avec 7 séances la ligne déborde). Au-delà de l'objectif, tous les segments sont allumés et le compte continue (« 4 / 3 »).
+- Pour les lecteurs d'écran : « Flamme : 12 semaines d'affilée. Cette semaine : 2 séances sur 3. »
+- **Règle** :
+  - Une semaine va du **lundi au dimanche**, en heure locale. Elle compte si elle a au moins N **séances d'entrainement** (N = « Séances par semaine », Paramètres › Séances, 3 par défaut). Les tentatives ne comptent pas.
+  - La flamme = nombre de semaines d'affilée qui ont compté, jusqu'à la semaine dernière. **La semaine en cours ne l'éteint jamais** : elle s'ajoute dès que l'objectif est atteint. Une semaine ratée (finie sous l'objectif) remet à 0.
+  - Changer l'objectif recalcule toute la flamme avec le nouvel objectif, semaines passées comprises.
+  - La meilleure flamme est déjà calculée (pour la future carte « Statistiques »), pas encore affichée.
+
 **Carte « Activité »**
 - **Titre** : « Activité ».
 - **Sélecteur d'année**, à droite du titre : flèche ‹, l'année (« 2026 »), flèche ›. On remonte jusqu'à l'année de la première séance ; on ne dépasse pas l'année en cours. Une flèche qui ne mène nulle part est grisée et inactive. Pour les lecteurs d'écran : « Année précédente, 2025 », « Année suivante, 2027 ».
@@ -634,7 +646,12 @@ Une carte avec deux réglages.
 
 ### Section « Séances »
 
-Une carte avec trois réglages.
+Une carte avec quatre réglages.
+
+**Séances par semaine**
+- Libellé « Séances par semaine », réglage − / champ / + (sans unité). De **1 à 7**, **3 par défaut**, enregistré à chaque changement.
+- Dessous : « Pour garder ta flamme. »
+- Nombre de séances d'entrainement à faire dans une semaine pour qu'elle compte dans la flamme du Profil (§11). Le Profil suit tout de suite un changement.
 
 **Décompte avant un chrono**
 - Libellé « Décompte avant un chrono », puis un réglage − / champ / + (le même que dans la phase Révision d'une séance, en plus petit), suivi de l'unité « s ».

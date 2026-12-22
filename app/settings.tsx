@@ -90,6 +90,8 @@ export default function SettingsScreen() {
     setRestBlockSeconds,
     vibrationsEnabled,
     setVibrationsEnabled,
+    weeklyTarget,
+    setWeeklyTarget,
   } = useSettings();
   const { vibrate } = useVibration();
   // Valeur pendant le glissement (null : pas de glissement en cours). Le
@@ -295,6 +297,19 @@ export default function SettingsScreen() {
               </Text>
 
               <Neu variant="up" style={styles.card}>
+                {/* Flamme du Profil */}
+                <View style={styles.field}>
+                  <Text style={styles.label}>Séances par semaine</Text>
+                  <Stepper
+                    compact
+                    value={weeklyTarget}
+                    onChange={setWeeklyTarget}
+                    onAdjust={(delta) => setWeeklyTarget(weeklyTarget + delta)}
+                    accessibilityLabel="Séances par semaine"
+                  />
+                  <Text style={styles.hint}>Pour garder ta flamme.</Text>
+                </View>
+
                 {/* Enregistré à chaque changement (bouton ou frappe) */}
                 <View style={styles.field}>
                   <Text style={styles.label}>Décompte avant un chrono</Text>
