@@ -785,6 +785,8 @@ Les sons ne sont pas des éléments visuels, mais ils accompagnent certains éta
 | Chrono d'un exercice temps qui atteint l'objectif (séance) | Bip « objectif atteint » |
 | Fin d'un repos (séance) | Bip « fin de repos » |
 
+Les 6 bips du décompte sont dans **une seule piste** (`assets/sounds/countdown.wav`), espacés d'exactement 1 s et lancée une seule fois : le rythme reste régulier. Un décompte plus court (ex. 3 s) démarre plus loin dans la piste. Si on coupe puis remet le son, ou si on quitte puis rouvre l'appli, les bips reprennent au prochain.
+
 Les sons se superposent à la musique d'une autre appli sans la couper. Chaque écran qui en joue a un bouton son on/off. Leur volume se règle dans Paramètres › Général (§12), où l'on peut aussi activer une **vibration** à chacun de ces moments (même son coupé).
 
 ---
