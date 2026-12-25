@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Profil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&amp;family=Barlow:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#171514}
+:root{--up:7px 7px 16px rgba(0,0,0,.6),-6px -6px 14px rgba(255,236,220,.05);--up-sm:4px 4px 9px rgba(0,0,0,.55),-3px -3px 8px rgba(255,236,220,.045);--in:inset 5px 5px 11px rgba(0,0,0,.6),inset -4px -4px 10px rgba(255,236,220,.045);--in-sm:inset 3px 3px 6px rgba(0,0,0,.55),inset -2px -2px 5px rgba(255,236,220,.04);--fire:linear-gradient(135deg,#FFD23F 0%,#FF8A1F 50%,#EE4A2B 100%);--glow:0 12px 28px -8px rgba(255,105,35,.6)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.fire-text{background:linear-gradient(135deg,#FFD23F 0%,#FF8A1F 55%,#EE4A2B 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.d{font-family:'Chakra Petch','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.cal{display:flex;gap:8px}
+.days{flex:none;display:flex;flex-direction:column;gap:3px;padding-top:22px}
+.days span{height:13px;font-size:10px;line-height:13px;font-weight:500;color:#968E86}
+.scroll{flex:1;min-width:0;overflow:hidden;display:flex;justify-content:flex-end;padding:2px 2px 2px 0;-webkit-mask-image:linear-gradient(to right,transparent,#000 36px);mask-image:linear-gradient(to right,transparent,#000 36px)}
+.grid{flex:none;display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;gap:3px;height:16px}
+.m{width:13px;flex:none;font-size:10px;line-height:16px;font-weight:500;color:#968E86;white-space:nowrap}
+.weeks{display:flex;gap:3px}
+.wk{display:flex;flex-direction:column;gap:3px}
+.c{display:block;width:13px;height:13px;border-radius:3px}
+.l0{background:#302B28}.l1{background:#6B2E10}.l2{background:#A8441A}.l3{background:#EE6A1F}.l4{background:#FFC24A;box-shadow:0 0 6px rgba(255,178,63,.55)}
+.f{background:#2A2523;opacity:.55}
+.x{visibility:hidden}
+.step{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#F4EEE8}
+.step[disabled]{color:#4E4743;cursor:default}
+.t{outline:1.5px solid #ABA39B;outline-offset:-1.5px}
+.s{outline:2px solid #F4EEE8;outline-offset:1px}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes ember{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.9;transform:scale(1.08)}}
+.rise{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.ember{animation:ember 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #23201E; color: #F4EEE8; font-family: 'Barlow', 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute"><defs>
+    <linearGradient id="pffire" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD23F"></stop><stop offset="0.5" stop-color="#FF8A1F"></stop><stop offset="1" stop-color="#EE4A2B"></stop></linearGradient>
+    <radialGradient id="pfember" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#FF8A1F" stop-opacity=".35"></stop><stop offset="1" stop-color="#FF8A1F" stop-opacity="0"></stop></radialGradient>
+  </defs></svg>
+
+  <header style="padding: 48px 20px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <h1 class="d" style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">Profil</h1>
+    <button aria-label="Paramètres" style="width: 52px; height: 44px; border-radius: 14px; background: linear-gradient(145deg, #2A2624, #1F1C1A); box-shadow: var(--up-sm); display: grid; place-items: center; color: #F4EEE8">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg>
+    </button>
+  </header>
+
+  <main style="flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 18px 24px 0; gap: 26px">
+    <div class="rise" style="display: flex; flex-direction: column; align-items: center; gap: 14px">
+    <div style="position: relative; width: 148px; height: 148px; border-radius: 50%; background: linear-gradient(145deg, #2A2624, #1D1A18); box-shadow: var(--up); display: grid; place-items: center">
+      <div role="img" aria-label="Pas de photo de profil" style="width: 124px; height: 124px; border-radius: 50%; box-shadow: var(--in); display: grid; place-items: center; overflow: hidden; position: relative">
+        <svg class="ember" aria-hidden="true" width="124" height="124" viewBox="0 0 124 124" style="position: absolute; inset: 0"><circle cx="62" cy="70" r="46" fill="url(#pfember)"></circle></svg>
+        <svg aria-hidden="true" width="60" height="78" viewBox="24 12 52 78" style="position: relative">
+          <path d="M50 14 C60 32 74 42 74 62 C74 77 63 88 50 88 C37 88 26 77 26 62 C26 49 33 41 39 33 C40 43 44 49 48 51 C45 38 46 26 50 14 Z" fill="url(#pffire)"></path>
+          <path d="M50 58 C55 64 60 68 60 75 A10 10 0 0 1 40 75 C40 69 45 64 50 58 Z" fill="#23201E" fill-opacity=".45"></path>
+        </svg>
+      </div>
+      
+    </div>
+    <p class="d fire-text" style="margin: 0; font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: .01em; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Voltix</p>
+    </div>
+
+    <section class="rise" aria-label="Activité" style="align-self: stretch; border-radius: 24px; background: linear-gradient(145deg, #282422, #1F1C1A); box-shadow: var(--up); padding: 18px 16px 16px 16px; display: flex; flex-direction: column; gap: 14px; animation-delay: .08s">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 2px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="d" style="margin: 0; font-weight: 700; font-size: 18px">Activité</h2>
+          <div role="group" aria-label="Année affichée" style="display: flex; align-items: center; border-radius: 14px; box-shadow: var(--in-sm); padding: 2px">
+            <button class="step" aria-label="Année précédente, 2025"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+            <span class="d" aria-live="polite" style="min-width: 44px; text-align: center; font-weight: 600; font-size: 15px">2026</span>
+            <button class="step" aria-label="Année suivante" disabled=""><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button>
+          </div>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #ABA39B">106 jours d'entraînement en 2026</p>
+      </div>
+
+      <div class="cal">
+        <div class="days" aria-hidden="true"><span>Lun</span><span></span><span>Mer</span><span></span><span>Ven</span><span></span><span>Dim</span></div>
+        <div class="scroll" role="img" aria-label="Calendrier 2026 : 106 jours d'entraînement">
+          <div class="grid">
+            <div class="mrow"><span class="m">janv.</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">févr.</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">mars</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">avr.</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">mai</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">juin</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">juil.</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">août</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">sept.</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">oct.</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">nov.</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m">déc.</span><span class="m"></span><span class="m"></span><span class="m"></span><span class="m"></span></div>
+            <div class="weeks"><span class="wk"><i class="c x"></i><i class="c x"></i><i class="c x"></i><i class="c l2"></i><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l4"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l3"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l3"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l3"></i><i class="c l0"></i><i class="c l1"></i><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l1"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l1"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l1"></i><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l4"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l4"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l4"></i><i class="c l0"></i></span><span class="wk"><i class="c l1"></i><i class="c l0"></i><i class="c l2"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l1"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l4"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l4"></i></span><span class="wk"><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l3"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l1"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l3"></i><i class="c l3"></i><i class="c l4"></i><i class="c l0"></i><i class="c l4"></i><i class="c l1"></i><i class="c l0"></i></span><span class="wk"><i class="c l4"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l1"></i><i class="c l0"></i></span><span class="wk"><i class="c l4"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l3"></i><i class="c l2"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l1"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i><i class="c l2"></i></span><span class="wk"><i class="c l0"></i><i class="c l2"></i><i class="c l2"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l1"></i><i class="c l0"></i></span><span class="wk"><i class="c l1"></i><i class="c l0"></i><i class="c l1"></i><i class="c l0"></i><i class="c l2"></i><i class="c l1"></i><i class="c l0"></i></span><span class="wk"><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l4"></i><i class="c l1"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l1"></i><i class="c l0"></i><i class="c l1"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l4"></i><i class="c l0"></i><i class="c l3"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l4"></i><i class="c l0"></i><i class="c l0"></i><i class="c l1"></i><i class="c l0"></i><i class="c l0"></i></span><span class="wk"><i class="c l2"></i><i class="c l0"></i><i class="c l0"></i><i class="c l2"></i><i class="c l3"></i><i class="c l2"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0"></i><i class="c l2"></i><i class="c l3"></i><i class="c l0"></i></span><span class="wk"><i class="c l0"></i><i class="c l0"></i><i class="c l3 s"></i><i class="c l1"></i><i class="c l3"></i><i class="c l1"></i><i class="c l0"></i></span><span class="wk"><i class="c l1"></i><i class="c l0"></i><i class="c l2"></i><i class="c l0 t"></i><i class="c l0 f"></i><i class="c l0 f"></i><i class="c l0 f"></i></span><span class="wk"><i class="c l0 f"></i><i class="c l0 f"></i><i class="c l0 f"></i><i class="c l0 f"></i><i class="c l0 f"></i><i class="c l0 f"></i><i class="c l0 f"></i></span><span class="wk"><i class="c l0 f"></i><i class="c l0 f"></i><i class="c l0 f"></i><i class="c l0 f"></i><i class="c x"></i><i class="c x"></i><i class="c x"></i></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div aria-live="polite" style="min-height: 44px; border-radius: 14px; box-shadow: var(--in-sm); padding: 0 14px; display: flex; align-items: center; gap: 10px; font-size: 14px">
+        <i class="c l3" style="flex: none"></i>
+        <span><strong style="font-weight: 600">Mer. 9 déc.</strong> <span style="color: #ABA39B">· 24 séries · Push day</span></span>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; color: #968E86">
+        <span style="margin-right: 3px">Moins</span>
+        <i class="c l0"></i><i class="c l1"></i><i class="c l2"></i><i class="c l3"></i><i class="c l4"></i>
+        <span style="margin-left: 3px">Plus</span>
+      </div>
+    </section>
+
+  </main>
+
+  <nav aria-label="Navigation principale" style="margin: 4px 16px 18px; padding: 8px; border-radius: 26px; background: #23201E; box-shadow: var(--up); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <button style="height: 60px; border-radius: 19px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #968E86; font-weight: 600; font-size: 12px; letter-spacing: 0.02em">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"></path><path d="m2.5 21.5 1.4-1.4"></path><path d="m20.1 3.9 1.4-1.4"></path><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"></path><path d="m9.6 14.4 4.8-4.8"></path></svg>
+      Workouts
+    </button>
+    <button style="height: 60px; border-radius: 19px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #968E86; font-weight: 600; font-size: 12px; letter-spacing: 0.02em">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"></path><path d="M15 14a5 5 0 0 0-7.584 2"></path><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"></path></svg>
+      Exercices
+    </button>
+    <button style="height: 60px; border-radius: 19px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #968E86; font-weight: 600; font-size: 12px; letter-spacing: 0.02em">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg>
+      Chrono
+    </button>
+    <button aria-current="page" style="height: 60px; border-radius: 19px; box-shadow: var(--in); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #FFB23F; font-weight: 600; font-size: 12px; letter-spacing: 0.02em">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#navfire)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="navfire" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD23F"></stop><stop offset="0.55" stop-color="#FF8A1F"></stop><stop offset="1" stop-color="#EE4A2B"></stop></linearGradient></defs><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>
+      Profil
+    </button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -131,7 +131,7 @@
     },
     "Onglets.dc.html": {
       "h": 380,
-      "title": "A. Barre à 3 onglets",
+      "title": "A. Barre à 4 onglets",
       "w": 390,
       "x": 0,
       "y": 5784
@@ -142,6 +142,20 @@
       "w": 1400,
       "x": 2670,
       "y": 0
+    },
+    "Profil-vide.dc.html": {
+      "h": 844,
+      "title": "11. Profil — aucune activité",
+      "w": 390,
+      "x": 470,
+      "y": 8328
+    },
+    "Profil.dc.html": {
+      "h": 844,
+      "title": "11. Profil",
+      "w": 390,
+      "x": 0,
+      "y": 8328
     },
     "Seance-chrono.dc.html": {
       "h": 844,
@@ -202,7 +216,8 @@
     "row3",
     "row4",
     "row5",
-    "row6"
+    "row6",
+    "row7"
   ],
   "notes": {
     "dup": {
@@ -259,6 +274,14 @@
       "w": 240,
       "x": 0,
       "y": 6784
+    },
+    "row7": {
+      "kind": "title1",
+      "maxW": 860,
+      "text": "Profil",
+      "w": 240,
+      "x": 0,
+      "y": 8028
     }
   },
   "order": [
@@ -287,7 +310,9 @@
     "Edition-libre.dc.html",
     "Edition-premiere-charge.dc.html",
     "Edition-confirmation.dc.html",
-    "Edition-verrouille.dc.html"
+    "Edition-verrouille.dc.html",
+    "Profil.dc.html",
+    "Profil-vide.dc.html"
   ],
   "pages": [],
   "title": "Appli callisthénie — Feu & relief"

@@ -2,7 +2,7 @@
 
 ## À propos de ce document
 
-Ce document liste **tous les écrans** de l'application et, pour chacun, **les éléments qu'on y trouve** : textes, données affichées, champs, boutons, états successifs et navigation. Il couvre les écrans existants et ceux ajoutés pour les exercices lestés / assistés par élastique et le suivi par exercice (§8 à §10).
+Ce document liste **tous les écrans** de l'application et, pour chacun, **les éléments qu'on y trouve** : textes, données affichées, champs, boutons, états successifs et navigation. Il couvre les écrans existants, ceux ajoutés pour les exercices lestés / assistés par élastique et le suivi par exercice (§8 à §10), le profil (§11) et les paramètres (§12).
 
 Il ne contient **aucune indication de design** (couleurs, tailles, disposition, style), sauf quand une règle visuelle porte du sens. Le design est dans les maquettes `screens/*.dc.html` (direction « Feu & relief »), avec une capture par écran dans `png/` pour les écrans récents.
 
@@ -64,7 +64,11 @@ Barre d'onglets
 │     │     ├── Feuille « Modifier l'exercice » (§10)
 │     │     └── Séance d'une tentative (écran Séance, une seule série)
 │     └── Feuille « Nouvel exercice » (§10, variante création)
-└── Onglet « Chrono »    → Chrono seul
+├── Onglet « Chrono »    → Chrono seul
+└── Onglet « Profil »    → Profil (§11)
+      └── Paramètres (bouton ⚙, §12)
+            ├── Entrainements archivés
+            └── Exercices archivés
 ```
 
 La **modale de sélection d'exercice** s'ouvre depuis les écrans de création et de duplication.
@@ -75,12 +79,13 @@ La **modale de sélection d'exercice** s'ouvre depuis les écrans de création e
 
 ### Barre d'onglets
 
-Visible sur les trois écrans d'onglet (Accueil, Exercices, Chrono), masquée sur tous les autres écrans.
+Visible sur les quatre écrans d'onglet (Accueil, Exercices, Chrono, Profil), masquée sur tous les autres écrans.
 
 - **Onglet « Workouts »** : icône `dumbbell`, libellé « Workouts ».
 - **Onglet « Exercices »** : icône `biceps-flexed`, libellé « Exercices ».
 - **Onglet « Chrono »** : icône `timer`, libellé « Chrono ».
-- L'icône est **au-dessus du libellé**. Côte à côte, il ne reste qu'environ 4 dp de marge autour de « Workouts » à 390 dp, et le libellé déborde dès que la taille de police d'Android est augmentée.
+- **Onglet « Profil »** : icône `user-round`, libellé « Profil ».
+- L'icône est **au-dessus du libellé** (maquette `Onglets`). Côte à côte, chaque onglet ne fait que 80 dp à 390 dp : « Workouts » et « Exercices » sont coupés.
 - L'onglet actif est distingué de l'inactif.
 - L'appui sur un onglet n'a aucun retour visuel. L'effet d'onde d'Android a été retiré exprès.
 
@@ -90,7 +95,7 @@ Présent sur les écrans Création, Détail, Duplication et Page d'un exercice. 
 - un **bouton retour** vers l'écran précédent ;
 - un **titre**, propre à chaque écran (indiqué dans les sections ci-dessous). La page d'un exercice n'a pas de titre dans l'en-tête, mais un bouton crayon à droite.
 
-Absent sur l'Accueil, les Exercices, le Chrono et la Séance, qui affichent leur propre titre ou leur propre barre du haut.
+Absent sur l'Accueil, les Exercices, le Chrono, le Profil et la Séance, qui affichent leur propre titre ou leur propre barre du haut.
 
 ### Boîtes de dialogue
 
@@ -131,6 +136,7 @@ Les écrans qui ont des champs de saisie (Création, Duplication, Séance en mod
   - Chaque élément affiche **le nom de l'entrainement** (ex. « Push day », « Full body (2) ») et rien d'autre.
   - Appui → ouvre le **Détail** de cet entrainement.
   - La liste défile quand elle est longue.
+  - Les entrainements archivés (§3) n'y figurent pas.
 - **État vide** (aucun entrainement) : texte « Aucun entrainement pour l'instant. »
 - **Bouton « + Nouvel entrainement »** → ouvre l'écran de **Création**.
 
@@ -159,7 +165,7 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
   - **Une ligne par série** : libellé « Série N », un champ numérique (l'objectif), l'unité (« reps » ou « sec » selon le type d'exercice). S'il y a plus d'une série, chaque ligne a aussi un **bouton ✕** pour supprimer cette série.
   - **Bouton « + Ajouter une série »** : ajoute une série, préremplie avec l'objectif de la dernière série.
   - **Ligne « Repos entre séries »** : champ numérique + unité « sec ».
-  - Valeurs par défaut quand on ajoute un exercice : 1 série, objectif 10 reps ou 30 sec selon le type, 60 sec de repos entre séries.
+  - Valeurs par défaut quand on ajoute un exercice : 1 série, objectif 10 reps ou 30 sec selon le type, et le repos entre séries réglé dans Paramètres › Séances (60 sec au départ).
   - **Exercice chargé** : sous chaque ligne de série, alignée sur le champ de l'objectif, une ligne de charge :
     - lesté : champ numérique décimal (« 22,5 ») + « kg ajoutés » ;
     - élastique : menu de choix d'élastique (voir « Choix d'un élastique »).
@@ -167,13 +173,17 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
 - **Bloc repos**
   - Titre : numéro + « Repos » (ex. « 3. Repos »).
   - **Boutons ↑, ↓ et ✕** (mêmes actions que pour un bloc exercice).
-  - **Ligne « Durée »** : champ numérique + unité « sec ». Vaut 90 par défaut.
+  - **Ligne « Durée »** : champ numérique + unité « sec ». Vaut au départ la durée réglée dans Paramètres › Séances (90 sec au départ).
   - Les blocs exercice et repos doivent pouvoir se distinguer l'un de l'autre.
 
 **Actions**
 - **Bouton « + Exercice »** → ouvre la **modale de sélection d'exercice** (§7). L'exercice choisi est ajouté en fin de liste.
-- **Bouton « + Repos »** → ajoute un bloc repos en fin de liste.
-- **Bouton « Enregistrer l'entrainement »** → enregistre l'entrainement et revient à l'écran précédent. Il ne fait rien si le nom est vide ou s'il n'y a aucun bloc, et n'affiche aucun message dans ce cas.
+- **Bouton « + Repos »** → ajoute un bloc repos en fin de liste. Il est grisé et inactif quand la liste est vide ou finit déjà par un repos : **deux repos ne se suivent jamais**. Les boutons ↑ / ↓ refusent aussi un déplacement qui mettrait deux repos côte à côte.
+- **Bouton « Enregistrer l'entrainement »** → enregistre l'entrainement et revient à l'écran précédent. S'il manque quelque chose, une boîte explique pourquoi et rien n'est enregistré :
+  - « Nom manquant » / « Donne un nom à l'entrainement avant de l'enregistrer. » ;
+  - « Aucun exercice » / « Ajoute au moins un exercice à l'entrainement. » ;
+  - « Deux repos se suivent » / « Les blocs X et Y sont deux repos d'affilée : supprime l'un des deux. » (cas d'un ancien entrainement, d'avant cette règle).
+  - Un second appui pendant l'enregistrement est ignoré. En cas d'échec : « Erreur » / « L'entrainement n'a pas pu être enregistré. »
 
 ---
 
@@ -195,15 +205,17 @@ L'écran est un formulaire qui défile. Sa construction est identique à celle d
   - **État vide** : « Aucune séance enregistrée pour l'instant. »
   - Sinon, **une entrée dépliable par séance passée**, de la plus récente à la plus ancienne.
     - **En-tête** (toujours visible) : date et heure de la séance (ex. « 10 septembre 2026, 14:32 ») et un indicateur déplié / replié. Un appui déplie ou replie l'entrée.
-    - **Contenu déplié** : une ligne par exercice, dans l'ordre de l'entrainement, avec le nom de l'exercice et les valeurs de chaque série séparées par des tirets, suivies de l'unité (ex. « Pompes — 12 - 11 - 9 reps »). Pour un exercice chargé, les charges réalisées en dessous, même écriture que l'aperçu des blocs.
+    - **Contenu déplié** : une ligne par exercice, dans l'ordre de l'entrainement, avec le nom de l'exercice et les valeurs de chaque série séparées par des tirets, suivies de l'unité (ex. « Pompes — 12 - 11 - 9 reps »). Pour un exercice chargé, les charges réalisées en dessous, même écriture que l'aperçu des blocs. Une séance faite avant le passage de l'exercice sur élastique affiche « Élastique inconnu » (§10).
+    - Le même exercice peut revenir dans plusieurs blocs : chaque bloc a sa propre ligne, son historique et ses records.
     - Plusieurs entrées peuvent être dépliées en même temps.
 - **Bouton « Dupliquer »** → ouvre l'écran **Duplication**.
-- **Bouton « Supprimer »** → ouvre une confirmation :
-  - Titre « Supprimer cet entrainement ? », message « Cette action est irréversible. »
-  - Boutons « Supprimer » (destructif) et « Annuler » (lien).
-  - Après suppression, retour à l'Accueil.
+- **Bouton « Supprimer » ou « Archiver »** (texte rouge-orangé), comme pour un exercice (§9) :
+  - **Entrainement jamais réalisé** (aucune séance) : « Supprimer » (icône `trash-2`). Confirmation « Supprimer cet entrainement ? » / « Il n'a jamais été réalisé : il sera supprimé définitivement. », boutons « Annuler » et « Supprimer » (destructif).
+  - **Sinon** : « Archiver » (icône `archive`). Confirmation « Archiver cet entrainement ? » / « Son historique est gardé. Tu pourras le restaurer depuis les Paramètres. », boutons « Annuler » et « Archiver » (destructif).
+  - Après l'action, retour à l'Accueil. Échec : « Erreur » / « Impossible de supprimer cet entrainement. » (ou « d'archiver »).
+  - Un entrainement archivé disparaît de l'Accueil ; ses séances comptent toujours dans le Profil et l'historique des exercices. Il se restaure depuis Paramètres › Archives (§12). Pour effacer aussi son historique : le supprimer depuis Entrainements archivés (§12).
 
-**État de chargement** : texte « Chargement... » le temps de lire les données.
+**État de chargement** : texte « Chargement... » le temps de lire les données (séances comprises : le bouton Supprimer / Archiver en dépend).
 
 L'écran se recharge chaque fois qu'on y revient, par exemple après une séance.
 
@@ -244,7 +256,7 @@ L'écran enchaîne les séries de l'entrainement une par une. Pour chaque série
 
 - **Durée totale de la séance** depuis le lancement, au format minutes:secondes (ex. « 12:47 »). Elle avance en continu.
 - **Bouton son** : active ou coupe tous les bips de la séance. L'icône change selon l'état (haut-parleur actif ou barré).
-- **Bouton ✕ (abandonner)** :
+- **Bouton ✕ (abandonner)**, aussi déclenché par le bouton retour d'Android (qui ne quitte donc jamais la séance sans prévenir) :
   - S'il n'y a encore eu aucune progression, il quitte immédiatement, sans rien enregistrer.
   - Sinon, il demande confirmation : titre « Arrêter l'entrainement ? », message « Si tu enregistres, les séries restantes prendront les valeurs par défaut (dernière performance ou objectif si première fois). Si tu quittes sans sauvegarder, rien de cette séance ne sera conservé. », et trois boutons :
     - « Arrêter et enregistrer » (bouton feu) : enregistre la séance, les séries restantes prenant les valeurs par défaut, puis quitte ;
@@ -267,7 +279,7 @@ L'écran enchaîne les séries de l'entrainement une par une. Pour chaque série
 
 **Exercice de type temps** : trois états successifs, toujours sur le même écran.
 1. **Prêt** : **bouton « Lancer le chrono »**.
-2. **Décompte** : un grand chiffre qui descend de 5 à 1, une seconde par chiffre. Ce temps laisse le pratiquant se mettre en position. Un bip court sonne à chaque chiffre, puis un bip différent à 0. Aucun bouton.
+2. **Décompte** : un grand chiffre qui descend jusqu'à 1, une seconde par chiffre, à partir de la durée réglée dans Paramètres › Séances (§12, 5 s par défaut). Ce temps laisse le pratiquant se mettre en position. Un bip court sonne à chacune des 5 dernières secondes, puis un bip différent à 0. Aucun bouton. Avec un décompte de 0 s, le chrono part directement.
 3. **Chrono** : le temps écoulé **qui monte**, au format minutes:secondes (ex. « 0:37 »), et un **bouton « Terminé »**. Un bip sonne quand le chrono atteint l'objectif, mais le chrono continue au-delà : il n'y a pas de limite. « Terminé » passe à la phase Révision, avec le temps réalisé.
 
 ### 5.2 Phase Révision / repos (entre deux séries)
@@ -325,7 +337,7 @@ Il s'agit du même chrono que pour les exercices de type temps de la séance, ma
 
 **Zone principale** : quatre états successifs.
 1. **Prêt**
-   - **Libellé « Décompte »** + **champ numérique** (5 par défaut) + unité « sec ». La valeur 0 est acceptée et lance directement le chrono.
+   - **Libellé « Décompte »** + **champ numérique** + unité « sec ». À l'ouverture de l'appli, il vaut le décompte réglé dans Paramètres › Séances (§12, 5 s par défaut), et le suit tant qu'on ne le modifie pas ici. Une valeur tapée ici sert jusqu'à la fermeture de l'appli, sans changer le réglage. La valeur 0 est acceptée et lance directement le chrono.
    - **Bouton « Lancer le chrono »**.
 2. **Décompte** : un grand chiffre qui descend jusqu'à 1. Un bip court sonne à chacune des 5 dernières secondes, puis un bip différent à 0. Aucun bouton.
 3. **Chrono** : le temps écoulé qui monte, **au centième de seconde** (format « 1:23.45 », défilement fluide), et un **bouton « Terminé »**.
@@ -355,22 +367,23 @@ Il s'agit du même chrono que pour les exercices de type temps de la séance, ma
 
 **Éléments**
 - **Champ de recherche** (exemple affiché quand il est vide : « Rechercher un exercice... »). Le clavier s'ouvre automatiquement à l'ouverture de la modale.
-- **Liste des exercices** de la bibliothèque dont le nom contient le texte recherché (20 au maximum, triés par nom). Sans recherche, ce sont les 20 premiers.
+- **Liste des exercices** de la bibliothèque dont le nom contient le texte recherché, sans tenir compte des majuscules ni des accents (« developpe » trouve « Développé »). 20 au maximum, triés par nom dans l'ordre alphabétique français. Sans recherche, ce sont les 20 premiers. Les exercices archivés (§9) ne sont pas proposés.
   - Chaque ligne : **nom de l'exercice** + **type** (« Répétitions » ou « Temps »).
   - Appui → ajoute l'exercice à l'entrainement et ferme la modale.
-- **Section de création**, visible dès qu'un texte est saisi :
+- **Section de création**, visible dès qu'un texte est saisi, sauf si un exercice porte exactement ce nom (sans tenir compte des majuscules) :
   - Texte « Aucun résultat ? Créer "texte saisi" ».
   - **Choix du type**, deux options exclusives : « Répétitions » (sélectionnée par défaut) et « Temps ». L'option choisie est mise en évidence.
   - **Bouton « Créer et ajouter »** → crée l'exercice dans la bibliothèque, l'ajoute à l'entrainement, ferme la modale.
   - **Type de charge** : sélecteur « Poids du corps » | « Lesté » | « Élastique », « Poids du corps » par défaut (mêmes champs que la feuille « Nouvel exercice », §10).
   - Si le nom est déjà pris (sans tenir compte des majuscules) : « Un exercice porte déjà ce nom. », rien n'est créé.
   - Les lignes de résultat affichent aussi la pastille « Lesté » ou « Élastique ».
+- **Clavier ouvert** : la boîte s'arrête juste au-dessus du clavier, et les résultats et la section de création défilent ensemble entre le champ de recherche et « Annuler ».
 
 ### Choix d'un élastique
 
 Champ en creux qui affiche l'élastique choisi (« Vert −15 kg », « Sans élastique ») avec un chevron. Un appui ouvre une feuille du bas :
 - Titre « Choisir un élastique ».
-- Option « Sans élastique » (0 kg), puis les élastiques non archivés, du plus aidant au moins aidant (nom + « −15 kg »). L'option choisie est en relief avec une coche. Un appui choisit et ferme.
+- Les élastiques non archivés, du plus aidant au moins aidant (nom + « −15 kg »), puis l'option « Sans élastique » (0 kg) en dernier, puisqu'elle n'aide pas du tout. L'option choisie est en relief avec une coche. Un appui choisit et ferme.
 - Liste vide : « Aucun élastique pour l'instant. Crée le premier ci-dessous. »
 - Bouton « + Nouvel élastique » → formulaire dans la même feuille : titre « Nouvel élastique », explication « La résistance sert à comparer tes élastiques : plus elle est forte, plus l'élastique aide. », champs « Nom » (« Ex: Vert ») et « Résistance » (kg, décimal), bouton « Créer et choisir », lien « Annuler ». Erreurs : « Indique la résistance de l'élastique, en kg. », « Un élastique porte déjà ce nom. »
 - **Lien « Annuler »** → ferme la modale sans rien ajouter.
@@ -385,9 +398,9 @@ Pas d'en-tête natif : l'écran affiche son propre titre.
 **Éléments**
 - **Titre** : « Mes exercices ».
 - **Champ de recherche** (exemple affiché quand il est vide : « Rechercher un exercice... »).
-  - Il filtre la liste au fil de la frappe, sur le nom, sans tenir compte des majuscules.
+  - Il filtre la liste au fil de la frappe, sur le nom, sans tenir compte des majuscules ni des accents.
   - Le clavier ne s'ouvre pas automatiquement, contrairement à la modale de sélection.
-- **Liste des exercices**, par ordre alphabétique. Elle défile, avec un léger fondu en bas qui signale la suite.
+- **Liste des exercices**, par ordre alphabétique français. Elle défile, avec un léger fondu en bas qui signale la suite. Les exercices archivés (§9) n'y figurent pas.
   - Chaque ligne affiche :
     - le **nom** de l'exercice ;
     - le **type de mesure** : « Répétitions » ou « Temps » ;
@@ -447,7 +460,14 @@ En cas d'égalité, le record garde **la première date** où il a été atteint
   - sans record : « Pas encore d'objectif : tu indiqueras ta charge à la fin de la série. » (exercice chargé : la charge se saisit en phase Révision, comme en séance). Pour un exercice sans charge, cette ligne est masquée.
 
 **Graphique « Évolution »**
-- **Titre** : « Évolution ».
+- **Titre** : « Évolution ⌄ ». Le titre est aussi un **menu** qui choisit la vue du graphique : un appui ouvre, juste sous le titre, une petite liste ; l'option affichée a une coche, chaque option a une ligne d'explication, et un appui à côté ferme le menu. Avec une seule séance en tout, le titre reste un simple « Évolution », sans menu.
+  - **« Évolution »** (par défaut) : « La meilleure série de chaque séance ». C'est le graphique décrit ci-dessous.
+  - **Vues Records** : seules les séances où le record a été **battu** (strictement : une égalité ne compte pas), sur tout l'historique. Le premier point est la toute première séance, le dernier est le record actuel. Le sélecteur de période est masqué.
+    - Exercice sans charge : une vue **« Records »** (« Seulement les séances où tu as battu ton record de reps », « … de temps »).
+    - Exercice chargé : **« Records de charge »** (« Chaque point bat le précédent : une charge plus lourde, ou la même avec plus de reps » ; « moins d'aide » pour un élastique) et **« Records de volume »** (« Chaque point bat le précédent : plus de reps, ou autant avec une charge plus lourde »).
+    - Une seule courbe monte toujours : la charge en Records de charge, les reps (ou le temps) en Records de volume.
+    - Un seul record : le point seul, puis « Ton premier record n'a pas encore été battu : la courbe apparaîtra dès que tu feras mieux. »
+  - Quand le titre est long (« Records de volume »), la légende passe sur la ligne suivante.
 - **Légende** à droite du titre, non cliquable, dessinée dans la couleur de la courbe des reps : un trait avec un point plein suivi de « Workout », un trait avec un point creux suivi de « Tentative ».
 - **Un seul graphique pour toutes les performances** : les séances de workout et les tentatives sont sur les mêmes courbes.
 - **Sélecteur de période**, sous le titre : « Semaine » | « 1 mois » | « 6 mois » | « 1 an » | « Max » (sélecteur à options compact). À l'ouverture : « 6 mois » s'il contient au moins deux séances, sinon « Max ». Masqué s'il n'y a qu'une séance en tout.
@@ -460,11 +480,19 @@ En cas d'égalité, le record garde **la première date** où il a été atteint
   - **« Reps »** ou **« Temps (sec) »** : les reps (ou le temps) de cette série ;
   - **« Charge (kg) »** pour un exercice lesté, ou **« Aide de l'élastique (kg) »** pour un exercice à élastique : la charge de cette série. Sous la courbe élastique : « Plus la courbe monte, moins l'élastique aide. 0 = sans élastique. »
   - Pour un exercice sans charge, seule la première courbe est affichée, plus haute.
+  - L'échelle de chaque courbe (trois graduations rondes) part de sa **plus petite valeur, pas de 0** : on voit bien les écarts autour de 10 reps ou entre 70 et 80 kg. Le 0 (sans lest, sans élastique) n'apparaît que s'il fait partie des valeurs.
 - **Les points issus d'une tentative** sont creux, ceux issus d'un workout sont pleins. La différence passe par la forme, pas par la couleur.
 - **Axe des dates** : première date, date du milieu, dernière date (ex. « 2 oct. », « 30 oct. », « 18 nov. »). Les points sont espacés régulièrement, un par séance.
 - **Appui sur le graphique** : sélectionne le point le plus proche (point grossi, trait vertical en pointillés) et affiche au-dessus du graphique « 18 nov. 2026 — 3 reps · +32 kg · Tentative ». Un second appui sur le même point le désélectionne.
 - **Un seul point** : le point est affiché seul, avec sa valeur au-dessus (ex. « 65 sec ») et sa date. En dessous : « Un seul point pour l'instant : la courbe apparaîtra dès la prochaine séance. »
 - **Jamais réalisé** : à la place du graphique, une icône, le titre « Pas encore réalisé » et le texte « Fais une tentative ou ajoute-le à un workout : ta progression s'affichera ici. »
+- **Réalisé seulement avant le passage sur élastique** (toutes ses séances sont à « élastique inconnu », §10) : titre « Pas encore réalisé sur élastique », texte « Tes séances d'avant le passage sur élastique ne comptent pas : ta progression s'affichera dès ta prochaine séance. »
+
+**Supprimer / archiver** (non dessiné), bouton en relief au texte rouge-orangé en bas de la page, sous le graphique :
+- **Exercice jamais utilisé** (dans aucun workout, aucune série réalisée, tentatives comprises) : bouton « Supprimer l'exercice » (icône `trash-2`). Confirmation « Supprimer « Nom » ? » / « Il n'a jamais été utilisé : il sera supprimé définitivement. », boutons « Supprimer » (destructif) et « Annuler ».
+- **Sinon** : bouton « Archiver l'exercice » (icône `archive`). Confirmation « Archiver « Nom » ? » / « Cet exercice est utilisé dans N workouts (ou : a déjà été réalisé) : il sera archivé, pas supprimé. Il disparaîtra de ta liste d'exercices et ne sera plus proposé dans un nouveau workout. Tes workouts, ton historique et tes records restent intacts. », boutons « Archiver » (destructif) et « Annuler ».
+- Après l'action, retour à l'onglet Exercices. Échec : « Erreur » / « L'exercice n'a pas pu être supprimé. » (ou « archivé »).
+- Un exercice archivé continue de fonctionner dans les workouts qui l'utilisent (détail, séance, historique, duplication). Son nom redevient libre : en créer un nouveau du même nom donne un exercice neuf, sans historique. Il se restaure depuis Paramètres › Archives (§12).
 
 **Variantes dessinées** : `Exercice-reps` (Pompes, sans charge), `Exercice-leste` (Dips), `Exercice-elastique` (Muscle-up), `Exercice-un-point` (Planche, mesure en temps, un seul point), `Exercice-jamais` (Pistol squat, lesté, jamais réalisé).
 
@@ -511,7 +539,9 @@ Dans le cas « Déjà réalisé, au poids du corps », revenir sur « Poids du c
 **Confirmation du passage à une charge** (boîte de dialogue)
 - **Titre** : « Passer « Nom » en lesté ? » ou « Passer « Nom » sur élastique ? »
 - **Message (lesté)** : « Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Poids du corps » ni passer à « Élastique ». Tes N séances passées compteront comme faites à +0 kg. »
-- **Message (élastique)** : « Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Poids du corps » ni passer à « Lesté ». Tes N séances passées compteront comme faites sans élastique. »
+- **Message (élastique)** : « Cet exercice a déjà été réalisé. Ce choix est définitif : tu ne pourras plus revenir à « Poids du corps » ni passer à « Lesté ». Tes N séances passées resteront dans l'historique, mais sans compter pour tes records ni le graphique : on ne sait pas quel élastique tu utilisais. »
+  - Ces séances sont marquées « élastique inconnu » : elles s'affichent avec « Élastique inconnu » dans l'historique du workout, et ne comptent ni pour les records, ni pour le graphique, ni pour l'objectif « dernière fois » en séance. Elles comptent toujours pour « déjà réalisé » (verrouillage, archivage).
+  - Au poids du corps → lesté, rien de tel : le poids du corps vaut bien +0 kg.
 - **Boutons** :
   - « Passer en lesté » ou « Passer sur élastique » (bouton feu) : enregistre, ferme la boîte et la feuille ;
   - « Annuler » (lien) : referme la boîte, la feuille reste ouverte avec les choix en cours.
@@ -519,6 +549,229 @@ Dans le cas « Déjà réalisé, au poids du corps », revenir sur « Poids du c
 La confirmation n'apparaît qu'à l'enregistrement, pas au moment où l'on touche l'option. On peut ainsi hésiter sans être interrompu.
 
 **Variantes dessinées** : `Edition-libre` (jamais réalisé), `Edition-premiere-charge` (déjà réalisé, au poids du corps), `Edition-confirmation`, `Edition-verrouille` (déjà réalisé avec charge : nom seul).
+
+---
+
+## 11. Profil
+
+**Accès** : onglet « Profil ».
+Pas d'en-tête natif : l'écran affiche son propre titre. Il défile si l'écran est petit.
+
+**En-tête**
+- **Titre** : « Profil ».
+- À droite, **bouton Paramètres** en relief (icône `settings`, sans texte ; pour les lecteurs d'écran : « Paramètres »). Il ouvre la page Paramètres (§12).
+
+**Identité**, centrée sous l'en-tête :
+- **Photo de profil** dans un disque en relief, creusé au centre. Sans photo : une flamme feu sur une braise qui « respire » lentement (3,2 s). Pour les lecteurs d'écran : « Pas de photo de profil ».
+- **Pseudo** sous la photo, en dégradé feu, sur une ligne (coupé par « … » s'il est trop long).
+  - Sans pseudo : le mot « Pseudo » en gris (texte tertiaire), sans autre explication.
+- La photo et le pseudo se règlent dans la page Paramètres (§12). Ils sont relus à chaque retour sur l'onglet.
+
+**Flamme des semaines**, sous le pseudo (maquettes `Profil` et `Profil-vide`) :
+- **Pastille en relief** : petite flamme, nombre de semaines d'affilée, « semaines d'affilée » (« semaine » à 0 ou 1).
+  - Allumée (1 semaine et plus) : flamme en dégradé feu avec une lueur, nombre en dégradé feu.
+  - Éteinte (0) : flamme grise, nombre et texte gris.
+- Dessous, **la semaine en cours** : une barre de segments, **un par séance de l'objectif** (allumés en dégradé feu à mesure des séances), et **en dessous** « **2 / 3** séances cette semaine » (le même texte flamme éteinte ; sous les segments plutôt qu'à côté, comme dans la maquette, car avec 7 séances la ligne déborde). Au-delà de l'objectif, tous les segments sont allumés et le compte continue (« 4 / 3 »).
+- Pour les lecteurs d'écran : « Flamme : 12 semaines d'affilée. Cette semaine : 2 séances sur 3. »
+- **Règle** :
+  - Une semaine va du **lundi au dimanche**, en heure locale. Elle compte si elle a au moins N **séances d'entrainement** (N = « Séances par semaine », Paramètres › Séances, 3 par défaut).
+  - **Séance au feeling** : **6 tentatives en 2 h au plus** comptent aussi comme une séance, **pour la flamme seulement** (pas dans les Statistiques). Une longue séance ne compte qu'une fois : la suivante commence après une pause de plus de 2 h. Les tentatives faites à moins de 2 h d'un entrainement (avant ou après) font partie de cet entrainement et n'ajoutent rien.
+  - La flamme = nombre de semaines d'affilée qui ont compté, jusqu'à la semaine dernière. **La semaine en cours ne l'éteint jamais** : elle s'ajoute dès que l'objectif est atteint. Une semaine ratée (finie sous l'objectif) remet à 0.
+  - Changer l'objectif recalcule toute la flamme avec le nouvel objectif, semaines passées comprises.
+  - La meilleure flamme (la plus longue suite de semaines qui ont compté) est dans la carte « Statistiques ».
+
+**Carte « Activité »**
+- **Titre** : « Activité ».
+- **Sélecteur d'année**, à droite du titre : flèche ‹, l'année (« 2026 »), flèche ›. On remonte jusqu'à l'année de la première séance ; on ne dépasse pas l'année en cours. Une flèche qui ne mène nulle part est grisée et inactive. Pour les lecteurs d'écran : « Année précédente, 2025 », « Année suivante, 2027 ».
+- **Résumé** sous le titre : « 106 jours d'entraînement en 2026 », « 1 jour d'entraînement en 2026 », ou « Aucune séance en 2026 ».
+- **Calendrier**, façon GitHub : **une case par jour** de l'année, une colonne par semaine (du lundi au dimanche).
+  - À gauche, les jours : « Lun », « Mer », « Ven », « Dim » (une ligne sur deux).
+  - Au-dessus, les mois abrégés (« janv. », « févr. », « mars », « avr. », « mai », « juin », « juil. », « août », « sept. », « oct. », « nov. », « déc. »), au-dessus de la semaine qui contient le 1er du mois.
+  - La grille est plus large que l'écran : elle **défile horizontalement**, avec un fondu à gauche. À l'ouverture, elle montre la semaine en cours et la suivante (année en cours) ou la fin de l'année (année passée).
+  - **Intensité d'une case** : 1 série réalisée = 1 point, en séance comme en tentative. Cinq niveaux, à **paliers fixes** (une case garde le même sens d'une année à l'autre) :
+
+    | Séries dans la journée | Niveau |
+    |---|---|
+    | 0 | 0 : case éteinte |
+    | 1 à 5 | 1 : tentatives, petite séance |
+    | 6 à 14 | 2 |
+    | 15 à 24 | 3 : séance normale (4 à 6 exercices de 3 séries) |
+    | 25 et plus | 4 : grosse journée, case qui brille |
+
+  - Les jours à venir sont grisés. **Aujourd'hui** a un contour gris. Le **jour choisi** a un contour clair.
+  - Un jour compte selon l'heure locale : une séance à 0 h 30 compte pour ce jour-là.
+  - **Appui sur une case** (passée ou aujourd'hui) : la choisit et affiche son détail. Les cases futures et hors de l'année ne réagissent pas.
+- **Détail du jour choisi**, dans un bandeau en creux sous le calendrier : la case du jour, puis « Mer. 9 déc. · 24 séries · Push day ».
+  - Plusieurs séances le même jour : les workouts séparés par des virgules, puis les tentatives (« Push day, Pull day, 2 tentatives »).
+  - Jour sans séance : « Lun. 7 déc. · Aucune séance ».
+  - Par défaut, le jour choisi est le **dernier jour actif** de l'année affichée. Changer d'année revient à ce choix par défaut.
+- **Année sans aucune séance** : pas de jour choisi ; le bandeau affiche une petite flamme et « Chaque séance allumera une case. »
+- **Légende**, en bas : « Séries par jour » à gauche ; à droite, « 0 », les cinq niveaux, « 25+ ». (La maquette dit « Moins » / « Plus », remplacé car peu parlant.)
+
+L'activité se recharge chaque fois qu'on revient sur l'onglet, par exemple après une séance.
+
+**Carte « Derniers records »**, sous l'activité :
+- **Titre** : « Derniers records ».
+- Les **3 derniers records battus**, du plus récent au plus ancien, séparés par un filet. Chaque ligne :
+  - à gauche, un trophée orange dans un petit creux ;
+  - le nom de l'exercice (coupé par « … » s'il est trop long), et dessous le record et sa date : « Charge max · 18 déc. », « Volume max · 9 déc. » ou « Record · 9 déc. » (avec l'année si ce n'est pas l'année en cours) ;
+  - à droite, la nouvelle valeur en dégradé feu (« +32 kg × 3 », « −15 kg × 4 », « 42 reps », « 45 sec »), et dessous « avant +30 kg × 3 ».
+  - **Appui** → page de l'exercice (§9).
+- Ce sont les records de la page d'un exercice (§9), toutes séances et tentatives confondues : **Charge max** et **Volume max** pour un exercice chargé, **Record** sinon.
+  - Un record est **battu** quand une séance fait strictement mieux que le record d'avant. La toute première séance d'un exercice n'en bat aucun ; une égalité non plus.
+  - Une séance qui bat la charge max et le volume max n'a qu'une ligne, « Charge max ».
+  - Les exercices archivés et les séries à charge inconnue (§10) ne comptent pas.
+- **Aucun record battu** : un trophée gris, « Aucun record battu pour l'instant. », puis « Dès que tu dépasses une de tes meilleures perfs, elle s'affiche ici. ».
+- Rechargée à chaque retour sur l'onglet.
+
+**Carte « Statistiques »**, sous les derniers records :
+- **Titre** : « Statistiques ». Dessous : « Depuis le 15 déc. 2025 » (date de la toute première séance ou tentative), ou « Aucune séance pour l'instant ».
+- **Six cases en creux**, sur deux colonnes : un libellé gris, puis la valeur en dégradé feu (grise si elle vaut 0), parfois suivie d'une unité grise.
+
+  | Case | Ce qui compte |
+  |---|---|
+  | Séances | Séances d'entrainement avec au moins une série (pas les tentatives) |
+  | Séries | Toutes les séries réalisées, tentatives comprises (comme le calendrier) |
+  | Répétitions | Somme des reps des exercices en reps (pas ceux en secondes) |
+  | Temps d'entraînement | Durée totale des séances et tentatives : « 45 min » sous l'heure, « 2,5 h » sous 10 h, puis « 65 h ». 0 → « 0 h ». |
+  | Records battus | Nombre total de records battus (mêmes règles que la carte « Derniers records ») |
+  | Meilleure flamme | Plus longue flamme, en « sem. » |
+
+  - Grands nombres à la française : « 18 240 ».
+  - **Durée d'une séance** : du lancement de la séance à l'arrivée sur le récap (le temps passé sur le récap ne compte pas) ; si on arrête en cours, jusqu'à l'arrêt. Elle n'est enregistrée que depuis le schéma v10 : **les séances plus anciennes ne comptent pas dans le temps** (durée inconnue).
+- Rechargée à chaque retour sur l'onglet.
+
+**Variantes dessinées** : `Profil` (année active, un jour choisi), `Profil-vide` (aucune séance dans l'année).
+
+---
+
+## 12. Paramètres
+
+**Accès** : bouton ⚙ de l'onglet Profil. Pas de maquette pour l'instant : l'écran reprend les éléments des écrans existants (en-tête avec retour, cartes en relief, champs en creux).
+**En-tête** : bouton retour et titre « Paramètres ».
+
+**Pas de bouton « Enregistrer »** : chaque modification s'enregistre seule. Quitter la page (retour ou bouton retour d'Android) ne perd rien.
+
+La page est faite de sections, dans cet ordre : « Général », « Séances », « Profil », « Archives », « Données ».
+
+Tous les réglages sont enregistrés dans la base : ils sont conservés quand on ferme complètement l'appli.
+
+**Textes courts** (demande de l'utilisateur) : pas d'explication sous les réglages, sauf une courte phrase quand le réglage n'est pas évident ; messages des boîtes réduits à l'essentiel.
+
+### Section « Général »
+
+Une carte avec deux réglages.
+
+**Volume des sons**
+- Libellé « Volume des sons », précédé d'une icône qui suit le volume : `volume-x` à 0, `volume-1` sous 50 %, `volume-2` au-dessus.
+- À droite du libellé, la valeur : « 80 % », ou « Coupé » à 0.
+- Dessous, un **curseur** de 0 à 100 %, par pas de 5 %. On fait glisser le bouton ou on touche le rail : la valeur va à l'endroit touché. Pour les lecteurs d'écran : « Volume des sons », réglable par pas de 10 %.
+- Le volume est **enregistré au lâcher du curseur**, puis un **bip d'essai** sonne au nouveau volume (sauf à 0). Il se superpose à la musique sans la couper.
+- Par défaut : 100 % (le volume d'avant ce réglage).
+- Il s'applique à tous les sons de l'appli, y compris sur un écran déjà ouvert (onglet Chrono). Il s'ajoute au bouton son on/off des écrans : le volume règle la force des sons, le bouton dit s'ils sonnent.
+
+**Vibrations**
+- Ligne : icône `vibrate`, libellé « Vibrations », et à droite un **interrupteur** (rail creusé, rempli du dégradé feu quand il est activé ; bouton rond en relief qui glisse).
+- **Activé par défaut.** Enregistré à chaque changement. À l'activation, une vibration d'essai.
+- Le téléphone vibre **avec chaque son de séance** (voir « Sons ») : petite vibration à chacune des 5 dernières secondes du décompte, longue à 0 ; double vibration à l'objectif atteint ; double vibration plus longue en fin de repos. Dans les séances, les tentatives et l'onglet Chrono.
+- Indépendant du bouton son on/off des écrans : son coupé, le téléphone vibre quand même.
+
+### Section « Séances »
+
+Une carte avec quatre réglages.
+
+**Séances par semaine**
+- Libellé « Séances par semaine », réglage − / champ / + (sans unité). De **1 à 7**, **3 par défaut**, enregistré à chaque changement.
+- Dessous : « Pour garder ta flamme. »
+- Nombre de séances (d'un entrainement ou au feeling, §11) à faire dans une semaine pour qu'elle compte dans la flamme du Profil (§11). Le Profil suit tout de suite un changement.
+
+**Décompte avant un chrono**
+- Libellé « Décompte avant un chrono », puis un réglage − / champ / + (le même que dans la phase Révision d'une séance, en plus petit), suivi de l'unité « s ».
+- De **0 à 60 s**, **5 s par défaut**. Un appui sur − ou + change la valeur de 1, un appui maintenu répète ; le champ se modifie aussi au clavier (une valeur trop grande est ramenée à 60).
+- Enregistré **à chaque changement**.
+- Sous le réglage : « Aussi la valeur de départ du Chrono. »
+- Il fixe la durée du décompte des exercices en temps (séances et tentatives, §5.1), et la valeur proposée par l'onglet Chrono (§6). À 0, le chrono part directement.
+
+**Repos entre les séries** et **Durée d'un bloc repos**
+- Même réglage − / champ / + suivi de « s », sous les libellés « Repos entre les séries » et « Durée d'un bloc repos ».
+- De **0 à 600 s** (10 min), **60 s** et **90 s par défaut** (les valeurs d'avant ce réglage). Un appui sur − ou + passe au **multiple de 5 voisin** (62 → 65 ou 60), un appui maintenu répète ; au clavier, n'importe quelle valeur (trop grande : ramenée à 600).
+- Enregistrés **à chaque changement**.
+- Sous les deux : « Pour les nouveaux blocs d'un entrainement. »
+- Ce sont les valeurs de départ d'un **nouveau** bloc dans la création ou la duplication (§2, §4). Les blocs existants, ceux d'un entrainement dupliqué compris, gardent les leurs.
+
+### Section « Profil »
+
+Une carte avec la photo et le pseudo, tels qu'affichés dans l'onglet Profil.
+
+**Photo**
+- À gauche, la **photo de profil** en plus petit (même disque, même flamme sans photo).
+- À droite, un bouton **« Choisir une photo »** (icône `image-plus`), qui devient **« Changer la photo »** quand il y en a une.
+  - Il ouvre le **sélecteur de photos du téléphone** (galerie seule, pas d'appareil photo), puis un **recadrage carré**. Annuler à l'une de ces étapes ne change rien.
+  - La photo est enregistrée dès la fin du recadrage. Elle est **copiée dans l'appli** : la supprimer de la galerie ne l'efface pas du profil.
+  - En cas d'échec : boîte « Photo non enregistrée », message « Essaie avec une autre image. ».
+- Sous lui, quand il y a une photo, un bouton **« Retirer »** (icône `trash-2`). Il demande confirmation :
+  - Titre : « Retirer la photo ? » (sans message)
+  - Boutons : « Retirer », « Annuler ».
+
+**Pseudo**
+- Libellé « Pseudo », champ en creux, texte d'exemple « Ton pseudo ». **20 caractères au plus.**
+- Enregistré **0,6 s après la dernière frappe**, et tout de suite en quittant le champ, en appuyant sur « OK » du clavier ou en quittant la page.
+- Une fois enregistré, « ✓ Enregistré » s'affiche à droite du libellé, jusqu'à la frappe suivante.
+- Les espaces au début et à la fin sont retirés. Un champ vide = pas de pseudo : le Profil affiche de nouveau « Pseudo » en gris.
+
+### Section « Archives »
+
+Une carte avec deux liens en relief. Les listes peuvent être longues : chacune a sa propre page.
+
+- **« Entrainements archivés »** (icône `dumbbell`) et **« Exercices archivés »** (icône `biceps-flexed`). À droite, le nombre d'éléments archivés (orange, gris à 0), puis un chevron. Le nombre est recompté au retour sur la page.
+
+**Pages « Entrainements archivés » / « Exercices archivés »** (en-tête avec retour et ce titre)
+- Une carte par élément, par ordre alphabétique français : nom, et en dessous « 12 séances · dernière le 18 nov. 2026 » (tentatives comprises pour un exercice ; « Jamais réalisé » s'il n'a pas de séance). En bas de la carte, deux boutons côte à côte : **« Restaurer »** (icône `archive-restore`) et **« Supprimer »** (icône `trash-2`, texte rouge-orangé). Les cartes ne s'ouvrent pas.
+- **Restaurer** remet l'élément dans ses listes **tout de suite, sans confirmation** (rien n'est effacé, on peut l'archiver de nouveau). Sa carte s'efface et les suivantes remontent.
+- Exercice dont le nom est déjà pris par un exercice actif (un « Dips » neuf créé après l'archivage de l'ancien) : pas de restauration, boîte « « Dips » existe déjà » / « Renomme d'abord l'exercice actif du même nom. ».
+- Échec : « Restauration impossible » / « Réessaie. ».
+- **Supprimer** efface l'élément **pour de bon**, avec ses séances, après confirmation : « Supprimer « Nom » ? » / « Ses 12 séances seront aussi effacées. Action irréversible. » (sans la 1re phrase s'il n'a pas de séance), boutons « Annuler » et « Supprimer » (destructif). Sa carte s'efface.
+  - **Entrainement** : ses séances, ses blocs et ses objectifs partent avec lui. Les exercices qu'il utilisait restent.
+  - **Exercice** : seulement s'il ne fait partie d'**aucun entrainement**, archivés compris (un entrainement ne se modifie pas : il perdrait un bloc). Sinon, boîte « Impossible de supprimer « Nom » » / « Supprime d'abord cet entrainement : « Push day ». » (« ces entrainements », jusqu'à 4 noms, puis « et N autres »). Un entrainement déjà réalisé s'archive depuis sa page, puis se supprime ici. Supprimé, il emporte ses séries et ses tentatives (une tentative qui contenait aussi un autre exercice garde la série de celui-ci).
+  - Tout ou rien : en cas d'échec, « Suppression impossible » / « Rien n'a été supprimé. ».
+- Plus de 8 éléments : champ « Rechercher... » au-dessus de la liste (sans majuscules ni accents). Aucun résultat : « Aucun résultat pour « … ». ».
+- Liste vide : « Aucun entrainement archivé. » / « Aucun exercice archivé. ».
+
+### Section « Données »
+
+Une carte avec trois boutons en relief (icône + texte).
+
+- **« Sauvegarder mes données »** (icône `download`).
+  - Ouvre le **sélecteur de dossier d'Android** (Téléchargements, Drive…). Annuler ne fait rien.
+  - Écrit dans ce dossier un fichier **`callisthenie-sauvegarde-AAAA-MM-JJ.json`** qui contient **tout** : entrainements, exercices (archivés compris), séances, tentatives, élastiques, réglages, pseudo et photo de profil. Si le nom existe déjà, Android ajoute « (1) ».
+  - Réussite : boîte « Sauvegarde créée », message « « nom du fichier » ».
+  - Échec : « Sauvegarde impossible », « Essaie avec un autre dossier. ».
+- **« Charger une sauvegarde »** (icône `upload`).
+  - Ouvre le **sélecteur de fichier d'Android** (tous types : selon l'appli qui l'a rangé, un .json n'est pas toujours reconnu). Annuler ne fait rien.
+  - Le fichier est **entièrement vérifié et préparé** avant toute question. S'il ne convient pas, boîte « Sauvegarde non chargée » avec l'un de ces messages, et rien ne change :
+    - « Ce fichier n'est pas une sauvegarde de l'appli. »
+    - « Cette sauvegarde est abîmée ou incomplète. »
+    - « Mets l'appli à jour pour charger cette sauvegarde. » (sauvegarde d'une version plus récente)
+    - « Fichier trop gros pour être une sauvegarde. » (plus de 50 Mo)
+    - « Ce fichier n'a pas pu être lu. »
+  - Sinon, confirmation :
+    - Titre : « Charger cette sauvegarde ? »
+    - Message : « Sauvegarde du 19 déc. 2026 : 4 entrainements, 23 exercices, 112 séances, 3 tentatives. » (tentatives seulement s'il y en a), puis « Elle remplacera toutes tes données actuelles. »
+    - Boutons : « Remplacer mes données », « Annuler ».
+  - Les données sont **remplacées** (pas fusionnées), d'un seul coup : en cas d'erreur, elles restent comme avant (« Tes données n'ont pas changé. »).
+  - Ensuite, l'appli **revient d'elle-même à l'Accueil**, tous les écrans relisant les nouvelles données (comme un redémarrage), et affiche la boîte « Sauvegarde chargée » (sans message), bouton « OK ».
+  - Une sauvegarde faite par une **version plus ancienne** de l'appli se charge normalement : elle est mise à niveau par les mêmes migrations qu'une vieille base.
+- Sous les deux boutons, une petite ligne grise : « Dernière sauvegarde : aujourd'hui », « … : hier », « … : il y a 12 jours » (jours du calendrier), ou « Aucune sauvegarde pour l'instant ».
+  - Mise à jour à chaque sauvegarde réussie. Après un chargement, c'est la date de la sauvegarde chargée (les données sont alors celles de ce fichier). La réinitialisation l'efface.
+  - Cette date est propre au téléphone : elle n'est pas mise dans le fichier, et ignorée si un fichier en contient une.
+- Séparateur, puis **« Réinitialiser l'appli »** (icône `trash-2`, texte rouge-orangé).
+  - Confirmation : titre « Réinitialiser l'appli ? », message « Toutes tes données seront effacées définitivement. », boutons « Tout effacer », « Annuler ».
+  - Efface toutes les données, la photo et les anciennes copies de la base (voir ci-dessous), puis l'appli **revient d'elle-même à l'Accueil**, comme au premier lancement, et affiche la boîte « Appli réinitialisée » (sans message), bouton « OK ».
+- Pendant une opération, les trois boutons sont grisés et le bouton concerné l'indique : « Sauvegarde en cours… », « Vérification en cours… », « Effacement… ».
+
+**Fin des copies automatiques.** Jusqu'à la 1.3.0, l'appli copiait la base avant chaque migration (« callisthenie-sauvegarde-v7.db »…). Ce n'est plus le cas : chaque migration reste annulée entièrement si elle échoue, et la sauvegarde se fait depuis cette section. Les anciennes copies restent sur le téléphone jusqu'à une réinitialisation.
+
+**À venir** dans d'autres sections : gestion des élastiques (point ouvert 4).
 
 ---
 
@@ -532,7 +785,7 @@ Les sons ne sont pas des éléments visuels, mais ils accompagnent certains éta
 | Chrono d'un exercice temps qui atteint l'objectif (séance) | Bip « objectif atteint » |
 | Fin d'un repos (séance) | Bip « fin de repos » |
 
-Les sons se superposent à la musique d'une autre appli sans la couper. Chaque écran qui en joue a un bouton son on/off.
+Les sons se superposent à la musique d'une autre appli sans la couper. Chaque écran qui en joue a un bouton son on/off. Leur volume se règle dans Paramètres › Général (§12), où l'on peut aussi activer une **vibration** à chacun de ces moments (même son coupé).
 
 ---
 
@@ -543,9 +796,11 @@ Les sons se superposent à la musique d'une autre appli sans la couper. Chaque �
 3. ~~Tentative sur un exercice chargé jamais réalisé~~ : **résolu**, la charge se saisit à la fin de la série (phase Révision), comme en séance.
 4. **Liste des élastiques** : création sur place depuis le menu de choix (fait). Renommer et archiver viendront avec la page Paramètres.
 5. ~~Exercice dont toutes les performances sont supprimées~~ : **validé**, il redevient « jamais réalisé ».
-6. **Unicité du nom** et **suppression d'un exercice** : ni l'une ni l'autre n'est spécifiée. La suppression mériterait sa propre confirmation, et une règle pour les workouts qui l'utilisent.
+6. ~~Unicité du nom et suppression d'un exercice~~ : **implémentées**. Un nom ne peut servir qu'à un exercice non archivé. Un exercice jamais utilisé est supprimé, sinon archivé (§9).
 7. **Recherche sans résultat** dans l'onglet Exercices : faut-il proposer la création directe, comme dans la modale ?
-8. **Langue des onglets** : « Workouts » est en anglais, à côté d'« Exercices » et « Chrono » en français, et le titre de l'écran est « Mes entrainements ».
+8. **Langue des onglets** : « Workouts » est en anglais, à côté d'« Exercices », « Chrono » et « Profil » en français, et le titre de l'écran est « Mes entrainements ».
+9. **Page Paramètres** (§12) : les sections Général (volume des sons), Séances (décompte), Profil (photo, pseudo) et Données (sauvegarde, chargement, réinitialisation) sont faites, sans maquette. Restent la gestion des élastiques (point 4) et la maquette de la page.
+10. ~~Réactiver un exercice archivé~~ : **implémenté**, avec l'archivage des entrainements (Paramètres › Archives, §12).
 
 ---
 
@@ -569,5 +824,6 @@ Les sons se superposent à la musique d'une autre appli sans la couper. Chaque �
 | `Exercices-liste.dc.html`, `Exercices-vide.dc.html` | 8. Onglet Exercices |
 | `Exercice-reps.dc.html`, `Exercice-leste.dc.html`, `Exercice-elastique.dc.html`, `Exercice-un-point.dc.html`, `Exercice-jamais.dc.html` | 9. Page d'un exercice |
 | `Edition-libre.dc.html`, `Edition-premiere-charge.dc.html`, `Edition-confirmation.dc.html`, `Edition-verrouille.dc.html` | 10. Modifier / créer un exercice |
+| `Profil.dc.html`, `Profil-vide.dc.html` | 11. Profil |
 
 Les boîtes de dialogue de l'appli (confirmation de la séance, suppression…) ne sont pas maquettées à part. Elles suivent le modèle de `Edition-confirmation.dc.html`.

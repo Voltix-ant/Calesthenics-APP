@@ -1,8 +1,6 @@
-import {
-  backupDatabaseAsync,
-  openDatabaseAsync,
-  type SQLiteDatabase,
-} from "expo-sqlite";
+// Uniquement un type : ce fichier ne charge aucun module natif, ce qui
+// permet de tester les migrations et l'import hors du téléphone
+import type { SQLiteDatabase } from "expo-sqlite";
 
 // ---- Migrations numérotées ----
 //
@@ -263,6 +261,41 @@ const migrateToV7: Migration = async (db) => {
   `);
 };
 
+// Version 7 → 8 : réglages de l'appli (pseudo, photo de profil…), sous forme
+// clé → valeur. Une clé absente = réglage par défaut. Ajouter un réglage
+// plus tard ne demandera donc pas de nouvelle migration.
+const migrateToV8: Migration = async (db) => {
+  await db.execAsync(`
+    CREATE TABLE settings (
+      key TEXT PRIMARY KEY NOT NULL,
+      value TEXT NOT NULL
+    );
+  `);
+};
+
+// Version 8 → 9 : un entrainement peut être archivé (archived = 1), comme un
+// exercice depuis la v6. Il disparaît de « Mes entrainements », mais ses
+// séances restent dans l'historique (Profil, records, page des exercices).
+// Seul un entrainement jamais réalisé est supprimé pour de bon. Les
+// éléments archivés se restaurent depuis les Paramètres.
+const migrateToV9: Migration = async (db) => {
+  await db.execAsync(`
+    ALTER TABLE workouts ADD COLUMN archived INTEGER NOT NULL DEFAULT 0
+      CHECK (archived IN (0, 1));
+  `);
+};
+
+// Version 9 → 10 : durée d'une séance ou tentative, en secondes, du début au
+// récap (stat « Temps d'entraînement » du Profil). Les séances d'avant n'en
+// ont pas (NULL) : leur durée est inconnue, elles ne comptent pas dans le
+// temps total.
+const migrateToV10: Migration = async (db) => {
+  await db.execAsync(`
+    ALTER TABLE sessions ADD COLUMN duration_seconds INTEGER
+      CHECK (duration_seconds IS NULL OR duration_seconds >= 0);
+  `);
+};
+
 const MIGRATIONS: Migration[] = [
   migrateToV1,
   migrateToV2,
@@ -271,72 +304,31 @@ const MIGRATIONS: Migration[] = [
   migrateToV5,
   migrateToV6,
   migrateToV7,
+  migrateToV8,
+  migrateToV9,
+  migrateToV10,
 ];
 
 /** Version du schéma attendue par cette version de l'appli */
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
-// ---- Sauvegarde avant migration ----
-// Avant de modifier la structure d'une base qui contient déjà des données,
-// on en fait une copie complète à côté d'elle, dans le même dossier :
-// « callisthenie-sauvegarde-v0.db » pour une base qui était en version 0.
-// En cas de problème découvert après coup, on peut repartir de cet état.
-//
-// La copie passe par l'API de sauvegarde de SQLite (copie page par page,
-// cohérente même en mode WAL). Si elle échoue, on migre quand même : chaque
-// migration est de toute façon annulée entièrement si elle échoue.
+// ---- Application des migrations ----
+// Sert à l'ouverture de la base, et à l'import d'une sauvegarde faite par
+// une version plus ancienne de l'appli (utils/backup-data.ts) : la
+// sauvegarde est rechargée dans le schéma de sa version, puis migrée
+// jusqu'à la version actuelle, exactement comme une vraie base.
 
-export const backupFileName = (db: SQLiteDatabase, fromVersion: number) => {
-  const base = (db.databasePath.split(/[\\/]/).pop() ?? "base").replace(
-    /\.db$/,
-    "",
-  );
-  return `${base}-sauvegarde-v${fromVersion}.db`;
-};
-
-async function backupBeforeMigration(db: SQLiteDatabase, fromVersion: number) {
-  // Base toute neuve : rien à sauvegarder
-  const tables = await db.getFirstAsync<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table'`,
-  );
-  if (!tables || tables.n === 0) return;
-
-  let backup: SQLiteDatabase | null = null;
+/**
+ * Fait passer la base de la version `from` à la version `to`. Laisse les
+ * clés étrangères actives à la fin, même en cas d'échec.
+ */
+export async function runMigrations(
+  db: SQLiteDatabase,
+  from: number,
+  to: number,
+) {
   try {
-    backup = await openDatabaseAsync(backupFileName(db, fromVersion));
-    // Une copie de cette version existe déjà (migration précédente
-    // interrompue) : on garde la première, la plus proche de l'original
-    const existing = await backup.getFirstAsync<{ n: number }>(
-      `SELECT COUNT(*) AS n FROM sqlite_master`,
-    );
-    if (existing && existing.n > 0) return;
-    await backupDatabaseAsync({ sourceDatabase: db, destDatabase: backup });
-  } catch (error) {
-    console.warn("Sauvegarde avant migration impossible :", error);
-  } finally {
-    await backup?.closeAsync();
-  }
-}
-
-// ---- Ouverture de la base (onInit du SQLiteProvider) ----
-// Rien d'autre n'accède à la base pendant ce temps : l'appli n'est affichée
-// qu'une fois cette fonction terminée.
-
-export const initializeDatabase = async (db: SQLiteDatabase) => {
-  // Meilleures performances ; ce réglage reste enregistré dans le fichier
-  await db.execAsync(`PRAGMA journal_mode = WAL;`);
-
-  const row = await db.getFirstAsync<{ user_version: number }>(
-    `PRAGMA user_version`,
-  );
-  const currentVersion = row?.user_version ?? 0;
-
-  if (currentVersion < SCHEMA_VERSION) {
-    await backupBeforeMigration(db, currentVersion);
-  }
-
-  try {
-    if (currentVersion < SCHEMA_VERSION) {
+    if (from < to) {
       // Clés étrangères désactivées pendant les migrations : pour modifier une
       // table en profondeur, SQLite oblige à la reconstruire (nouvelle table,
       // copie des lignes, suppression de l'ancienne). Avec les clés étrangères
@@ -344,7 +336,7 @@ export const initializeDatabase = async (db: SQLiteDatabase) => {
       // font référence. Ce réglage ne peut pas changer pendant une
       // transaction, il se fait donc avant.
       await db.execAsync(`PRAGMA foreign_keys = OFF;`);
-      for (let version = currentVersion; version < SCHEMA_VERSION; version++) {
+      for (let version = from; version < to; version++) {
         const migrate = MIGRATIONS[version];
         const nextVersion = version + 1;
         // Une transaction par migration : si elle échoue, tout est annulé et
@@ -371,4 +363,25 @@ export const initializeDatabase = async (db: SQLiteDatabase) => {
     // les réactiver à chaque ouverture de la base, migrations ou pas
     await db.execAsync(`PRAGMA foreign_keys = ON;`);
   }
+}
+
+export async function getSchemaVersion(db: SQLiteDatabase) {
+  const row = await db.getFirstAsync<{ user_version: number }>(
+    `PRAGMA user_version`,
+  );
+  return row?.user_version ?? 0;
+}
+
+// ---- Ouverture de la base (onInit du SQLiteProvider) ----
+// Rien d'autre n'accède à la base pendant ce temps : l'appli n'est affichée
+// qu'une fois cette fonction terminée.
+//
+// Plus de copie de sauvegarde avant migration (jusqu'à la 1.3.0) : chaque
+// migration est annulée entièrement si elle échoue, et l'utilisateur peut
+// exporter ses données depuis les Paramètres.
+
+export const initializeDatabase = async (db: SQLiteDatabase) => {
+  // Meilleures performances ; ce réglage reste enregistré dans le fichier
+  await db.execAsync(`PRAGMA journal_mode = WAL;`);
+  await runMigrations(db, await getSchemaVersion(db), SCHEMA_VERSION);
 };

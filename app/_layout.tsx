@@ -20,7 +20,9 @@ import { useEffect } from "react";
 import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { AppRestartBoundary } from "@/components/app-restart";
 import { BandsProvider } from "@/components/bands-provider";
+import { SettingsProvider } from "@/components/settings-provider";
 import { DialogProvider } from "@/components/ui/dialog";
 import { colors, fonts } from "@/constants/theme";
 import { initializeDatabase } from "../db/schema";
@@ -77,12 +79,22 @@ export default function RootLayout() {
         <ThemeProvider value={navigationTheme}>
           {/* Boîtes de dialogue de l'appli (useDialog), au-dessus de tout */}
           <DialogProvider>
-            {/* Liste des élastiques, partagée par tous les écrans */}
-            <BandsProvider>
-              <Stack>
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              </Stack>
-            </BandsProvider>
+            {/* Tout ce qui lit la base, recréé après un chargement de
+                sauvegarde ou une réinitialisation */}
+            <AppRestartBoundary>
+              {/* Liste des élastiques, partagée par tous les écrans */}
+              <BandsProvider>
+                {/* Réglages des Paramètres (volume, décompte) */}
+                <SettingsProvider>
+                  <Stack>
+                    <Stack.Screen
+                      name="(tabs)"
+                      options={{ headerShown: false }}
+                    />
+                  </Stack>
+                </SettingsProvider>
+              </BandsProvider>
+            </AppRestartBoundary>
           </DialogProvider>
           {/* Icônes claires sur les barres système. Pour NavigationBar aussi,
               "light" = contenu clair (vérifié dans le code natif ; la doc
