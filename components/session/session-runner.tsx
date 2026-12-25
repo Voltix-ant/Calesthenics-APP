@@ -65,6 +65,9 @@ export function SessionRunner({
   // Date.now() à chaque rendu pour rien, ce que le React Compiler refuse.
   const [now, setNow] = useState(() => Date.now());
   const [sessionStartedAt] = useState(() => Date.now());
+  // Arrivée sur le récap : fin de la séance pour sa durée (le temps passé à
+  // relire le récap ne compte pas)
+  const [finishedAt, setFinishedAt] = useState<number | null>(null);
   const [countdownStartedAt, setCountdownStartedAt] = useState<number | null>(
     null,
   );
@@ -243,11 +246,17 @@ export function SessionRunner({
   const saveSession = async (
     finalValues: Record<number, number>,
     finalLoads: Record<number, SetLoad>,
+    endedAt: number,
   ) => {
+    const durationSeconds = Math.max(
+      0,
+      Math.round((endedAt - sessionStartedAt) / 1000),
+    );
     await db.withTransactionAsync(async () => {
       const sessionResult = await db.runAsync(
-        "INSERT INTO sessions (workout_id) VALUES (?)",
+        "INSERT INTO sessions (workout_id, duration_seconds) VALUES (?, ?)",
         workoutId,
+        durationSeconds,
       );
       const sessionId = sessionResult.lastInsertRowId;
 
@@ -277,6 +286,7 @@ export function SessionRunner({
   // Après la dernière série : on valide sa valeur et on affiche le récap
   const goToRecap = () => {
     commitReview();
+    setFinishedAt(Date.now());
     setRestEndsAt(null);
     setScreenPhase("recap");
   };
@@ -296,7 +306,11 @@ export function SessionRunner({
     if (isSaving) return; // évite un double enregistrement si on appuie deux fois
     setIsSaving(true);
     try {
-      await saveSession(performedValues, performedLoads);
+      await saveSession(
+        performedValues,
+        performedLoads,
+        finishedAt ?? Date.now(),
+      );
     } catch {
       setIsSaving(false);
       showDialog({
@@ -346,7 +360,7 @@ export function SessionRunner({
               }
             }
             try {
-              await saveSession(finalValues, finalLoads);
+              await saveSession(finalValues, finalLoads, Date.now());
             } catch {
               showDialog({
                 title: "Erreur",

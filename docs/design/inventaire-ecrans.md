@@ -577,7 +577,7 @@ Pas d'en-tête natif : l'écran affiche son propre titre. Il défile si l'écran
   - Une semaine va du **lundi au dimanche**, en heure locale. Elle compte si elle a au moins N **séances d'entrainement** (N = « Séances par semaine », Paramètres › Séances, 3 par défaut). Les tentatives ne comptent pas.
   - La flamme = nombre de semaines d'affilée qui ont compté, jusqu'à la semaine dernière. **La semaine en cours ne l'éteint jamais** : elle s'ajoute dès que l'objectif est atteint. Une semaine ratée (finie sous l'objectif) remet à 0.
   - Changer l'objectif recalcule toute la flamme avec le nouvel objectif, semaines passées comprises.
-  - La meilleure flamme est déjà calculée (pour la future carte « Statistiques »), pas encore affichée.
+  - La meilleure flamme (la plus longue suite de semaines qui ont compté) est dans la carte « Statistiques ».
 
 **Carte « Activité »**
 - **Titre** : « Activité ».
@@ -621,6 +621,23 @@ L'activité se recharge chaque fois qu'on revient sur l'onglet, par exemple apr�
   - Une séance qui bat la charge max et le volume max n'a qu'une ligne, « Charge max ».
   - Les exercices archivés et les séries à charge inconnue (§10) ne comptent pas.
 - **Aucun record battu** : un trophée gris, « Aucun record battu pour l'instant. », puis « Dès que tu dépasses une de tes meilleures perfs, elle s'affiche ici. ».
+- Rechargée à chaque retour sur l'onglet.
+
+**Carte « Statistiques »**, sous les derniers records :
+- **Titre** : « Statistiques ». Dessous : « Depuis le 15 déc. 2025 » (date de la toute première séance ou tentative), ou « Aucune séance pour l'instant ».
+- **Six cases en creux**, sur deux colonnes : un libellé gris, puis la valeur en dégradé feu (grise si elle vaut 0), parfois suivie d'une unité grise.
+
+  | Case | Ce qui compte |
+  |---|---|
+  | Séances | Séances d'entrainement avec au moins une série (pas les tentatives) |
+  | Séries | Toutes les séries réalisées, tentatives comprises (comme le calendrier) |
+  | Répétitions | Somme des reps des exercices en reps (pas ceux en secondes) |
+  | Temps d'entraînement | Durée totale des séances et tentatives : « 45 min » sous l'heure, « 2,5 h » sous 10 h, puis « 65 h ». 0 → « 0 h ». |
+  | Records battus | Nombre total de records battus (mêmes règles que la carte « Derniers records ») |
+  | Meilleure flamme | Plus longue flamme, en « sem. » |
+
+  - Grands nombres à la française : « 18 240 ».
+  - **Durée d'une séance** : du lancement de la séance à l'arrivée sur le récap (le temps passé sur le récap ne compte pas) ; si on arrête en cours, jusqu'à l'arrêt. Elle n'est enregistrée que depuis le schéma v10 : **les séances plus anciennes ne comptent pas dans le temps** (durée inconnue).
 - Rechargée à chaque retour sur l'onglet.
 
 **Variantes dessinées** : `Profil` (année active, un jour choisi), `Profil-vide` (aucune séance dans l'année).

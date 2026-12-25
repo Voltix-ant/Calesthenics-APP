@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityCalendar } from "@/components/profile/activity-calendar";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { RecentRecords } from "@/components/profile/recent-records";
+import { StatsCard } from "@/components/profile/stats-card";
 import { WeekFlame } from "@/components/profile/week-flame";
 import { useSettings } from "@/components/settings-provider";
 import { GradientText } from "@/components/ui/gradient-text";
@@ -18,6 +19,7 @@ import { colors, display, pressed, screenTop } from "@/constants/theme";
 import { loadActivity, type ActivityByDay } from "@/utils/activity";
 import { loadProfile, type Profile } from "@/utils/profile";
 import { loadBeatenRecords, type BeatenRecord } from "@/utils/recent-records";
+import { loadStats, type Stats } from "@/utils/stats";
 import {
   computeWeekStreak,
   loadSessionsByWeek,
@@ -25,7 +27,7 @@ import {
 } from "@/utils/streak";
 
 // Onglet Profil (inventaire §11) : photo, pseudo, flamme des semaines,
-// calendrier d'activité et derniers records.
+// calendrier d'activité, derniers records et statistiques.
 // La photo et le pseudo se règlent dans la page Paramètres (bouton ⚙).
 
 export default function ProfileScreen() {
@@ -37,6 +39,7 @@ export default function ProfileScreen() {
   const [activity, setActivity] = useState<ActivityByDay | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [records, setRecords] = useState<BeatenRecord[] | null>(null);
+  const [stats, setStats] = useState<Stats | null>(null);
   const [sessionsByWeek, setSessionsByWeek] = useState<SessionsByWeek | null>(
     null,
   );
@@ -55,6 +58,7 @@ export default function ProfileScreen() {
     loadProfile(db).then(setProfile);
     loadSessionsByWeek(db).then(setSessionsByWeek);
     loadBeatenRecords(db).then(setRecords);
+    loadStats(db).then(setStats);
   });
 
   return (
@@ -121,6 +125,16 @@ export default function ProfileScreen() {
         {records && (
           <RiseOnTab delay={120} style={styles.stretch}>
             <RecentRecords records={records} />
+          </RiseOnTab>
+        )}
+
+        {stats && records && streak && (
+          <RiseOnTab delay={160} style={styles.stretch}>
+            <StatsCard
+              stats={stats}
+              recordsBeaten={records.length}
+              bestStreak={streak.best}
+            />
           </RiseOnTab>
         )}
       </View>

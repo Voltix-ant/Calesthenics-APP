@@ -285,6 +285,17 @@ const migrateToV9: Migration = async (db) => {
   `);
 };
 
+// Version 9 → 10 : durée d'une séance ou tentative, en secondes, du début au
+// récap (stat « Temps d'entraînement » du Profil). Les séances d'avant n'en
+// ont pas (NULL) : leur durée est inconnue, elles ne comptent pas dans le
+// temps total.
+const migrateToV10: Migration = async (db) => {
+  await db.execAsync(`
+    ALTER TABLE sessions ADD COLUMN duration_seconds INTEGER
+      CHECK (duration_seconds IS NULL OR duration_seconds >= 0);
+  `);
+};
+
 const MIGRATIONS: Migration[] = [
   migrateToV1,
   migrateToV2,
@@ -295,6 +306,7 @@ const MIGRATIONS: Migration[] = [
   migrateToV7,
   migrateToV8,
   migrateToV9,
+  migrateToV10,
 ];
 
 /** Version du schéma attendue par cette version de l'appli */
