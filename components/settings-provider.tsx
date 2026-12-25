@@ -66,7 +66,7 @@ type SettingsValue = {
   vibrationsEnabled: boolean;
   setVibrationsEnabled: (enabled: boolean) => void;
   /**
-   * Séances d'entrainement à faire dans une semaine pour qu'elle compte dans
+   * Séances à faire dans une semaine pour qu'elle compte dans
    * la flamme du Profil (utils/streak.ts). De 1 à MAX_WEEKLY_TARGET.
    */
   weeklyTarget: number;

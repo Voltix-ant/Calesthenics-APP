@@ -574,7 +574,8 @@ Pas d'en-tête natif : l'écran affiche son propre titre. Il défile si l'écran
 - Dessous, **la semaine en cours** : une barre de segments, **un par séance de l'objectif** (allumés en dégradé feu à mesure des séances), et **en dessous** « **2 / 3** séances cette semaine » (le même texte flamme éteinte ; sous les segments plutôt qu'à côté, comme dans la maquette, car avec 7 séances la ligne déborde). Au-delà de l'objectif, tous les segments sont allumés et le compte continue (« 4 / 3 »).
 - Pour les lecteurs d'écran : « Flamme : 12 semaines d'affilée. Cette semaine : 2 séances sur 3. »
 - **Règle** :
-  - Une semaine va du **lundi au dimanche**, en heure locale. Elle compte si elle a au moins N **séances d'entrainement** (N = « Séances par semaine », Paramètres › Séances, 3 par défaut). Les tentatives ne comptent pas.
+  - Une semaine va du **lundi au dimanche**, en heure locale. Elle compte si elle a au moins N **séances d'entrainement** (N = « Séances par semaine », Paramètres › Séances, 3 par défaut).
+  - **Séance au feeling** : **6 tentatives en 2 h au plus** comptent aussi comme une séance, **pour la flamme seulement** (pas dans les Statistiques). Une longue séance ne compte qu'une fois : la suivante commence après une pause de plus de 2 h. Les tentatives faites à moins de 2 h d'un entrainement (avant ou après) font partie de cet entrainement et n'ajoutent rien.
   - La flamme = nombre de semaines d'affilée qui ont compté, jusqu'à la semaine dernière. **La semaine en cours ne l'éteint jamais** : elle s'ajoute dès que l'objectif est atteint. Une semaine ratée (finie sous l'objectif) remet à 0.
   - Changer l'objectif recalcule toute la flamme avec le nouvel objectif, semaines passées comprises.
   - La meilleure flamme (la plus longue suite de semaines qui ont compté) est dans la carte « Statistiques ».
@@ -682,7 +683,7 @@ Une carte avec quatre réglages.
 **Séances par semaine**
 - Libellé « Séances par semaine », réglage − / champ / + (sans unité). De **1 à 7**, **3 par défaut**, enregistré à chaque changement.
 - Dessous : « Pour garder ta flamme. »
-- Nombre de séances d'entrainement à faire dans une semaine pour qu'elle compte dans la flamme du Profil (§11). Le Profil suit tout de suite un changement.
+- Nombre de séances (d'un entrainement ou au feeling, §11) à faire dans une semaine pour qu'elle compte dans la flamme du Profil (§11). Le Profil suit tout de suite un changement.
 
 **Décompte avant un chrono**
 - Libellé « Décompte avant un chrono », puis un réglage − / champ / + (le même que dans la phase Révision d'une séance, en plus petit), suivi de l'unité « s ».
