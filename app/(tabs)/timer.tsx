@@ -420,6 +420,7 @@ export default function TimerScreen() {
   const { countdownSeconds } = useSettings();
   const [countdownEdit, setCountdownEdit] = useState<string | null>(null);
   const countdownInput = countdownEdit ?? countdownSeconds.toString();
+  const enteredSeconds = Math.max(0, parseInt(countdownInput) || 0);
 
   // ---- Chrono basé sur l'horloge, comme dans l'écran de séance ----
   // On mémorise l'heure de lancement et la durée du décompte choisie ; la
@@ -458,7 +459,8 @@ export default function TimerScreen() {
   // de décompte pourrait sonner à la reprise.)
   useCountdownBeeps({
     countdownStartedAt: resumed ? null : startedAt,
-    countdownMs,
+    // Avant le départ : la durée saisie, pour préparer le son à l'avance
+    countdownMs: startedAt === null ? enteredSeconds * 1000 : countdownMs,
     enabled: soundEnabled,
   });
 
@@ -490,7 +492,7 @@ export default function TimerScreen() {
 
   const handleStart = () => {
     Keyboard.dismiss();
-    const seconds = Math.max(0, parseInt(countdownInput) || 0);
+    const seconds = enteredSeconds;
     // Remet un nombre propre dans le champ ; la valeur du réglage le laisse
     // suivre les Paramètres
     setCountdownEdit(seconds === countdownSeconds ? null : seconds.toString());
